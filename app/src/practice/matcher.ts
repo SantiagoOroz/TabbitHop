@@ -88,14 +88,39 @@ function chordTemplate(pitchClasses: number[]): Float64Array {
   return t;
 }
 
-/** Pitch-class names of the strongest bins of a chroma vector, e.g. "E G B". */
+const PC_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+/** Name of what was heard: the nearest major or minor triad ("G", "A#m") when the match is clear, else the strongest pitch classes ("E G B"). */
 function topClassNames(c: Float64Array): string {
-  const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  let bestName = '';
+  let bestScore = 0;
+  for (let root = 0; root < 12; root++) {
+    for (const [suffix, third] of [['', 4], ['m', 3]] as const) {
+      const tpl = new Float64Array(12);
+      tpl[root] = 1;
+      tpl[(root + third) % 12] = 0.85;
+      tpl[(root + 7) % 12] = 1;
+      let dot = 0;
+      let nc = 0;
+      let nt = 0;
+      for (let i = 0; i < 12; i++) {
+        dot += c[i] * tpl[i];
+        nc += c[i] * c[i];
+        nt += tpl[i] * tpl[i];
+      }
+      const score = nc > 0 ? dot / Math.sqrt(nc * nt) : 0;
+      if (score > bestScore) {
+        bestScore = score;
+        bestName = PC_NAMES[root] + suffix;
+      }
+    }
+  }
+  if (bestScore >= 0.85) return bestName;
   return [...c.keys()]
     .sort((a, b) => c[b] - c[a])
     .slice(0, 3)
     .filter((k) => c[k] > 0.2)
-    .map((k) => names[k])
+    .map((k) => PC_NAMES[k])
     .join(' ');
 }
 

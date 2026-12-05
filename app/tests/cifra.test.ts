@@ -100,12 +100,13 @@ describe('parseCifra on the builtin songs', () => {
     }
   });
 
-  it('reads the capo of Para No Verme Más and no capo elsewhere', () => {
+  it('reads the capo of Para No Verme Más and Riptide (capo 1) and no capo elsewhere', () => {
     expect(parseBuiltin('Para No Verme Más').capo).toBe(1);
     expect(parseBuiltin('Para No Verme Más').key).toBe('Bb (com forma de A)');
-    for (const item of BUILTIN_CIFRAS.filter((c) => c.title !== 'Para No Verme Más')) {
+    for (const item of BUILTIN_CIFRAS.filter((c) => c.title !== 'Para No Verme Más' && c.title !== 'Riptide')) {
       expect(parseCifra(item.text).capo, item.title).toBe(0);
     }
+    expect(parseBuiltin('Riptide').capo).toBe(1);
   });
 
   it('finds the tab blocks of a riff sheet, two in the Tab - Intro section', () => {

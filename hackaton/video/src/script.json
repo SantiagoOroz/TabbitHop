@@ -1,11 +1,46 @@
 [
- {"id":"s2_slay","text":"Our entry for Slay Hacks twenty twenty-six."},
- {"id":"s3_problem","text":"Learning guitar alone means practicing blind. You repeat the song, but you never know which bar trips you up, which note rang false, or whether you are really getting better. A teacher would tell you. Most of us don't have one."},
- {"id":"s4_meet","text":"Meet TabbitHop. A free guitar coach that runs entirely in your browser, built around the songs you actually want to play. Every morning, Hop the rabbit plans your route: warm up, change chords, review, and play."},
- {"id":"s5_songs","text":"Bring any chord sheet, or drop in tabs and audio. Every song gets a difficulty score from one to ten, computed from its chords. Too hard? TabbitHop builds an easier version for you: open chords only, with a capo wherever it saves you a barre."},
- {"id":"s6_wait","text":"Here is the heart of it. In Wait Mode, the app shows you the chord, and then it listens. It will not move on until it hears you play it right. Play something else, and it tells you exactly what it heard."},
- {"id":"s7_tech","text":"Under the hood, pitch detection, chromagram chord recognition and onset detection all run live in your browser, so your audio never leaves your computer. For your own recordings, Demucs separates the guitar from the band, and Beat This finds every beat and bar."},
- {"id":"s8_progress","text":"Progress keeps every attempt, your score over time, and a heat map of the bars where you stumble. So you practice exactly what matters."},
- {"id":"s9_oss","text":"TabbitHop is open source, and we want it honest about itself. These numbers come from the app's own verification export. Detected notes are off by only seven cents on median, with thirty-two milliseconds of latency. But chord recognition is right only forty-one percent of the time, and the D chord is the weakest, at twenty-five. Every missed note was silence, never a wrong pitch. That is a map of where to help: smarter chord templates, an adaptive noise gate, and tests with real acoustic guitars."},
- {"id":"s10_outro","text":"TabbitHop. Free, open source, and ready in your browser. Learn your songs, one little hop at a time. Slay Hacks twenty twenty-six."}
+ {
+  "id": "n_problem",
+  "text": "Learning guitar alone means practicing blind. You repeat the song, again and again, but you never know which bar trips you up, which note rang false, or whether you are really getting better. A teacher would tell you. Most of us don't have one."
+ },
+ {
+  "id": "n_meet",
+  "text": "Meet TabbitHop. A free guitar coach that listens while you play. It runs in your browser, and it is built around the songs you actually want to learn. Every day, Hop the rabbit plans your route: warm up, change chords, review, and play your song."
+ },
+ {
+  "id": "n_songs",
+  "text": "Pick a song from the library. Each one is scored from one to ten for difficulty, computed from its chords. Bookmark your favorites, or bring your own from Cifra Club, tabs and audio. Too hard? One tap rebuilds an easier version, with open chords and a capo."
+ },
+ {
+  "id": "n_practice",
+  "text": "In Practice, the chords scroll across the stage. Slow a song down to a quarter of its speed without chipmunk voices, shift the pitch, loop the bars you struggle with, and choose a mode: play along with the track, a speed trainer that speeds up as you get cleaner, or listen and follow."
+ },
+ {
+  "id": "n_wait",
+  "text": "Then there is Wait Mode. TabbitHop shows you a chord and listens to your guitar. Play the wrong chord, and it tells you what it heard. It will not move on until you play it right."
+ },
+ {
+  "id": "n_warm",
+  "text": "Warm up with scales, arpeggios and chord changes, all checked by your microphone. Or train one skill at a time: a metronome with tap tempo, chord changes in sixty seconds, notes on the low strings, and timing."
+ },
+ {
+  "id": "n_tech",
+  "text": "Under the hood, pitch detection, chromagram chord recognition and onset detection all run live in your browser, so your audio never leaves your computer. For your own recordings, an optional offline helper uses Demucs to separate the guitar from the band, and Beat This to find every beat and bar."
+ },
+ {
+  "id": "n_mic",
+  "text": "Not sure it can hear you? Microphone and calibration checks your input, tests single notes and chords, and measures your latency."
+ },
+ {
+  "id": "n_progress",
+  "text": "Progress keeps every attempt. See what to review today, your attempts each week, your score for every song over time, and a heat map of the bars where you stumble, with a one-tap shortcut to practice exactly those bars."
+ },
+ {
+  "id": "n_settings",
+  "text": "And in Settings, choose your microphone, filter electrical hum, tune the detection to your room, and switch the whole app between English and Spanish."
+ },
+ {
+  "id": "n_outro",
+  "text": "TabbitHop. Free, open source, no account, no upload. Learn your songs, one little hop at a time."
+ }
 ]

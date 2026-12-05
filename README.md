@@ -13,7 +13,7 @@
 **A free guitar coach that listens while you play.**
 Bring your own songs. TabbitHop tells you which chord you missed, which bar trips you up, and what to practice next.
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [Honest numbers](#honest-numbers-and-where-you-can-help) · [Contributing](CONTRIBUTING.md)
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Accuracy](#accuracy-and-where-you-can-help) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -25,7 +25,7 @@ Learning guitar alone means practicing blind. You repeat a song, but you never k
 
 TabbitHop is that teacher's ear, running entirely in your browser: **it shows you what to play, listens, and gives feedback in real time.** Hop, the rabbit, plans a short route every day (warm up, change chords, review, play), one little hop at a time.
 
-> The interface is in Spanish today. An English translation is one of the [open invitations](#honest-numbers-and-where-you-can-help) below.
+> The interface comes in English and Spanish (switch in Settings). More languages are welcome: see the [open invitations](#accuracy-and-where-you-can-help) below.
 
 ## See it in action
 
@@ -74,31 +74,34 @@ The key idea that keeps this tractable: transcribing arbitrary audio is hard, bu
 
 Everything in the table except the optional song-prep script runs live in the browser.
 
-## Honest numbers, and where you can help
+## Accuracy, and where you can help
 
-Open source should be honest about itself, so these come straight from the app's own verification export (141 trials: single notes and chords played through the diagnostics screen). They are not marketing.
+Chord recognition is the part of the app with the most room to improve, so here is how it does on real guitar. These numbers come from [`app/tests/realGuitarChords.test.ts`](app/tests/realGuitarChords.test.ts), which runs the app's own DSP (the same chroma frames the live app reads, 150-400 ms after each strum) over three acoustic "guitar only" recordings and scores it against chords found by an independent scan (SciPy and 24 major/minor triad templates, no app code, in [`hackaton/video/src/analysis/ground_truth.py`](hackaton/video/src/analysis/ground_truth.py)).
 
-| Measure | Result | Reading |
-|---|---|---|
-| Pitch error on detected notes | **median 7 cents** | Pitch tracking is accurate when it hears the note |
-| Input latency | **32 ms** | Good enough for live feedback |
-| Signal-to-noise | **44.8 dB**, 6 of 6 strings detected | Clean signal chain |
-| Single notes detected | **71 %** (48 of 68) | Every one of the 20 misses was a *timeout* (silence), never a wrong pitch |
-| Chords recognized (top 1) | **41 %** (30 of 73) | The weak spot, and the biggest opportunity |
-| Weakest chord | **D: 25 %** (3 of 12) | Most often heard as G (5 of 12 tries) |
-| Right chord ranked 7th of 9 or worse | **22 of 73 trials** | Not near misses: the template match is off |
+| Recording | Chords found | Played chord accepted (Wait / Play mode, cosine >= 0.8) | Wrong chord rejected |
+|---|---|---|---|
+| Strummed pop song, capo 1 (A#m, G#, C#, F#) | 40 strums | **37 of 40** (93 %) | **118 of 120** (98 %) |
+| Strummed song with Dm and Em | 52 strums | **45 of 52** (87 %) | **49 of 52** (94 %) |
+| Fingerpicked arpeggios (Am, D, C, F) | 17 chords | **7 of 17** (41 %) | **48 of 51** (94 %) |
 
-> **Caveat.** These measurements went through a virtual microphone, not an acoustic guitar in a real room. Real-guitar results are still pending, which is exactly the third invitation below.
+On the open chords the Chord Test knows (Dm, Em, Am, D, C...), it ranks the right chord first in **58 of 69** strums (84 %). Dm is its weakest chord (20 of 26 accepted): its notes overlap with F and Bb chords.
+
+What these numbers are, and are not:
+
+- **Real audio, but friendly conditions.** Clean studio-style guitar tracks, not a microphone in your room, and only the segments where the independent scan was confident (a chord held for at least 1.2 s). A real room, a cheap microphone and a tired hand will do worse.
+- **Strums, not picking.** Fingerpicked arpeggios spread a chord over time, so a 250 ms window sees only part of it. The 41 % is a real limitation, not a typo.
+- **One scan is not a human transcription.** The reference chords come from a second algorithm, and some of them are probably wrong. Treat the numbers as a regression check, not a benchmark.
+- **The recordings are not in this repository** (they are not ours to publish), so the test skips itself unless you add your own; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Three places to make a real difference
 
-1. **Smarter chord templates** ([`chroma.ts`](app/src/dsp/chroma.ts)). Chord recognition is the bottleneck. Ideas: voicing-aware templates for open chords, harmonic weighting, a better D versus G separation (they share D, G and B), temporal smoothing across a strum.
-2. **An adaptive noise gate** ([`gate.ts`](app/src/dsp/gate.ts), [`onset.ts`](app/src/dsp/onset.ts)). All 20 missed notes were silences: soft attacks never opened the gate. Adapt the threshold to the player's dynamics and the room floor.
+1. **Smarter chord templates** ([`chroma.ts`](app/src/dsp/chroma.ts)). Chord recognition is the bottleneck. Ideas: voicing-aware templates for open chords, harmonic weighting, a better Dm versus F separation, temporal smoothing across a strum.
+2. **Picked notes and arpeggios** ([`chroma.ts`](app/src/dsp/chroma.ts), [`matcher.ts`](app/src/practice/matcher.ts)). A chord played one string at a time is recognized far worse than a strum. Accumulate the chroma over the whole beat instead of a fixed 250 ms window.
 3. **A real-guitar test corpus** ([`app/tests/`](app/tests)). Record acoustic and electric guitars, in different rooms and with different microphones, then replay them through the DSP tests. See [CONTRIBUTING.md](CONTRIBUTING.md) for how recordings are used.
 
-Also open: **English UI** (strings are in Spanish today), more built-in songs, and a mobile layout (the design is desktop-first).
+Also open: more languages (the UI is English and Spanish today), more built-in songs, and a mobile layout (the design is desktop-first).
 
-You can regenerate the table above on your own guitar: *Micrófono y calibración* runs the same trials and exports the JSON.
+You can measure your own guitar too: *Microphone & calibration* runs single-note and chord trials in the app and exports the JSON.
 
 ## Quick start
 
@@ -151,9 +154,9 @@ Your songs, attempts and recordings live in your browser's IndexedDB. Audio from
 
 ## Known limitations
 
-- Chord recognition is the weakest part (see the numbers above).
-- Accuracy has only been measured through a virtual microphone so far.
-- The interface is Spanish only, and the layout is designed for desktop.
+- Chord recognition is the weakest part, especially for fingerpicked chords (see the numbers above).
+- Accuracy has only been measured on clean recordings, not yet on a microphone in a real room.
+- The layout is designed for desktop.
 - Included demo songs are covers and tabs bundled for demonstration; bring your own for anything else.
 
 ## License

@@ -13,7 +13,7 @@ export const FAMOUS_CIFRAS: readonly BuiltinCifra[] = [
   song('john-lennon', 'imagine', 'Imagine', 'John Lennon', 'Tom: C\n\n[Verse]\nC Cmaj7 F\n\n[Chorus]\nF Am Dm G'),
   song('leonard-cohen', 'hallelujah', 'Hallelujah', 'Leonard Cohen', 'Tom: C\n\n[Verse]\nC Am C Am\n\n[Verse 2]\nF G C G\n\n[Chorus]\nF G Am F\n\n[Chorus 2]\nG E7 Am'),
   song('ed-sheeran', 'perfect', 'Perfect', 'Ed Sheeran', 'Tom: G\n\n[Verse]\nG Em C D\n\n[Chorus]\nEm C G D'),
-  song('vance-joy', 'riptide', 'Riptide', 'Vance Joy', 'Tom: Am\n\n[Verse]\nAm G C C\n\n[Chorus]\nAm G C C'),
+  song('vance-joy', 'riptide', 'Riptide', 'Vance Joy', 'Tom: Am\nCapo: 1\n\n[Verse]\nAm G C C\n\n[Chorus]\nAm G C C'),
   song('jason-mraz', 'im-yours', "I'm Yours", 'Jason Mraz', 'Tom: B\n\n[Verse]\nB F# G#m E\n\n[Chorus]\nB F# G#m E'),
   song('adele', 'someone-like-you', 'Someone Like You', 'Adele', 'Tom: A\n\n[Verse]\nA E F#m D\n\n[Chorus]\nA E F#m D'),
   song('tom-petty', 'free-fallin', "Free Fallin'", 'Tom Petty', 'Tom: D\n\n[Verse]\nD Dsus4 D Dsus4\n\n[Chorus]\nA G D D'),

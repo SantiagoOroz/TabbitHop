@@ -1,6 +1,6 @@
 # Contributing to TabbitHop
 
-Thanks for helping a rabbit learn guitar. The most useful contributions come straight from the project's own measurements. See [Honest numbers](README.md#honest-numbers-and-where-you-can-help) for the current weak spots.
+Thanks for helping a rabbit learn guitar. The most useful contributions come straight from the project's own measurements. See [Accuracy](README.md#accuracy-and-where-you-can-help) for the current weak spots.
 
 ## Set up
 
@@ -31,6 +31,8 @@ Open **Micrófono y calibración**, run the note and chord trials, and export th
 ## Test recordings
 
 Recordings of a person's own guitar are personal and are **not** committed by default (`app/tests/fixtures/` is git-ignored). To contribute a recording to the shared corpus, open an issue first: say what guitar, microphone and room it was made in, and confirm you own it. Never commit copyrighted songs. Short, original, single-note and chord takes are ideal.
+
+To score your own recordings with `app/tests/realGuitarChords.test.ts`, put 16-bit mono WAVs and a `chords.json` (`{ "name": { "sampleRate": 44100, "segments": [{ "onset": 1.2, "end": 4.0, "chord": "Em" }] } }`) in `app/tests/fixtures/real-chords/` and run `npx vitest run tests/realGuitarChords.test.ts`. `hackaton/video/src/analysis/ground_truth.py` can draft the chord list for you; check it by ear.
 
 ## Pull requests
 

@@ -1,0 +1,32 @@
+"""Scene order and lengths. Scene length = narration + lead/tail (voice_durations.json from tts.py). Shared by every build step."""
+import json
+from pathlib import Path
+H = Path(__file__).parent; B = H.parent / 'build'
+XF = 0.4   # cross-fade between scenes
+LEAD = 0.7  # narration starts this long after a scene starts
+_vd = json.loads((B / 'voice_durations.json').read_text()) if (B / 'voice_durations.json').exists() else {}
+
+def scene_len(voice_id, minimum=0.0, tail=1.1):
+    return max(minimum, round(_vd.get(voice_id, 10) + LEAD + tail, 1))
+
+ORDER = [  # (scene, seconds, narration id)
+    ('logo', 7.0, None),
+    ('problem', scene_len('n_problem'), 'n_problem'),
+    ('meet', scene_len('n_meet'), 'n_meet'),
+    ('songs', scene_len('n_songs'), 'n_songs'),
+    ('practice', scene_len('n_practice'), 'n_practice'),
+    ('wait', scene_len('n_wait', 15.0), 'n_wait'),
+    ('warm', scene_len('n_warm'), 'n_warm'),
+    ('tech', scene_len('n_tech'), 'n_tech'),
+    ('mic', scene_len('n_mic', 10.4), 'n_mic'),
+    ('progress', scene_len('n_progress', 14.0), 'n_progress'),
+    ('settings', scene_len('n_settings', 13.0), 'n_settings'),
+    ('outro', 15.0, 'n_outro'),
+]
+DUR = {n: d for n, d, _ in ORDER}
+START = {}
+_t = 0.0
+for _i, (_n, _d, _v) in enumerate(ORDER):
+    START[_n] = _t
+    _t += _d - (XF if _i < len(ORDER) - 1 else 0)
+TOTAL = _t

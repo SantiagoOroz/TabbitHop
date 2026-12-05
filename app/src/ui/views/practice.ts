@@ -55,10 +55,10 @@ import { barHeat, worstSections, type BarHeat } from '../../practice/heatmap';
 import { songProfile } from '../../practice/profile';
 import { getSettings } from '../../settings';
 import { getLatencyMs, hasCalibratedLatency } from '../../storage';
-import { NOTE_NAMES_ES } from '../../music/notes';
+import { NOTE_NAMES, NOTE_NAMES_ES } from '../../music/notes';
 import { MicListener } from '../practice/listener';
 import { TabOverlay } from '../practice/overlay';
-import { locale, t } from '../../i18n';
+import { getLang, locale, t } from '../../i18n';
 
 // ------------------------------------------------------------------ constants & helpers
 
@@ -2677,10 +2677,15 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
 
   // ---------------------------------------------------------------- wait mode
 
+  /** Short prompt for Wait Mode: the chord name (or the note), never a list of strings and frets. */
   function describeEvent(ev: ExpectedEvent): string {
-    const names = ev.pitchClasses.map((pc) => NOTE_NAMES_ES[pc]);
-    const pos = ev.positions.map((p) => t('cuerda {string}, traste {fret}', { string: p.string, fret: p.fret })).join(' · ');
-    return ev.kind === 'chord' ? t('Acorde {chord} ({pos})', { chord: names.join(' '), pos }) : `${names[0]} (${pos})`;
+    const names = ev.pitchClasses.map((pc) => (getLang() === 'en' ? NOTE_NAMES : NOTE_NAMES_ES)[pc]);
+    if (ev.kind === 'chord') {
+      const marked = beatById.get(ev.beatId)?.chord?.name;
+      return marked && marked.trim() ? marked.trim() : names.join(' ');
+    }
+    const p = ev.positions[0];
+    return p ? t('{note} (cuerda {string}, traste {fret})', { note: names[0], string: p.string, fret: p.fret }) : names[0];
   }
 
   async function startWait(): Promise<void> {

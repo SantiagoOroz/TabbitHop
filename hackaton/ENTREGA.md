@@ -30,7 +30,7 @@ Practicá tus propias canciones en la guitarra: la app te dice en qué compás t
 - Instalación: [pasos]
 
 ## Qué es simulado
-- En el video, la guitarra que escucha el modo Espera es un sonido sintetizado entregado como micrófono (lo aclara el cartel final). La app en sí no simula nada: con una guitarra real usa tu micrófono.
+- En el video, la guitarra que escucha la app (modo Espera y prueba de acordes) es una grabación real de guitarra acústica entregada como micrófono virtual (lo aclara el cartel final). El historial de la pestaña Progreso es inventado pero verosímil. La app en sí no simula nada: con una guitarra real usa tu micrófono.
 - [completar si hay algo más]
 
 ## Limitaciones conocidas

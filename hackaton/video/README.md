@@ -1,28 +1,30 @@
-# Demo video (2:27, English)
+# Demo video (2:55, English)
 
 `TabbitHop-SlayHacks.mp4` is generated and not committed (see `.gitignore`). Everything that makes it lives in `src/`.
 
-**What is real and what is simulated**
-- The app footage is the real app driven by Playwright, with an on-screen cursor and captions.
-- In Wait Mode the "guitar" is a synthesized sound delivered to the app as the microphone (`fake_guitar.js`). The closing card of the video says so.
-- Narration: Microsoft Edge TTS (`en-US-AndrewNeural`). Music: an original track synthesized by `src/music.py` (Karplus-Strong guitar over a C, G, Am, F progression). No samples and no third-party music.
-- The numbers in the open-source scene come from the app's own verification export.
+**What is real and what is not**
+- The app footage is the real app driven by Playwright, with an on-screen cursor and captions. The Progress screen shows a made-up but plausible practice history for an invented player (`src/seed_progress.py`), not anybody's real data.
+- Wait Mode and the Chord Test run on **real guitar audio**: `fake_guitar.js` plays an acoustic "guitar only" recording into the page as its microphone, so the detection you see ("Heard: G#", "Correct: Em") is the app's own DSP on a real guitar. What you hear is the same recording, in sync. It is a recording played into a virtual microphone, not a live player, and the closing card says so.
+- Soundtrack: the guitar-only recordings (Stairway, Riptide and 505 acoustic karaoke tracks) from `mp3-onlyguitar/`, which are not committed. Narration: Microsoft Edge TTS (`en-US-AndrewNeural`).
+- The "under the hood" scene draws real data (waveform, chromagram, onsets, pitch track) computed from those recordings by `src/analysis/tech_data.py`.
 
 ## Rebuild
 
-Needs Python 3.11+ with `playwright`, `edge-tts`, `numpy`, `scipy`, `pillow`; Chrome; and an ffmpeg with libx264 (`winget install Gyan.FFmpeg`).
+Needs Python 3.11+ with `playwright`, `edge-tts`, `numpy`, `scipy`, `soundfile`, `pillow`; Chrome; and an ffmpeg with libx264 (`winget install Gyan.FFmpeg`).
+Put the three recordings in `mp3-onlyguitar/` and decode them to `build/audio/{stairway,riptide,505}.wav` (mono, 44.1 kHz, 16-bit; `ffmpeg -i in.mp3 -ac 1 -ar 44100 out.wav`).
 The Slay Hacks logo is not stored in the repo: download the event thumbnail from the Devpost page to `assets/slayhacks-logo.png`.
 
 ```powershell
-cd app; npm run dev                                            # app on http://localhost:5174
+cd app; npm run dev                                            # app on http://localhost:5173
 cd ..\hackaton\video\src
-$p = "$env:TEMP\tabbithop-demo"
-python seed_progress.py $p http://localhost:5174/              # needs a profile that already has songs and attempts
-python tts.py                                                  # narration -> build/*.mp3
-python render_mg.py intro                                      # motion graphics: intro slay problem tech oss outro (and `badge`)
-python record2.py $p http://localhost:5174/                    # app in use -> build/app
-python music.py                                                # soundtrack + voice mix -> build/mix.wav
+$p = "..\build\profile"
+python seed_progress.py $p http://localhost:5173/              # invented practice history
+python tts.py                                                  # narration -> build/*.mp3 (+ durations)
+python analysis/tech_data.py                                   # real analysis data for the tech scene
+python record.py $p http://localhost:5173/                     # app in use -> build/app  (close other heavy programs while it runs)
+python render_mg.py logo ; python render_mg.py problem ; python render_mg.py tech ; python render_mg.py outro
+python mix.py                                                  # narration + guitar recordings -> build/mix.wav
 python assemble.py                                             # -> ../TabbitHop-SlayHacks.mp4
 ```
 
-`script.json` holds the narration; scene timings are in `music.py` (`ORDER`).
+`script.json` holds the narration; scene order and lengths are in `timeline.py`.

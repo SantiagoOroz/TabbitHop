@@ -3,242 +3,275 @@
 @font-face{font-family:'BG';src:url('../../../app/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2');font-weight:200 800}
 @font-face{font-family:'IN';src:url('../../../app/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2');font-weight:100 900}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:1920px;height:1080px;overflow:hidden;background:#070B1A}
-#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:'IN',sans-serif;color:#FFF7EC;
- background:radial-gradient(1400px 900px at 50% 40%,#17204a 0%,#0b1230 45%,#070b1a 100%)}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#FFF7EC}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:'IN',sans-serif;color:#1E2A4A}
+.scene{position:absolute;inset:0;display:none;overflow:hidden}
 .abs{position:absolute}
-.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
-.scene{position:absolute;inset:0;display:none}
 .bg{font-family:'BG',sans-serif}
-.chip{display:inline-block;padding:10px 24px;border-radius:999px;font:700 24px 'IN';letter-spacing:3px;text-transform:uppercase}
-.badge{position:absolute;right:44px;top:34px;display:flex;align-items:center;gap:14px;padding:10px 22px 10px 10px;border-radius:999px;background:rgba(10,16,40,.78);border:2px solid rgba(255,122,47,.7);font:700 22px 'IN';letter-spacing:1px;color:#FFF7EC;z-index:50}
-.badge img{width:48px;height:48px;border-radius:12px}
-.badge b{color:#FF7A2F}
-.card{position:absolute;border-radius:36px;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:2px solid rgba(255,247,236,.16);box-shadow:0 30px 80px rgba(0,0,0,.45)}
-h1,h2,h3{font-family:'BG',sans-serif;font-weight:800;letter-spacing:-1px}
-.o{color:#FF7A2F}.m{color:#3CCB8D}.r{color:#FF5C6A}.y{color:#FFD166}
-.wm{font-family:'BG',sans-serif;font-weight:800;letter-spacing:-4px;white-space:nowrap;display:flex;align-items:center}
-.wm .t{display:inline-block;color:#FFF7EC}
-.pill{display:inline-block;background:#FF7A2F;color:#101830;border-radius:.3em;padding:0 .22em .05em;margin-left:.1em;box-shadow:0 .06em 0 #B8470F,0 0 60px rgba(255,122,47,.6)}
-</style></head><body>
-<div id="stage">
- <div class="blob" id="b1" style="width:900px;height:900px;background:#5B3DF5;left:-200px;top:-250px"></div>
- <div class="blob" id="b2" style="width:800px;height:800px;background:#FF7A2F;right:-250px;bottom:-300px;opacity:.35"></div>
- <div class="blob" id="b3" style="width:600px;height:600px;background:#14C9A8;right:200px;top:-300px;opacity:.22"></div>
- <canvas id="fx" width="1920" height="1080" class="abs" style="left:0;top:0;pointer-events:none"></canvas>
+.o{color:#FF7A2F}
+.cream{background:radial-gradient(1300px 900px at 50% 42%,#FFFCF6 0%,#FFF7EC 55%,#FBE6CC 100%)}
+.word{font-family:'BG',sans-serif;font-weight:800;letter-spacing:-7px;white-space:nowrap;display:flex;align-items:center;line-height:1}
+.word span{display:inline-block;will-change:transform}
+.chip{display:inline-block;padding:12px 28px;border-radius:999px;font:700 30px 'IN';background:#fff;border:2px solid #F1DFC8;color:#1E2A4A;box-shadow:0 8px 22px rgba(120,70,20,.08)}
+.card{position:absolute;border-radius:34px;background:#fff;border:2px solid #F1DFC8;box-shadow:0 24px 60px rgba(120,70,20,.12)}
+.card h3{font:800 38px 'BG';letter-spacing:-.5px;color:#1E2A4A}
+.card .sub{font:600 22px 'IN';color:#7A8099}
+.big{font:800 96px 'BG';letter-spacing:-2px}
+</style></head><body><div id="stage">
 
- <div class="scene" id="intro">
-  <svg class="abs" id="strings" width="1920" height="1080" style="left:0;top:0"></svg>
-  <div class="abs" id="ring" style="left:810px;top:330px;width:300px;height:300px;border-radius:50%;border:6px solid #FF7A2F;opacity:0"></div>
-  <div class="abs" id="bun" style="left:760px;top:250px;width:400px;height:400px"></div>
-  <div class="abs wm" id="wm" style="left:0;width:1920px;top:670px;justify-content:center;font-size:200px;line-height:1"></div>
-  <div class="abs bg" id="tag" style="left:0;width:1920px;top:930px;text-align:center;font-size:50px;font-weight:600;letter-spacing:2px;color:#FFD9BF;opacity:0"></div>
- </div>
-
- <div class="scene" id="slay">
-  <div class="abs" id="sl_card" style="left:1060px;top:190px;width:700px;height:700px">
-   <div class="abs" id="sl_glow" style="inset:-26px;border-radius:90px;background:conic-gradient(from 0deg,#FF7A2F,#14C9A8,#7C5CFF,#FF7A2F);filter:blur(26px);opacity:.7"></div>
-   <img src="../assets/slayhacks-logo.png" class="abs" style="inset:0;width:700px;height:700px;border-radius:70px;border:6px solid rgba(255,247,236,.9)"></div>
-  <div class="abs" style="left:130px;top:150px;width:880px">
-   <div class="chip" id="sl_chip" style="background:#FF7A2F;color:#101830">Official submission · 2026</div>
-   <h1 id="sl_h" style="font-size:200px;line-height:.88;margin-top:30px">SLAY<br>HACKS</h1>
-   <h2 id="sl_t" style="font-size:54px;margin-top:34px;font-weight:600;letter-spacing:0;color:#FFD9BF">Build Bold. Think Beyond.<br>Create with AI.</h2>
-   <div id="sl_f" style="margin-top:30px;font:600 28px 'IN';color:#9fb0d8;letter-spacing:1px">Global AI Hackathon &nbsp;·&nbsp; Nov 7 – Dec 7, 2026 &nbsp;·&nbsp; Devpost</div>
-  </div>
-  <div class="abs bg" id="sl_p" style="left:130px;bottom:60px;font-size:34px;font-weight:700;display:flex;align-items:center;gap:18px"><span id="sl_pb"></span><span>Project: <b class="o">TabbitHop</b> — a guitar coach that listens</span></div>
- </div>
-
- <div class="scene" id="problem">
-  <h1 class="abs" id="pr_h" style="left:130px;top:120px;font-size:112px;line-height:1">Practicing alone<br>is practicing <span class="r">blind.</span></h1>
-  <div class="card" id="pr_tab" style="left:130px;top:470px;width:1100px;height:430px;overflow:hidden"><svg id="pr_svg" width="1100" height="430"></svg></div>
-  <div class="abs" id="pr_q" style="left:1300px;top:150px;width:520px"></div>
-  <div class="abs bg" id="pr_end" style="left:0;width:1920px;top:0;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;font-size:96px;font-weight:800;line-height:1.15"></div>
- </div>
-
- <div class="scene" id="tech">
-  <h1 class="abs" style="left:130px;top:96px;font-size:84px">Runs live <span class="o">in your browser.</span></h1>
-  <div class="abs" id="te_lock" style="right:130px;top:660px;opacity:0;font:700 30px 'IN';padding:14px 28px;border-radius:999px;background:rgba(60,203,141,.16);border:2px solid #3CCB8D;color:#7fe8b8;display:none">Your audio never leaves your computer</div>
-  <div id="te_cards"></div>
-  <div class="card" id="te_off" style="left:130px;top:650px;width:1660px;height:330px;opacity:0"></div>
- </div>
-
- <div class="scene" id="oss">
-  <div class="chip abs" style="left:130px;top:70px;background:#3CCB8D;color:#07131a">Open source · measured, not marketed</div>
-  <h1 class="abs" id="os_h" style="left:130px;top:140px;font-size:96px;line-height:1">Honest numbers. <span class="o">Real places to help.</span></h1>
-  <div id="os_tiles"></div>
-  <div class="card abs" id="os_chart" style="left:130px;top:330px;width:1100px;height:600px;opacity:0"></div>
-  <div class="abs" id="os_big" style="left:1290px;top:330px;width:500px;opacity:0"></div>
-  <div class="card abs" id="os_sil" style="left:130px;top:330px;width:1660px;height:600px;opacity:0"></div>
-  <div id="os_help"></div>
-  <div class="abs" id="os_foot" style="left:130px;top:960px;width:1660px;font:600 28px 'IN';color:#9fb0d8;opacity:0"></div>
- </div>
-
- <div class="scene" id="outro">
-  <div class="abs" id="ou_ring" style="left:610px;top:50px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(255,122,47,.45),rgba(255,122,47,0) 65%)"></div>
-  <div class="abs" id="ou_bun" style="left:740px;top:70px;width:440px;height:440px"></div>
-  <div class="abs wm" id="ou_wm" style="left:0;width:1920px;top:520px;justify-content:center;font-size:190px;line-height:1"></div>
-  <div class="abs" id="ou_chips" style="left:0;width:1920px;top:760px;text-align:center"></div>
-  <div class="abs bg" id="ou_url" style="left:0;width:1920px;top:850px;text-align:center;font-size:44px;font-weight:700;color:#FFD9BF;opacity:0">github.com/SantiagoOroz/AprenderGuitarra</div>
-  <div class="abs" id="ou_slay" style="left:60px;bottom:50px;display:flex;align-items:center;gap:18px;opacity:0"><img src="../assets/slayhacks-logo.png" style="width:90px;height:90px;border-radius:20px;border:3px solid #FFF7EC"><div class="bg" style="font-size:34px;font-weight:800;line-height:1.1">SLAY HACKS 2026<br><span style="font:600 22px 'IN';color:#9fb0d8">Build Bold. Think Beyond. Create with AI.</span></div></div>
-  <div class="abs" id="ou_note" style="right:60px;bottom:50px;width:760px;font:500 19px/1.4 'IN';color:#8a99c4;text-align:right;opacity:0">Demo guitar audio in the Wait Mode clip is synthesized and fed to the app as a microphone. Metrics: the app's own verification export, measured through a virtual mic; real-guitar results are still pending.</div>
- </div>
-
- <div class="badge" id="badge" style="display:none"><img src="../assets/slayhacks-logo.png"><span>SLAY HACKS <b>2026</b></span></div>
+<!-- ===================================================== LOGO REVEAL -->
+<div class="scene cream" id="logo">
+  <div class="abs" id="lg_shadow" style="width:300px;height:36px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,30,0,.28),transparent);"></div>
+  <div class="abs" id="lg_icon" style="width:340px;height:340px"></div>
+  <div class="abs word" id="lg_word" style="font-size:272px;height:300px"></div>
+  <div class="abs bg" id="lg_tag" style="left:0;width:1920px;text-align:center;top:760px;font-size:50px;font-weight:600;letter-spacing:-.5px;color:#5C6683;opacity:0">Learn your songs, <span class="o">one little hop</span> at a time.</div>
 </div>
+
+<!-- ===================================================== PROBLEM -->
+<div class="scene" id="problem" style="background:#070A14">
+  <div class="abs" id="pr_light" style="inset:0"></div>
+  <div class="abs" id="pr_floor" style="left:0;width:1920px;top:868px;height:2px;background:linear-gradient(90deg,transparent,rgba(120,140,200,.35) 30%,rgba(120,140,200,.35) 70%,transparent)"></div>
+  <div class="abs" id="pr_dust" style="inset:0"></div>
+  <svg class="abs" id="pr_guitar" viewBox="0 0 300 760" style="left:1250px;top:87px;width:330px;height:836px;transform-origin:50% 100%"></svg>
+  <div class="abs" id="pr_bunny" style="left:700px;top:700px;width:170px;height:170px"></div>
+  <div class="abs bg" id="pr_title" style="left:140px;top:110px;width:1100px;font-size:96px;line-height:1.04;font-weight:700;letter-spacing:-2px;color:#E6EAF6"></div>
+  <div id="pr_q"></div>
+  <div class="abs bg" id="pr_t1" style="left:140px;top:420px;font-size:76px;font-weight:600;letter-spacing:-1.5px;color:#9AA3C0;opacity:0">A teacher would tell you.</div>
+  <div class="abs bg" id="pr_t2" style="left:140px;top:530px;font-size:76px;font-weight:600;letter-spacing:-1.5px;color:#6C7596;opacity:0">Most of us don't have one.</div>
+  <div class="abs" id="pr_vig" style="inset:0;background:radial-gradient(1100px 760px at 50% 55%,transparent 45%,rgba(0,0,0,.75) 100%)"></div>
+  <div class="abs" id="pr_black" style="inset:0;background:#000;opacity:0"></div>
+</div>
+
+<!-- ===================================================== TECH -->
+<div class="scene cream" id="tech">
+  <div class="abs bg" id="te_h" style="left:110px;top:70px;font-size:92px;font-weight:800;letter-spacing:-2.5px;opacity:0">Runs <span class="o">live</span> in your browser.</div>
+  <div class="card" id="te_c1" style="left:110px;top:250px;width:540px;height:450px;opacity:0"></div>
+  <div class="card" id="te_c2" style="left:690px;top:250px;width:540px;height:450px;opacity:0"></div>
+  <div class="card" id="te_c3" style="left:1270px;top:250px;width:540px;height:450px;opacity:0"></div>
+  <div class="abs" id="te_priv" style="left:110px;top:730px;width:1700px;height:84px;border-radius:42px;background:#1E2A4A;opacity:0"></div>
+  <div class="card" id="te_off" style="left:110px;top:840px;width:1700px;height:200px;opacity:0"></div>
+</div>
+
+<!-- ===================================================== OUTRO -->
+<div class="scene cream" id="outro">
+  <div class="abs" id="ou_shadow" style="width:260px;height:30px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,30,0,.26),transparent);"></div>
+  <div class="abs" id="ou_icon" style="width:250px;height:250px"></div>
+  <div class="abs word" id="ou_word" style="font-size:200px;height:240px"></div>
+  <div class="abs" id="ou_chips" style="left:0;width:1920px;top:520px;text-align:center"></div>
+  <div class="abs bg" id="ou_url" style="left:0;width:1920px;top:640px;text-align:center;font-size:76px;font-weight:700;letter-spacing:-1.5px;opacity:0">github.com/<span class="o">SantiagoOroz</span>/AprenderGuitarra</div>
+  <div class="abs bg" id="ou_tag" style="left:0;width:1920px;top:770px;text-align:center;font-size:46px;font-weight:600;color:#5C6683;opacity:0">Learn your songs, <span class="o">one little hop</span> at a time.</div>
+  <div class="abs" id="ou_slay" style="left:560px;top:870px;width:800px;height:140px;border-radius:28px;background:#fff;border:2px solid #F1DFC8;box-shadow:0 18px 44px rgba(120,70,20,.12);opacity:0">
+    <img src="../assets/slayhacks-logo.png" style="position:absolute;left:20px;top:20px;width:100px;height:100px;border-radius:20px;object-fit:cover">
+    <div class="abs" style="left:150px;top:26px;font:600 22px 'IN';letter-spacing:2px;color:#7A8099;text-transform:uppercase">Built for the hackathon</div>
+    <div class="abs bg" style="left:150px;top:58px;font-size:52px;font-weight:800;letter-spacing:-1px">Slay Hacks 2026</div>
+  </div>
+  <div class="abs" id="ou_note" style="left:0;width:1920px;top:1030px;text-align:center;font:500 21px 'IN';color:#8A90A6;opacity:0">App footage is real. Its microphone input was fed recordings of acoustic guitar instead of a live player.</div>
+</div>
+
+</div>
+<script src="../build/tech_data.js"></script>
 <script>
-const C=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
-const eo=x=>1-Math.pow(1-C(x),3), eio=x=>{x=C(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
-const eb=x=>{x=C(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
-const seg=(t,a,b)=>C((t-a)/(b-a));
 const $=id=>document.getElementById(id);
-function rnd(seed){let s=seed;return()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296}}
-const BUN=(o={})=>{const f=o.fill??1,d=o.draw??1,w=o.w??400;
- return `<svg viewBox="0 0 64 64" width="${w}" height="${w}" style="overflow:visible">
- <g transform="rotate(-12 23.5 27)"><rect x="18.5" y="2" width="10" height="27" rx="5" fill="#FF7A2F" fill-opacity="${f}" stroke="#FFD9BF" stroke-width="1" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-d}"/><rect x="21" y="7" width="5" height="17" rx="2.5" fill="#FFB38A" opacity="${f}"/></g>
- <g transform="rotate(12 40.5 27)"><rect x="35.5" y="2" width="10" height="27" rx="5" fill="#FF7A2F" fill-opacity="${f}" stroke="#FFD9BF" stroke-width="1" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-d}"/><rect x="38" y="7" width="5" height="17" rx="2.5" fill="#FFB38A" opacity="${f}"/></g>
- <path d="M32 22 C46 22 55 29 55 38 C55 49 43 58 32 62 C21 58 9 49 9 38 C9 29 18 22 32 22 Z" fill="#FFF7EC" fill-opacity="${f}" stroke="#FFD9BF" stroke-width="1" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-d}"/>
- <g stroke="#E3D2BC" stroke-width="1" opacity="${f}"><line x1="12" y1="33" x2="52" y2="33"/><line x1="10.5" y1="39" x2="53.5" y2="39"/><line x1="12" y1="45" x2="52" y2="45"/></g>
- <g opacity="${f}"><circle cx="24.5" cy="37" r="3" fill="#1E2A4A"/><circle cx="39.5" cy="37" r="3" fill="#1E2A4A"/><circle cx="25.4" cy="36" r="1" fill="#fff"/><circle cx="40.4" cy="36" r="1" fill="#fff"/>
- <path d="M29 45 Q32 48 35 45" fill="none" stroke="#1E2A4A" stroke-width="2" stroke-linecap="round"/><ellipse cx="32" cy="42.5" rx="2.6" ry="1.8" fill="#FF7A2F"/></g></svg>`};
-const fx=$('fx').getContext('2d');
-function bg(t){ $('b1').style.transform=`translate(${Math.sin(t*.25)*60}px,${Math.cos(t*.2)*40}px)`;$('b2').style.transform=`translate(${Math.cos(t*.22)*70}px,${Math.sin(t*.3)*40}px)`;$('b3').style.transform=`translate(${Math.sin(t*.18)*50}px,0)`; }
-function dust(t,n=60,alpha=.5){fx.clearRect(0,0,1920,1080);const r=rnd(7);for(let i=0;i<n;i++){const x=r()*1920,y=r()*1080,s=.3+r()*.8,p=r()*6.28;const yy=(y-t*20*s+1080*10)%1080;fx.globalAlpha=alpha*(.3+.7*Math.abs(Math.sin(t*.8*s+p)));fx.fillStyle=i%5?'#FFD9BF':'#FF7A2F';fx.beginPath();fx.arc(x+Math.sin(t*.4+p)*20,yy,1.2+s*1.6,0,6.28);fx.fill()}fx.globalAlpha=1}
+const C=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const seg=(t,a,b)=>C((t-a)/(b-a));
+const eo=k=>1-Math.pow(1-k,3), eb=k=>{const c1=1.9,c3=c1+1;return 1+c3*Math.pow(k-1,3)+c1*Math.pow(k-1,2)};
+const io=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+const NAVY='#1E2A4A',TANG='#FF7A2F',EAR='#FFB38A',CREAM='#FFF7EC';
+const HEAD='M32 22 C46 22 55 29 55 38 C55 49 43 58 32 62 C21 58 9 49 9 38 C9 29 18 22 32 22 Z';
+
+/* ---- the TabbitHop bunny. earsId/eyesId are animatable; mood: 'idle' | 'hmm' */
+function bunny(id,{tile=true,mood='idle',rx=112}={}){
+  const eyes=mood==='hmm'
+   ?`<circle cx="26" cy="35.5" r="3" fill="${NAVY}"/><circle cx="41" cy="35.5" r="3" fill="${NAVY}"/><line x1="21" y1="30" x2="28" y2="29" stroke="${NAVY}" stroke-width="1.8" stroke-linecap="round"/><path d="M29 47 L36 46" fill="none" stroke="${NAVY}" stroke-width="2" stroke-linecap="round"/>`
+   :`<g id="${id}_eyes" style="transform-box:fill-box;transform-origin:center"><circle cx="24.5" cy="37" r="3" fill="${NAVY}"/><circle cx="39.5" cy="37" r="3" fill="${NAVY}"/><circle cx="25.4" cy="36" r="1" fill="#fff"/><circle cx="40.4" cy="36" r="1" fill="#fff"/></g><path d="M29 45 Q32 48 35 45" fill="none" stroke="${NAVY}" stroke-width="2" stroke-linecap="round"/>`;
+  const art=`
+   <g id="${id}_earL" style="transform-box:view-box;transform-origin:23.5px 27px"><rect x="18.5" y="2" width="10" height="27" rx="5" fill="${NAVY}" transform="rotate(-12 23.5 27)"/><rect x="21" y="7" width="5" height="17" rx="2.5" fill="${EAR}" transform="rotate(-12 23.5 27)"/></g>
+   <g id="${id}_earR" style="transform-box:view-box;transform-origin:40.5px 27px"><rect x="35.5" y="2" width="10" height="27" rx="5" fill="${NAVY}" transform="rotate(12 40.5 27)"/><rect x="38" y="7" width="5" height="17" rx="2.5" fill="${EAR}" transform="rotate(12 40.5 27)"/></g>
+   <path d="${HEAD}" fill="${CREAM}"/>
+   <g stroke="#E3D2BC" stroke-width="1"><line x1="12" y1="33" x2="52" y2="33"/><line x1="10.5" y1="39" x2="53.5" y2="39"/><line x1="12" y1="45" x2="52" y2="45"/></g>
+   ${eyes}<ellipse cx="32" cy="42.5" rx="2.6" ry="1.8" fill="${TANG}"/>`;
+  if(!tile) return `<svg viewBox="0 0 64 64" width="100%" height="100%" style="overflow:visible">${art}</svg>`;
+  return `<svg viewBox="0 0 512 512" width="100%" height="100%" style="overflow:visible"><rect width="512" height="512" rx="${rx}" fill="${TANG}"/><g transform="translate(96 96) scale(5)">${art}</g></svg>`;
+}
+const wig=(id,k)=>{const l=$(id+'_earL'),r=$(id+'_earR');if(l){l.style.transform=`rotate(${-k}deg)`;r.style.transform=`rotate(${k}deg)`}};
+const blink=(id,k)=>{const e=$(id+'_eyes');if(e)e.style.transform=`scaleY(${1-.9*k})`};
+const hopY=(k,h)=>-h*4*k*(1-k);               // parabola, k in 0..1
+
 const scenes={};
-// ---------- INTRO ----------
-{const W=1920,Y=[];for(let i=0;i<6;i++)Y.push(500+(i-2.5)*52);
- const svg=$('strings');const LAND=4.5,P1=1.0;
- $('wm').innerHTML='Tabbit'.split('').map((c,i)=>`<span class="t" id="wl${i}" style="opacity:0">${c}</span>`).join('')+`<span class="pill" id="wpill" style="opacity:0">Hop</span>`;
- function sparks(t){const tt=t-LAND;if(tt<0)return;const r=rnd(99);
-  for(let i=0;i<80;i++){const a=r()*6.28,v=250+r()*700,life=1.2+r();const al=C(1-tt/life);const x=960+Math.cos(a)*v*tt*.7,yv=640+Math.sin(a)*v*tt*.5+500*tt*tt*.5-80*tt;if(al<=0)continue;fx.globalAlpha=al;fx.fillStyle=['#FF7A2F','#FFF7EC','#3CCB8D','#FFD166'][i%4];fx.beginPath();fx.arc(x,yv,3+r()*5,0,6.28);fx.fill()}fx.globalAlpha=1}
- scenes.intro={dur:9.5,badge:false,u(t){
-  let s='';
-  for(let i=0;i<6;i++){
-   const fade=eo(seg(t,.2+i*.06,1.0));
-   const A1=t>P1?46*Math.exp(-(t-P1)*1.6)*(1-i*.08):0, A2=t>LAND?70*Math.exp(-(t-LAND)*1.4)*(1-i*.07):0;
-   const w=2+i*.5, f=(2.2+i*.35)*Math.PI, om=(26+i*9);
-   let d='';
-   for(let x=0;x<=W;x+=24){const env=Math.sin(Math.PI*x/W);const y=Y[i]+env*((t>P1?A1*Math.sin(om*(t-P1)+i):0)+(t>LAND?A2*Math.sin(om*(t-LAND)+i*1.7):0))*Math.cos(x*f/W*.5);d+=(x?'L':'M')+x+' '+y.toFixed(1)}
-   s+=`<path d="${d}" fill="none" stroke="${i<3?'#FFD9BF':'#FFB38A'}" stroke-width="${w}" opacity="${(fade*.55).toFixed(3)}" style="filter:drop-shadow(0 0 6px rgba(255,122,47,.7))" stroke-linecap="round"/>`;
-  }
-  const sx=-300+seg(t,.2,1.4)*2500;
-  s+=`<defs><linearGradient id="sw"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect x="${sx}" y="250" width="160" height="500" fill="url(#sw)" opacity="${seg(t,.1,.3)*(1-seg(t,1.2,1.5))}" transform="skewX(-20)"/>`;
-  svg.innerHTML=s;
-  svg.style.opacity=1-.55*seg(t,5.5,7.5);
-  const d=eio(seg(t,1.7,3.4)), f=eo(seg(t,3.2,3.8));
-  let y=0,sx2=1,sy2=1;
-  const hop=seg(t,3.7,LAND);
-  if(t>=3.7&&t<LAND){y=-Math.sin(hop*Math.PI)*260;const k=Math.sin(hop*Math.PI);sy2=1+.12*k;sx2=1-.08*k}
-  else if(t>=3.55&&t<3.7){const k=seg(t,3.55,3.7);sy2=1-.16*k;sx2=1+.12*k}
-  else if(t>=LAND){const k=seg(t,LAND,LAND+.45);const dmp=Math.exp(-k*5)*Math.cos(k*22);sy2=1-.2*dmp;sx2=1+.14*dmp}
-  const b=$('bun');b.innerHTML=BUN({draw:d,fill:f,w:400});
-  b.style.opacity=t>1.7?1:0;
-  b.style.transform=`translateY(${y+(t>LAND+.6?Math.sin((t-LAND)*1.6)*-6:0)}px) scale(${sx2},${sy2})`;b.style.transformOrigin='50% 95%';
-  b.style.filter=`drop-shadow(0 0 ${30+60*Math.exp(-(t-LAND)*1.2)*(t>LAND?1:0)}px rgba(255,122,47,${.35+.4*f}))`;
-  const rr=seg(t,LAND,LAND+1.1);const ring=$('ring');
-  ring.style.opacity=t>LAND?(1-rr)*.9:0;ring.style.transform=`translateY(210px) scale(${1+rr*5},${(1+rr*5)*.28})`;ring.style.borderWidth=(8-6*rr)+'px';
-  bg(t);fx.clearRect(0,0,1920,1080);sparks(t);
-  for(let i=0;i<6;i++){const e=$('wl'+i);const k=eb(seg(t,4.7+i*.07,5.3+i*.07));e.style.opacity=C(k*1.5);e.style.transform=`translateY(${(1-k)*90}px) rotate(${(1-k)*(i%2?8:-8)}deg)`}
-  const kp=eb(seg(t,5.25,5.85));const pl=$('wpill');pl.style.opacity=C(kp*2);pl.style.transform=`scale(${.4+.6*kp}) rotate(${(1-kp)*-12}deg)`;
-  const tg=$('tag');const kt=eo(seg(t,6.4,7.3));tg.style.opacity=kt;tg.style.transform=`translateY(${(1-kt)*24}px)`;tg.innerHTML='Learn your songs. <span style="color:#FF7A2F">One little hop</span> at a time.';
-  const flash=t>LAND?Math.exp(-(t-LAND)*9):0;$('stage').style.filter=`brightness(${1+.35*flash})`;
- }}
+
+/* ===================================================== LOGO */
+{
+ $('lg_icon').innerHTML=bunny('lg');
+ const parts=[...'tabbit'].map((c,i)=>`<span id="lgw${i}" style="color:${NAVY};opacity:0">${c}</span>`).join('')+[...'hop'].map((c,i)=>`<span id="lgh${i}" style="color:${TANG};opacity:0">${c}</span>`).join('');
+ $('lg_word').innerHTML=parts;
+ const W=$('lg_word'); W.style.left='0px'; W.style.top='0px';
+ let wordW=0, ready=false;
+ function layout(){ if(ready) return; wordW=W.scrollWidth; ready=true; }
+ scenes.logo={dur:7.0,u(t){
+  layout();
+  const IC=340, gap=46, total=IC+gap+wordW, left=(1920-total)/2, cy=470;
+  const finalX=left, wordX=left+IC+gap, midX=(1920-IC)/2;
+  // icon: pop in (0.25-0.85), hop to final spot (1.25-1.95), flourish hop in place (5.1-5.6)
+  const pop=eb(seg(t,.25,.85)); const k1=seg(t,1.25,1.95); const k2=seg(t,5.1,5.6);
+  let x=midX+(finalX-midX)*io(k1); let y=cy-IC/2+hopY(k1,230)+hopY(k2,110);
+  // squash & stretch: stretch while airborne, squash on landings
+  const air=k1>0&&k1<1?Math.sin(k1*Math.PI):0, air2=k2>0&&k2<1?Math.sin(k2*Math.PI):0;
+  const land1=seg(t,1.95,2.1)*(1-seg(t,2.1,2.35)), land2=seg(t,5.6,5.72)*(1-seg(t,5.72,5.95)), land0=seg(t,.7,.82)*(1-seg(t,.82,1.0));
+  const sq=Math.max(land1,land2,land0), st=Math.max(air,air2);
+  const sx=1-.1*st+.14*sq, sy=1+.16*st-.15*sq;
+  const ic=$('lg_icon'); ic.style.left=x+'px'; ic.style.top=y+'px';
+  ic.style.transform=`scale(${pop*sx},${pop*sy}) rotate(${(k1>0&&k1<1?(-9+18*k1):0)+(k2>0&&k2<1?6*Math.sin(k2*Math.PI*2):0)}deg)`; ic.style.transformOrigin='50% 100%'; ic.style.opacity=C(pop*2);
+  // shadow stays on the ground
+  const gh=(cy+IC/2+28), airH=(-hopY(k1,230)+(-hopY(k2,110)))/230;
+  const sh=$('lg_shadow'); sh.style.left=(x+IC/2-150)+'px'; sh.style.top=(gh-18)+'px'; sh.style.transform=`scale(${(1-.55*airH)*C(pop*2)})`; sh.style.opacity=C(pop*2)*(1-.6*airH);
+  // ears / eyes
+  wig('lg',t>3.3&&t<4.2?7*Math.sin((t-3.3)*22)*(1-(t-3.3)/.9):(t>5.1&&t<5.7?9*Math.sin((t-5.1)*18)*(1-(t-5.1)/.6):0)); blink('lg',(t>3.7&&t<3.85)?Math.sin((t-3.7)/.15*Math.PI):0);
+  // word: letters pop after the icon has landed; "hop" letters hop one after another
+  const W=$('lg_word'); W.style.left=wordX+'px'; W.style.top=(cy-150)+'px';
+  for(let i=0;i<6;i++){const k=eb(seg(t,1.85+i*.075,2.35+i*.075));const e=$('lgw'+i);e.style.opacity=C(k*2);e.style.transform=`translateY(${(1-k)*80}px) scale(${.6+.4*k})`}
+  for(let i=0;i<3;i++){const t0=2.35+i*.17;const k=seg(t,t0,t0+.5);const e=$('lgh'+i);e.style.opacity=C(seg(t,t0,t0+.12));e.style.transform=`translateY(${hopY(k,70)}px) scale(${1+.12*Math.sin(k*Math.PI)},${1-.1*Math.sin(k*Math.PI)})`}
+  const tg=$('lg_tag');const q=eo(seg(t,3.6,4.5));tg.style.opacity=q;tg.style.transform=`translateY(${(1-q)*26}px)`;tg.style.top=(cy+IC/2+78)+'px';
+ }};
 }
-// ---------- SLAY ----------
-{ $('sl_pb').innerHTML=BUN({w:60});
- scenes.slay={dur:6.2,badge:false,u(t){bg(t);dust(t,40,.35);
-  const k=eb(seg(t,.15,1.0));const c=$('sl_card');c.style.opacity=C(k*2);c.style.transform=`scale(${.7+.3*k}) rotate(${(1-k)*6}deg)`;
-  $('sl_glow').style.transform=`rotate(${t*40}deg)`;
-  const a=(id,s,e,dy=40)=>{const x=eo(seg(t,s,e));const el=$(id);el.style.opacity=x;el.style.transform=`translateY(${(1-x)*dy}px)`};
-  a('sl_chip',.2,.8);a('sl_h',.45,1.2,60);a('sl_t',1.1,1.8);a('sl_f',1.7,2.4);a('sl_p',2.2,3.0);
- }}
+
+/* ===================================================== PROBLEM (alone, in the dark, going in circles) */
+{
+ const g=$('pr_guitar');
+ g.innerHTML=`<defs><linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#3B4A7C"/><stop offset=".5" stop-color="#232C4C"/><stop offset="1" stop-color="#151B33"/></linearGradient></defs>
+  <g transform="rotate(8 150 700)">
+  <rect x="136" y="70" width="28" height="360" rx="4" fill="#1A2140"/><rect x="124" y="14" width="52" height="70" rx="10" fill="#202950"/>
+  ${[0,1,2].map(i=>`<circle cx="118" cy="${30+i*18}" r="5" fill="#46548A"/><circle cx="182" cy="${30+i*18}" r="5" fill="#46548A"/>`).join('')}
+  <ellipse cx="150" cy="378" rx="92" ry="92" fill="url(#gb)"/><ellipse cx="150" cy="560" rx="128" ry="150" fill="url(#gb)"/>
+  <ellipse cx="150" cy="470" rx="62" ry="56" fill="url(#gb)"/>
+  <circle cx="150" cy="470" r="34" fill="#04060E"/><circle cx="150" cy="470" r="38" fill="none" stroke="#46548A" stroke-width="3" opacity=".6"/>
+  <rect x="112" y="590" width="76" height="12" rx="3" fill="#0D1226"/>
+  ${[0,1,2,3,4,5].map(i=>`<line x1="${139+i*4.4}" y1="80" x2="${130+i*8}" y2="596" stroke="#8591BE" stroke-width="1.2" opacity=".55"/>`).join('')}
+  </g>`;
+ $('pr_bunny').innerHTML=bunny('pb',{tile:false,mood:'hmm'});
+ $('pr_bunny').style.filter='grayscale(.85) brightness(.62)';
+ // title words
+ const words=['Practicing','alone','<br>is','practicing','blind.'];
+ $('pr_title').innerHTML='<div id="pr_tl" style="position:relative">'+words.map((w,i)=>`<span id="prw${i}" style="display:inline-block;margin-right:26px;opacity:0">${w}</span>`).join('')+'</div>'
+  +[1,2].map(i=>`<div id="pr_echo${i}" style="position:absolute;left:0;top:0;opacity:0;color:#6C7596;pointer-events:none">Practicing alone<br>is practicing blind.</div>`).join('');
+ const Q=[['Which bar trips me up?',5.1,200,560,-2.2],['Was that note out of tune?',7.0,640,420,1.6],['Am I really getting better?',8.9,300,690,-1.2],['Is this even right…?',10.1,860,590,2.4]];
+ $('pr_q').innerHTML=Q.map((q,i)=>`<div class="abs bg" id="prq${i}" style="left:${q[2]}px;top:${q[3]}px;font-size:${44+i%2*6}px;font-weight:500;letter-spacing:-.5px;color:#7B86AA;opacity:0;white-space:nowrap">${q[0]}</div>`).join('');
+ const marks=Array.from({length:9},(_,i)=>`<div class="abs bg" id="prm${i}" style="font-size:${60+i*9%50}px;font-weight:800;color:#59648B;opacity:0">?</div>`).join('');
+ $('pr_q').insertAdjacentHTML('beforeend',marks);
+ const dust=Array.from({length:46},(_,i)=>`<div class="abs" id="pd${i}" style="width:${2+i%3}px;height:${2+i%3}px;border-radius:50%;background:#AEB9E0"></div>`).join('');
+ $('pr_dust').innerHTML=dust;
+ const rnd=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+ scenes.problem={dur:16.2,u(t){
+  const fade=1-seg(t,14.6,15.9);
+  // spotlight: a small pool of light that wanders a little, then closes in on the lone bunny
+  const close=io(seg(t,12.4,15.4)); const lx=38+Math.sin(t*.5)*2-(close*0), ly=60;
+  $('pr_light').style.background=`radial-gradient(${760-close*430}px ${620-close*330}px at ${lx}% ${ly}%,rgba(96,116,180,${.34*(1-.3*close)}),rgba(40,52,100,.10) 55%,transparent 75%)`;
+  // title: words one by one; "blind" goes out of focus
+  words.forEach((w,i)=>{const k=eo(seg(t,.9+i*.32,1.5+i*.32));const e=$('prw'+i);e.style.opacity=k*(1-seg(t,10.2,11.4));e.style.transform=`translateY(${(1-k)*22}px)`});
+  const b=$('prw4'), bl=t>2.4?(3+3*Math.sin(t*2.1)):0; b.style.filter=`blur(${bl*seg(t,2.4,3.4)}px)`; b.style.color=`rgb(${230+20*seg(t,2.4,3.2)|0},${234-110*seg(t,2.4,3.2)|0},${246-120*seg(t,2.4,3.2)|0})`;
+  // echoes (repeating, again and again)
+  for(let i=1;i<=2;i++){const e=$('pr_echo'+i);const k=seg(t,3.5+i*.45,4.4+i*.45)*(1-seg(t,9.2,10.2));e.style.opacity=k*.28/i;e.style.transform=`translate(${i*10+Math.sin(t*1.7+i)*5}px,${i*14}px)`}
+  // questions drift and flicker
+  Q.forEach((q,i)=>{const e=$('prq'+i);const k=eo(seg(t,q[1],q[1]+.9));const fl=.78+.22*Math.sin(t*3+i*2);e.style.opacity=k*fl*(1-seg(t,10.3,11.2));e.style.transform=`translate(${Math.sin(t*.6+i*2)*14}px,${Math.cos(t*.5+i)*10-(1-k)*18}px) rotate(${q[4]+Math.sin(t*.8+i)*.8}deg)`});
+  for(let i=0;i<9;i++){const e=$('prm'+i);const t0=5.6+i*.9;const k=seg(t,t0,t0+3.2);e.style.left=(300+rnd(i)*1000)+'px';e.style.top=(780-k*480-rnd(i+9)*110)+'px';e.style.opacity=Math.sin(k*Math.PI)*.32*(1-seg(t,10.3,11.2));e.style.transform=`rotate(${(rnd(i+3)-.5)*30}deg)`}
+  // "a teacher would tell you" / "most of us don't"
+  const t1=$('pr_t1'),t2=$('pr_t2');let k=eo(seg(t,10.7,11.6));t1.style.opacity=k*(1-seg(t,13.6,14.6)*.6);t1.style.transform=`translateY(${(1-k)*18}px)`;k=eo(seg(t,12.4,13.4));t2.style.opacity=k*(1-seg(t,14.0,15.0));t2.style.transform=`translateY(${(1-k)*18}px)`;
+  // dust
+  for(let i=0;i<46;i++){const e=$('pd'+i);const sp=.2+rnd(i)*.5;const x=(rnd(i+1)*1920+t*sp*18+Math.sin(t*.4+i)*20)%1920;const y=(rnd(i+2)*1080-t*sp*10+1080*3)%1080;const inl=Math.exp(-(((x-740)/620)**2+((y-640)/460)**2));e.style.left=x+'px';e.style.top=y+'px';e.style.opacity=.55*inl}
+  // lone bunny: ears droop, small head tilt, sits in the dark; guitar leans on the right
+  const gk=seg(t,.2,1.2);g.style.opacity=gk*.95;g.style.transform=`rotate(${-3+Math.sin(t*.4)*.3}deg)`;
+  const pb=$('pr_bunny');pb.style.opacity=eo(seg(t,.4,1.4));pb.style.transform=`translateY(${Math.sin(t*.9)*2}px) rotate(${Math.sin(t*.7)*3-4}deg)`;
+  $('pr_floor').style.opacity=.9*fade+.1;
+  $('pr_black').style.opacity=seg(t,15.0,16.2)*.55;
+  $('pr_vig').style.opacity=1;
+ }};
 }
-// ---------- PROBLEM ----------
-{const svg=$('pr_svg');const R=rnd(5);const notes=[];for(let i=0;i<40;i++)notes.push({s:Math.floor(R()*6),f:Math.floor(R()*5)});
- const Q=[{a:4.3,t:'Which <b class="r">bar</b> trips me up?'},{a:6.6,t:'Which <b class="r">note</b> rang false?'},{a:8.1,t:'Am I really <b class="r">improving?</b>'}];
- $('pr_q').innerHTML=Q.map((q,i)=>`<div id="pq${i}" class="card bg" style="position:relative;margin-bottom:26px;padding:26px 34px;font-size:44px;font-weight:700;opacity:0;border-radius:28px">${q.t}</div>`).join('');
- const END=11.0;
- scenes.problem={dur:15.2,badge:true,u(t){bg(t);dust(t,50,.35);
-  let s='';for(let i=0;i<6;i++)s+=`<line x1="30" x2="1070" y1="${70+i*52}" y2="${70+i*52}" stroke="#7f8fba" stroke-opacity=".5" stroke-width="2"/>`;
-  const sc=t*85;
-  notes.forEach((n,i)=>{const x=1000+i*130-sc;if(x<-80||x>1130)return;const y=70+n.s*52;let bad=0;
-   if(t>6.6&&t<8.4&&i==13)bad=2;
-   s+=`<circle cx="${x}" cy="${y}" r="22" fill="${bad?'#FF5C6A':'#10183a'}" stroke="${bad?'#FF5C6A':'#FFD9BF'}" stroke-width="3"/><text x="${x}" y="${y+9}" text-anchor="middle" font-family="BG" font-weight="800" font-size="26" fill="#FFF7EC">${bad?'?':n.f}</text>`;
-   if(i%4==0)s+=`<line x1="${x-60}" x2="${x-60}" y1="70" y2="330" stroke="#7f8fba" stroke-opacity=".45" stroke-width="2"/>`;
-  });
-  if(t>4.3&&t<6.6){const x=1000+11*130-sc;s+=`<rect x="${x-100}" y="40" width="190" height="320" rx="20" fill="none" stroke="#FF5C6A" stroke-width="4" stroke-dasharray="14 10"/><text x="${x-5}" y="30" text-anchor="middle" font-family="BG" font-weight="800" font-size="34" fill="#FF5C6A">bar ?</text>`}
-  if(t>8.1){const g=eo(seg(t,8.1,9.2));let d='';for(let x=0;x<=360;x+=10){d+=(x?'L':'M')+(640+x)+' '+(400-8*Math.sin(x/21)-3*Math.sin(x/7+t*3)*g)}s+=`<path d="${d}" stroke="#FF5C6A" stroke-width="4" fill="none" opacity="${g}"/><text x="1000" y="395" font-family="BG" font-weight="800" font-size="40" fill="#FF5C6A" opacity="${g}">?</text>`}
-  s+=`<line x1="420" x2="420" y1="30" y2="360" stroke="#FF7A2F" stroke-width="4" opacity=".8"/>`;
-  svg.innerHTML=s;
-  const e1=eo(seg(t,.2,1))*(1-seg(t,END-.4,END));$('pr_h').style.opacity=e1;$('pr_h').style.transform=`translateY(${(1-eo(seg(t,.2,1)))*40}px)`;
-  Q.forEach((q,i)=>{const e=$('pq'+i);const k=eb(seg(t,q.a,q.a+.5));e.style.opacity=C(k*2)*(1-seg(t,END-.4,END));e.style.transform=`translateX(${(1-k)*80}px)`});
-  $('pr_tab').style.opacity=eo(seg(t,.5,1.4))*(1-seg(t,END-.4,END));
-  $('pr_end').style.opacity=seg(t,END+.2,END+.6);
-  $('pr_end').innerHTML=`<div style="opacity:${eo(seg(t,END+.3,END+1))};transform:translateY(${(1-eo(seg(t,END+.3,END+1)))*30}px)">A teacher would tell you.</div><div class="o" style="opacity:${eo(seg(t,END+1.6,END+2.4))};margin-top:16px">Most of us don't have one.</div>`;
- }}
-}
-// ---------- TECH ----------
-{const cards=[{x:130,k:'PITCH',n:'Pitch detection',s:'McLeod method · note, Hz, cents',a:1.2},{x:690,k:'CHORDS',n:'Chromagram chords',s:'12 pitch classes → chord match',a:3.2},{x:1250,k:'ATTACKS',n:'Onset detection',s:'Knows when you strum',a:5.6}];
- $('te_cards').innerHTML=cards.map((c,i)=>`<div class="card" id="tc${i}" style="left:${c.x}px;top:230px;width:540px;height:390px;opacity:0"><div class="chip abs" style="left:30px;top:26px;background:rgba(255,122,47,.18);color:#FF7A2F;font-size:20px;padding:6px 16px">${c.k}</div><div class="bg abs" style="left:30px;top:76px;font-size:40px;font-weight:800">${c.n}</div><div class="abs" style="left:30px;top:134px;font:500 24px 'IN';color:#9fb0d8">${c.s}</div><svg id="tv${i}" class="abs" viewBox="0 0 560 190" style="left:30px;top:180px" width="480" height="163"></svg></div>`).join('');
+
+/* ===================================================== TECH (real data from the recordings) */
+{
+ const T=window.TECH, FPS=T.fps;
+ const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+ const NN=m=>NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);
+ // card 1: pitch
+ $('te_c1').innerHTML=`<div class="abs" style="left:34px;top:28px"><h3>Pitch detection</h3><div class="sub">McLeod method · note, Hz, cents</div></div>
+  <div class="abs big" id="tp_note" style="left:34px;top:112px;color:#FF7A2F;font-size:104px">A3</div><div class="abs" id="tp_hz" style="left:36px;top:236px;font:700 34px 'IN';color:#1E2A4A">220.0 Hz</div><div class="abs" id="tp_c" style="left:340px;top:236px;font:700 34px 'IN';color:#3CCB8D">+4¢</div>
+  <svg class="abs" id="tp_svg" style="left:24px;top:290px" width="492" height="140"></svg>`;
+ // card 2: chroma
+ $('te_c2').innerHTML=`<div class="abs" style="left:34px;top:28px"><h3>Chromagram chords</h3><div class="sub">12 pitch classes · template match</div></div>
+  <div class="abs big" id="tc_chord" style="left:34px;top:112px;color:#FF7A2F;font-size:104px">Am</div>
+  <svg class="abs" id="tc_svg" style="left:24px;top:240px" width="492" height="190"></svg>`;
+ // card 3: onsets
+ $('te_c3').innerHTML=`<div class="abs" style="left:34px;top:28px"><h3>Onset detection</h3><div class="sub">spectral flux · knows when you strum</div></div>
+  <div class="abs big" id="to_flash" style="left:34px;top:112px;color:#3CCB8D;font-size:104px">strum</div>
+  <svg class="abs" id="to_svg" style="left:24px;top:250px" width="492" height="180"></svg>`;
+ $('te_priv').innerHTML=`<svg class="abs" style="left:34px;top:18px" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#FFB38A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+  <div class="abs bg" style="left:104px;top:12px;font-size:46px;font-weight:700;color:#FFF7EC;letter-spacing:-.5px">Your audio never leaves your computer.</div>`;
  const stems=['Guitar','Vocals','Drums','Bass','Piano','Other'];
- $('te_off').innerHTML=`<div class="chip abs" style="left:34px;top:26px;background:rgba(124,92,255,.22);color:#b9a6ff;font-size:20px;padding:6px 16px">FOR YOUR OWN RECORDINGS · OFFLINE HELPER</div>
-  <div class="bg abs" style="left:34px;top:80px;font-size:50px;font-weight:800">Demucs <span class="o">6-stem split</span> <span style="color:#9fb0d8;font-weight:600;font-size:36px"> + Beat This! beat &amp; bar tracking</span></div><svg id="tv3" class="abs" style="left:34px;top:160px" width="1590" height="150"></svg>`;
- scenes.tech={dur:17.4,badge:true,u(t){bg(t);dust(t,40,.3);
-  cards.forEach((c,i)=>{const k=eb(seg(t,c.a,c.a+.6));const e=$('tc'+i);e.style.opacity=C(k*2);e.style.transform=`translateY(${(1-k)*70}px)`});
-  {let d='';for(let x=0;x<=560;x+=4){const y=105+Math.sin(x/9+t*9)*(40+10*Math.sin(t*3))*(.6+.4*Math.sin(x/70));d+=(x?'L':'M')+x+' '+y.toFixed(1)}
-   const hz=(82.4+Math.sin(t*1.7)*1.2).toFixed(1);$('tv0').innerHTML=`<path d="${d}" stroke="#FF7A2F" stroke-width="4" fill="none"/><text x="0" y="28" font-family="BG" font-weight="800" font-size="40" fill="#FFF7EC">E2 · ${hz} Hz</text><text x="400" y="28" font-family="BG" font-weight="800" font-size="40" fill="#3CCB8D">${(Math.sin(t*1.7)*5).toFixed(0)}¢</text>`}
-  {const set=[0,4,7];let s='';for(let i=0;i<12;i++){const on=set.includes(i);const h=(on?120:20)*(.85+.15*Math.sin(t*5+i))+8;s+=`<rect x="${i*46+4}" y="${170-h}" width="34" height="${h}" rx="8" fill="${on?'#FF7A2F':'#3a4676'}"/><text x="${i*46+21}" y="188" text-anchor="middle" font-family="IN" font-size="15" fill="#9fb0d8">${'C C# D D# E F F# G G# A A# B'.split(' ')[i]}</text>`}s+=`<text x="556" y="30" text-anchor="end" font-family="BG" font-weight="800" font-size="46" fill="#3CCB8D">C major</text>`;$('tv1').innerHTML=s}
-  {let s='<line x1="0" x2="560" y1="150" y2="150" stroke="#556" stroke-width="2"/>';const pts=[40,170,300,430,520];pts.forEach((x,i)=>{const on=t>5.8+i*.35;const flash=on?Math.exp(-((t-5.8-i*.35))*4):0;const h=60+flash*60;if(on)s+=`<rect x="${x}" y="${150-h}" width="10" height="${h}" rx="5" fill="#FFD166"/>`});
-   let d='M0 120';for(let x=0;x<=560;x+=5){let a=0;pts.forEach((p,i)=>{if(t>5.8+i*.35&&x>p)a+=Math.exp(-(x-p)/60)*28});d+='L'+x+' '+(130-a*Math.abs(Math.sin(x/6+t*8)))}s+=`<path d="${d}" fill="none" stroke="#FF7A2F" stroke-width="3" opacity=".8"/>`;$('tv2').innerHTML=s}
-  const lk=eo(seg(t,7.0,7.8));const L=$('te_lock');L.style.display='block';L.style.opacity=lk*(1-seg(t,9.3,9.7));L.style.top='650px';L.style.left='130px';L.style.right='auto';
-  const ko=eo(seg(t,9.6,10.5));$('te_off').style.opacity=ko;$('te_off').style.transform=`translateY(${(1-ko)*40}px)`;
-  {let s='';stems.forEach((n,i)=>{const x=i*140;const g=i==0;const sp=seg(t,10.6+i*.2,11.4+i*.2);let d='';for(let j=0;j<=120;j+=4){d+=(j?'L':'M')+(x+j)+' '+(40+Math.sin(j/5+i*2+t*6)*(g?18:12)*Math.sin(j/38))}
-   s+=`<rect x="${x}" y="0" width="128" height="90" rx="16" fill="${g&&t>12.4?'rgba(255,122,47,.16)':'rgba(255,255,255,.06)'}" stroke="${g?'#FF7A2F':'rgba(255,255,255,.14)'}" stroke-width="2" opacity="${sp}"/><path d="${d}" stroke="${g?'#FF7A2F':'#8899cc'}" stroke-width="3" fill="none" opacity="${sp}"/><text x="${x+64}" y="116" text-anchor="middle" font-family="IN" font-weight="700" font-size="22" fill="${g?'#FF7A2F':'#c9d4f2'}" opacity="${sp}">${n}</text>`});
-   const bx=940;for(let b=0;b<16;b++){const x=bx+b*45;const ph=seg(t,12.4+b*.05,13);const cur=Math.floor((t-12.8)*3);s+=`<rect x="${x}" y="${b%4==0?10:36}" width="8" height="${b%4==0?70:44}" rx="4" fill="${b==cur%16?'#FFD166':(b%4==0?'#3CCB8D':'#556')}" opacity="${ph}"/>`}
-   s+=`<text x="${bx}" y="116" font-family="IN" font-weight="700" font-size="22" fill="#c9d4f2" opacity="${seg(t,12.6,13.2)}">beats &amp; bars</text>`;$('tv3').innerHTML=s}
- }}
+ $('te_off').innerHTML=`<div class="abs" style="left:34px;top:22px;font:700 22px 'IN';letter-spacing:2.5px;color:#7A8099">OPTIONAL OFFLINE HELPER · FOR YOUR OWN RECORDINGS</div>
+  <div class="abs bg" id="tf_d" style="left:34px;top:62px;font-size:50px;font-weight:800;letter-spacing:-1px">Demucs <span class="o">stem split</span></div>
+  <svg class="abs" id="tf_svg" style="left:34px;top:122px" width="900" height="70"></svg>
+  <div class="abs bg" id="tf_b" style="left:1010px;top:62px;font-size:50px;font-weight:800;letter-spacing:-1px">Beat This <span class="o">beats &amp; bars</span></div>
+  <svg class="abs" id="tf_bsvg" style="left:1010px;top:122px" width="660" height="70"></svg>`;
+ const SVGN='http://www.w3.org/2000/svg';
+ scenes.tech={dur:19.4,u(t){
+  const hk=eo(seg(t,.3,1.1));$('te_h').style.opacity=hk;$('te_h').style.transform=`translateY(${(1-hk)*24}px)`;
+  [['te_c1',1.9],['te_c2',3.9],['te_c3',6.3]].forEach(([id,a])=>{const k=eb(seg(t,a,a+.6));const e=$(id);e.style.opacity=C(k*2);e.style.transform=`translateY(${(1-k)*60}px)`});
+  // pitch trace
+  {const t0=t-2.2;const n=T.pitch.length;const fi=Math.max(0,Math.floor((t0%(n/FPS-.1))*FPS));let s='';
+   const pts=[];for(let i=0;i<=fi;i++){const p=T.pitch[i];if(p[2]!==null)pts.push([i,p[2]+p[3]/100])}
+   const lo=40,hi=76,X=i=>10+(i/ n)*470,Y=m=>130-((m-lo)/(hi-lo))*120;
+   for(let i=0;i<=fi;i++){const p=T.pitch[i];if(p[2]===null)continue;s+=`<circle cx="${X(i)}" cy="${Y(p[2]+p[3]/100)}" r="3.4" fill="#FF7A2F" opacity="${.35+.65*(i/(fi+1))}"/>`}
+   s+=`<line x1="${X(fi)}" x2="${X(fi)}" y1="6" y2="134" stroke="#1E2A4A" stroke-width="2" opacity=".5"/>`;$('tp_svg').innerHTML=s;
+   let cur=null;for(let i=fi;i>=Math.max(0,fi-8);i--){if(T.pitch[i][2]!==null){cur=T.pitch[i];break}}
+   if(cur){$('tp_note').textContent=NN(cur[2]);$('tp_hz').textContent=cur[1].toFixed(1)+' Hz';const c=cur[3];$('tp_c').textContent=(c>=0?'+':'')+Math.round(c)+'¢'}}
+  // chroma
+  {const n=T.chroma.length;const fi=Math.floor((((t-4.2)%(n/FPS-.1)+(n/FPS))%(n/FPS-.1))*FPS);const ch=T.chroma[Math.min(n-1,Math.max(0,fi))];let s='';
+   NAMES.forEach((nm,i)=>{const h=ch[i]*140;const hot=ch[i]>.7;s+=`<rect x="${6+i*40}" y="${150-h}" width="30" height="${h}" rx="8" fill="${hot?'#FF7A2F':'#F3C9A8'}"/><text x="${21+i*40}" y="182" text-anchor="middle" font-family="IN" font-weight="700" font-size="18" fill="#7A8099">${nm.replace('#','♯')}</text>`});$('tc_svg').innerHTML=s;
+   const raw=T.chord[Math.min(n-1,Math.max(0,fi))];$('tc_chord').textContent=raw.replace('#','♯')}
+  // onsets + waveform
+  {const dur=T.wave_dur,tt=((t-6.6)%dur+dur)%dur;const n=T.wave.length;let s='';
+   T.wave.forEach((w,i)=>{const x=6+i*(480/n);const on=i/n*dur<=tt;s+=`<line x1="${x}" x2="${x}" y1="${90+w[0]*80}" y2="${90+w[1]*80}" stroke="${on?'#1E2A4A':'#E9D8C2'}" stroke-width="1.6"/>`});
+   let last=-1;T.onsets.forEach(o=>{if(o<=tt){last=o;s+=`<line x1="${6+o/dur*480}" x2="${6+o/dur*480}" y1="14" y2="168" stroke="#3CCB8D" stroke-width="3" stroke-dasharray="2 5" />`}});
+   $('to_svg').innerHTML=s;const since=last<0?9:tt-last;$('to_flash').style.opacity=.25+.75*Math.exp(-since*7)}
+  // privacy ribbon
+  {const k=eb(seg(t,9.7,10.4));const e=$('te_priv');e.style.opacity=C(k*2);e.style.transform=`translateY(${(1-k)*30}px) scale(${.96+.04*k})`}
+  // offline helper
+  {const k=eo(seg(t,13.0,13.8));const e=$('te_off');e.style.opacity=k;e.style.transform=`translateY(${(1-k)*40}px)`;
+   const sh=$('te_c1'),sh2=$('te_c2'),sh3=$('te_c3');const dim=seg(t,13.0,14.0);[sh,sh2,sh3].forEach(c=>{c.style.filter=`saturate(${1-.25*dim}) opacity(${1-.0*dim})`});
+   let s='';stems.forEach((nm,i)=>{const x=i*150;const sp=eo(seg(t,15.2+i*.18,15.9+i*.18));let d='';for(let j=0;j<=120;j+=4){d+=(j?'L':'M')+(x+j)+' '+(30+Math.sin(j/5+i*2+t*5)*(i==0?15:9)*Math.sin(j/40))}
+    s+=`<rect x="${x}" y="2" width="132" height="56" rx="12" fill="${i==0?'#FFE9D8':'#F6EFE6'}" stroke="${i==0?'#FF7A2F':'#E4D3BD'}" stroke-width="2" opacity="${sp}"/><path d="${d}" stroke="${i==0?'#FF7A2F':'#9AA2BD'}" stroke-width="2.6" fill="none" opacity="${sp}"/><text x="${x+66}" y="72" text-anchor="middle" font-family="IN" font-weight="700" font-size="16" fill="#7A8099" opacity="${sp}">${nm}</text>`});$('tf_svg').innerHTML=s;
+   let b='';for(let i=0;i<22;i++){const ph=seg(t,17.3+i*.04,17.9+i*.04);const strong=i%4==0;b+=`<rect x="${i*30}" y="${strong?8:26}" width="8" height="${strong?54:36}" rx="4" fill="${strong?'#3CCB8D':'#CFC4B4'}" opacity="${ph}"/>`}
+   const cur=Math.floor((t-18)*4);if(t>18)b+=`<rect x="${(cur%22)*30-4}" y="2" width="16" height="66" rx="6" fill="none" stroke="#FF7A2F" stroke-width="3"/>`;$('tf_bsvg').innerHTML=b}
+ }};
 }
-// ---------- OSS ----------
-{const tiles=[{v:7,u:'¢',d:'median pitch error',a:4.2,f:x=>'±'+Math.round(x)},{v:32,u:' ms',d:'input latency',a:4.7,f:x=>Math.round(x)},{v:44.8,u:' dB',d:'signal-to-noise',a:5.2,f:x=>x.toFixed(1)},{v:6,u:' / 6',d:'strings detected',a:5.7,f:x=>Math.round(x)}];
- $('os_tiles').innerHTML=tiles.map((c,i)=>`<div class="card" id="ot${i}" style="left:${130+i*418}px;top:400px;width:392px;height:300px;opacity:0"><div class="bg abs" id="otv${i}" style="left:0;width:100%;top:70px;text-align:center;font-size:110px;font-weight:800;color:#3CCB8D"></div><div class="abs" style="left:0;width:100%;top:210px;text-align:center;font:600 30px 'IN';color:#c9d4f2">${c.d}</div></div>`).join('');
- const bars=[['Em',57],['G',54],['E',50],['A',46],['C',38],['Am',29],['Dm',29],['D',25]];
- $('os_chart').innerHTML=`<div class="bg abs" style="left:44px;top:30px;font-size:44px;font-weight:800">Chord recognition accuracy <span style="color:#9fb0d8;font-size:30px;font-weight:600">by chord (top-1)</span></div><svg id="ocs" class="abs" style="left:44px;top:100px" width="1010" height="470"></svg>`;
- $('os_sil').innerHTML=`<div class="bg abs" style="left:60px;top:36px;font-size:54px;font-weight:800">Where did the missed notes go?</div><svg id="osv" class="abs" style="left:60px;top:130px" width="1540" height="420"></svg>`;
- const help=[{a:22.6,t:'Smarter chord templates',b:'D was heard as G in 5 of 12 tries. In 22 of 73 trials the right chord ranked 7th or worse of 9.',f:'src/dsp/chroma.ts',c:'#FF7A2F'},{a:24.6,t:'Adaptive noise gate',b:'All 20 missed notes were timeouts: soft attacks never opened the gate.',f:'src/dsp/gate.ts · onset.ts',c:'#3CCB8D'},{a:26.5,t:'Real-guitar test corpus',b:'Every number here came through a virtual mic. Record real acoustic and electric guitars, in real rooms.',f:'app/tests/',c:'#7C5CFF'}];
- $('os_help').innerHTML=help.map((h,i)=>`<div class="card" id="oh${i}" style="left:${130+i*555}px;top:330px;width:530px;height:600px;opacity:0;border-color:${h.c}"><div class="chip abs" style="left:34px;top:34px;background:${h.c};color:#0b1020;font-size:20px;padding:6px 16px">HELP WANTED #${i+1}</div><div class="bg abs" style="left:34px;top:100px;width:470px;font-size:56px;line-height:1.05;font-weight:800">${h.t}</div><div class="abs" style="left:34px;top:290px;width:462px;font:500 29px/1.4 'IN';color:#dbe3f8">${h.b}</div><div class="abs" style="left:34px;bottom:34px;font:600 26px 'IN';color:${h.c};background:rgba(0,0,0,.3);padding:10px 18px;border-radius:14px">${h.f}</div></div>`).join('');
- $('os_foot').innerHTML='Also open: <b class="o">English UI</b> (it is Spanish today) · more built-in songs · mobile layout';
- scenes.oss={dur:31.6,badge:true,u(t){bg(t);t=t>7.5?t-1.0:t;dust(t,40,.3);
-  $('os_h').style.opacity=eo(seg(t,.2,1));
-  const A=1-seg(t,12.0,12.8);
-  tiles.forEach((c,i)=>{const k=eb(seg(t,c.a,c.a+.5));const e=$('ot'+i);e.style.opacity=C(k*2)*A;e.style.transform=`translateY(${(1-k)*60}px) scale(${.9+.1*k})`;const cu=eo(seg(t,c.a,c.a+1.4));$('otv'+i).innerHTML=c.f(c.v*cu)+`<span style="font-size:48px">${c.u}</span>`});
-  const B=seg(t,12.3,13.2)*(1-seg(t,19.4,20.1));$('os_chart').style.opacity=B;
-  {let s='';bars.forEach(([n,v],i)=>{const k=eo(seg(t,12.8+i*.09,13.8+i*.09));const x=20+i*122,h=v*5.8*k,bad=n=='D';
-   const hi=bad&&t>16.6;s+=`<rect x="${x}" y="${420-h}" width="96" height="${h}" rx="14" fill="${hi?'#FF5C6A':(v<40?'#FFB38A':'#3CCB8D')}"/><text x="${x+48}" y="${410-h}" text-anchor="middle" font-family="BG" font-weight="800" font-size="34" fill="#fff" opacity="${k}">${Math.round(v*k)}%</text><text x="${x+48}" y="455" text-anchor="middle" font-family="BG" font-weight="800" font-size="36" fill="${hi?'#FF5C6A':'#FFF7EC'}">${n}</text>`});
-   const ly=420-41*5.8;s+=`<line x1="0" x2="1010" y1="${ly}" y2="${ly}" stroke="#FFD166" stroke-width="3" stroke-dasharray="10 8" opacity="${seg(t,14.2,15)}"/><text x="1010" y="${ly-10}" text-anchor="end" font-family="IN" font-weight="700" font-size="24" fill="#FFD166" opacity="${seg(t,14.2,15)}">average 41%</text>`;$('ocs').innerHTML=s}
-  const bg2=$('os_big');bg2.style.opacity=B;
-  bg2.innerHTML=`<div class="bg" style="font-size:210px;font-weight:800;line-height:.95;color:#FFB38A">${Math.round(41*eo(seg(t,12.8,14.3)))}%</div><div style="font:600 32px/1.3 'IN';color:#dbe3f8">chords heard correctly<br><span style="color:#9fb0d8">30 of 73 attempts</span></div><div class="bg m" style="font-size:96px;font-weight:800;margin-top:34px;opacity:${seg(t,15.2,16)}">71%</div><div style="font:600 28px 'IN';color:#dbe3f8;opacity:${seg(t,15.2,16)}">single notes detected<br><span style="color:#9fb0d8">48 of 68 attempts</span></div>`;
-  const Cc=seg(t,19.6,20.4)*(1-seg(t,21.7,22.3));$('os_sil').style.opacity=Cc;
-  {let s='';for(let i=0;i<20;i++){const k=eb(seg(t,20.0+i*.05,20.6+i*.05));const x=40+(i%10)*125,y=50+Math.floor(i/10)*140;s+=`<circle cx="${x+50}" cy="${y+50}" r="${46*k}" fill="rgba(255,255,255,.08)" stroke="#7f8fba" stroke-width="3" stroke-dasharray="6 8"/><text x="${x+50}" y="${y+62}" text-anchor="middle" font-size="34" fill="#9fb0d8" opacity="${k}">…</text>`}
-   s+=`<text x="1530" y="110" text-anchor="end" font-family="BG" font-weight="800" font-size="150" fill="#9fb0d8">20</text><text x="1530" y="160" text-anchor="end" font-family="IN" font-weight="600" font-size="30" fill="#dbe3f8">timeouts · silence</text>`;
-   const kz=seg(t,21.2,21.9);s+=`<text x="1530" y="290" text-anchor="end" font-family="BG" font-weight="800" font-size="150" fill="#3CCB8D" opacity="${kz}">0</text><text x="1530" y="340" text-anchor="end" font-family="IN" font-weight="600" font-size="30" fill="#dbe3f8" opacity="${kz}">wrong pitches</text>`;$("osv").innerHTML=s}
-  help.forEach((h,i)=>{const k=eb(seg(t,h.a,h.a+.6));const e=$('oh'+i);e.style.opacity=C(k*2);e.style.transform=`translateY(${(1-k)*80}px)`});
-  $('os_foot').style.opacity=eo(seg(t,28.2,29));
-  $('os_h').innerHTML=t<22.3?'Honest numbers. <span class="o">Real places to help.</span>':'<span class="o">Where you can help.</span>';
- }}
+
+/* ===================================================== OUTRO */
+{
+ $('ou_icon').innerHTML=bunny('ou');
+ $('ou_word').innerHTML=[...'tabbit'].map((c,i)=>`<span id="ow${i}" style="color:${NAVY}">${c}</span>`).join('')+[...'hop'].map((c,i)=>`<span id="oh${i}" style="color:${TANG}">${c}</span>`).join('');
+ const chips=['Free','Open source','No account','No upload'];
+ $('ou_chips').innerHTML=chips.map((c,i)=>`<span class="chip" id="oc${i}" style="margin:0 12px;opacity:0">${c}</span>`).join('');
+ let wordW=0,ready=false;
+ scenes.outro={dur:15.0,u(t){
+  if(!ready){wordW=$('ou_word').scrollWidth;ready=true}
+  const IC=250,gap=36,total=IC+gap+wordW,left=(1920-total)/2,cy=300;
+  const lift=io(seg(t,9.0,10.2))*-50;           // logo lifts a little to make room for the Slay Hacks card
+  const k0=eb(seg(t,.15,.75)), k1=seg(t,.9,1.5), k2=seg(t,6.6,7.1);
+  const x=left, y=cy-IC/2+hopY(k1,150)+hopY(k2,70)+lift;
+  const air=k1>0&&k1<1?Math.sin(k1*Math.PI):0,sq=seg(t,1.5,1.6)*(1-seg(t,1.6,1.85));
+  const ic=$('ou_icon');ic.style.left=x+'px';ic.style.top=y+'px';ic.style.transformOrigin='50% 100%';ic.style.opacity=C(k0*2);
+  ic.style.transform=`scale(${k0*(1-.08*air+.12*sq)},${k0*(1+.12*air-.12*sq)}) rotate(${k1>0&&k1<1?-6+12*k1:0}deg)`;
+  const sh=$('ou_shadow');sh.style.left=(x+IC/2-130)+'px';sh.style.top=(cy+IC/2-10+lift)+'px';const ah=air*(1)+(k2>0&&k2<1?Math.sin(k2*Math.PI)*.45:0);sh.style.transform=`scale(${1-.5*ah})`;sh.style.opacity=C(k0*2)*(1-.5*ah);
+  wig('ou',t>2.0&&t<2.7?8*Math.sin((t-2.0)*22)*(1-(t-2.0)/.7):0);blink('ou',(t>3.4&&t<3.55)?Math.sin((t-3.4)/.15*Math.PI):0);
+  const W=$('ou_word');W.style.left=(x+IC+gap)+'px';W.style.top=(cy-120+lift)+'px';
+  for(let i=0;i<6;i++){const k=eb(seg(t,.55+i*.06,1.05+i*.06));const e=$('ow'+i);e.style.opacity=C(k*2);e.style.transform=`translateY(${(1-k)*70}px)`}
+  for(let i=0;i<3;i++){const t0=1.1+i*.15;const k=seg(t,t0,t0+.5);const e=$('oh'+i);e.style.opacity=C(seg(t,t0,t0+.1));e.style.transform=`translateY(${hopY(k,50)}px)`}
+  const ch=$('ou_chips');ch.style.top=(520+lift)+'px';chips.forEach((c,i)=>{const q=eo(seg(t,2.3+i*.55,2.9+i*.55));const e=$('oc'+i);e.style.opacity=q;e.style.transform=`translateY(${(1-q)*22}px)`});
+  const u=$('ou_url');let q=eo(seg(t,4.6,5.5));u.style.opacity=q;u.style.transform=`translateY(${(1-q)*24+lift}px)`;
+  const tg=$('ou_tag');q=eo(seg(t,5.9,6.7));tg.style.opacity=q;tg.style.transform=`translateY(${(1-q)*20+lift}px)`;
+  const sl=$('ou_slay');q=eo(seg(t,9.6,10.5));sl.style.opacity=q;sl.style.transform=`translateY(${(1-q)*40}px)`;
+  const nt=$('ou_note');q=eo(seg(t,11.0,12.0));nt.style.opacity=q;
+ }};
 }
-// ---------- OUTRO ----------
-{ $('ou_wm').innerHTML='Tabbit'.split('').map((c,i)=>`<span class="t" id="ol${i}" style="opacity:0">${c}</span>`).join('')+`<span class="pill" id="opill" style="opacity:0">Hop</span>`;
- const chips=['Free','Open source','Runs in your browser','No sign-up'];
- $('ou_chips').innerHTML=chips.map((c,i)=>`<span class="chip" id="oc${i}" style="margin:0 12px;background:rgba(255,247,236,.1);border:2px solid rgba(255,247,236,.35);font-size:28px;letter-spacing:1px;text-transform:none;opacity:0">${c}</span>`).join('');
- scenes.outro={dur:13.6,badge:false,u(t){bg(t);dust(t,60,.5);
-  const k=eb(seg(t,.2,1.1));const b=$('ou_bun');b.innerHTML=BUN({w:440});b.style.opacity=C(k*2);b.style.transform=`translateY(${(1-k)*120-Math.abs(Math.sin(t*2.2))*22*seg(t,1.4,2)}px) scale(${.6+.4*k})`;b.style.filter='drop-shadow(0 0 60px rgba(255,122,47,.5))';
-  $('ou_ring').style.transform=`scale(${1+.06*Math.sin(t*2)})`;
-  for(let i=0;i<6;i++){const e=$('ol'+i);const q=eb(seg(t,.9+i*.06,1.5+i*.06));e.style.opacity=C(q*1.5);e.style.transform=`translateY(${(1-q)*70}px)`}
-  const kp=eb(seg(t,1.35,1.95));const pl=$('opill');pl.style.opacity=C(kp*2);pl.style.transform=`scale(${.4+.6*kp})`;
-  for(let i=0;i<4;i++){const e=$('oc'+i);const q=eo(seg(t,1.9+i*.2,2.5+i*.2));e.style.opacity=q;e.style.transform=`translateY(${(1-q)*20}px)`}
-  $('ou_url').style.opacity=eo(seg(t,3.6,4.4));
-  $('ou_slay').style.opacity=eo(seg(t,6.2,7.2));$('ou_note').style.opacity=eo(seg(t,7.4,8.4));
- }}
-}
-window.show=(name,t)=>{document.querySelectorAll('.scene').forEach(e=>e.style.display='none');const sc=scenes[name];if(!sc){$('badge').style.display='flex';$('stage').querySelectorAll('.blob,#fx').forEach(e=>e.style.display='none');$('stage').style.background='transparent';document.body.style.background='transparent';document.documentElement.style.background='transparent';return}$(name).style.display='block';$('badge').style.display=sc.badge?'flex':'none';$('stage').style.filter='';sc.u(t);return sc.dur};
-window.durs=()=>Object.fromEntries(Object.entries(scenes).map(([k,v])=>[k,v.dur]));
+
+window.show=(name,t)=>{document.querySelectorAll('.scene').forEach(e=>e.style.display='none');const sc=scenes[name];$(name).style.display='block';sc.u(t);return sc.dur};
 </script></body></html>

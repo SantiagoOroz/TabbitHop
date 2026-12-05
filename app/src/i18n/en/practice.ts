@@ -36,7 +36,7 @@ export default {
   'tiendes a adelantarte': 'you tend to rush',
   'tiendes a atrasarte': 'you tend to drag',
   'cuerda {string}, traste {fret}': 'string {string}, fret {fret}',
-  'Acorde {chord} ({pos})': 'Chord {chord} ({pos})',
+  '{note} (cuerda {string}, traste {fret})': '{note} (string {string}, fret {fret})',
   'Sonó: {note}. Inténtalo otra vez.': 'Heard: {note}. Try again.',
   'Toca: {event}': 'Play: {event}',
   'Practicar compás {bar}': 'Practice bar {bar}',
