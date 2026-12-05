@@ -6,6 +6,8 @@
  * same parser (src/library/cifra.ts) as an imported song.
  */
 
+import { FAMOUS_CIFRAS } from './famous';
+
 export interface BuiltinCifra {
   /** Stable id (artist/song slug in Cifra Club). */
   id: string;
@@ -22,7 +24,7 @@ function song(path: string, title: string, artist: string, text: string): Builti
   return { id: path.replace(/^\/|\/$/g, ''), title, artist, url: `${CC}${path}`, text: text.trim() };
 }
 
-export const BUILTIN_CIFRAS: readonly BuiltinCifra[] = [
+const OWN_CIFRAS: readonly BuiltinCifra[] = [
   song('/intoxicados/fuego/', 'Fuego', 'Intoxicados', String.raw`
 Tom: D
 
@@ -1046,3 +1048,5 @@ C  G  D  A  E
 C  G  D  A  E
 `),
 ];
+
+export const BUILTIN_CIFRAS: readonly BuiltinCifra[] = [...OWN_CIFRAS, ...FAMOUS_CIFRAS];

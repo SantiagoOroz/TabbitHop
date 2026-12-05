@@ -1081,3 +1081,5 @@ input.switch:checked::after { transform: translateX(20px); }
   .set-row { flex-direction: column; align-items: stretch; gap: 8px; }
   .set-row select, .set-row input[type="number"] { max-width: none; width: 100%; text-align: left; }
 }
+.song-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.song-row { align-items: center; }

@@ -121,16 +121,15 @@ for (const ico of Array.from(document.querySelectorAll<HTMLElement>('.nav-ico'))
 }
 const dockHop = hopElement('idle', 64, t('Hop, la mascota'));
 byId('hop-dock-mascot').append(dockHop.node);
-const dockSay = byId('hop-say');
-const DOCK: Record<ViewName, [string, HopMood]> = {
-  hoy: [t('¡Hola! Sigue la ruta: un saltito cada vez.'), 'joy'],
-  biblioteca: [t('Elige una canción y pulsa Practicar. También puedo traer canciones de Cifra Club.'), 'idle'],
-  practica: [t('Elige un modo y te escucho. Con la pista, usa auriculares.'), 'idle'],
-  calentamiento: [t('Unos minutos de calentamiento y los dedos responden mejor.'), 'idle'],
-  entrenadores: [t('Metrónomo, cambios de acordes, notas o ritmo: elige uno.'), 'idle'],
-  progreso: [t('Aquí ves cuánto avanzaste y qué toca repasar.'), 'joy'],
-  laboratorio: [t('Primero el diagnóstico y la calibración: así te oigo bien.'), 'hmm'],
-  ajustes: [t('Si te oigo mal, prueba otro micrófono o ajusta la sensibilidad.'), 'hmm'],
+const DOCK_MOOD: Record<ViewName, HopMood> = {
+  hoy: 'joy',
+  biblioteca: 'idle',
+  practica: 'idle',
+  calentamiento: 'idle',
+  entrenadores: 'idle',
+  progreso: 'joy',
+  laboratorio: 'hmm',
+  ajustes: 'hmm',
 };
 
 const viewButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-view]'));
@@ -153,9 +152,7 @@ function navigate(view: ViewName, params: NavParams = {}): void {
     else b.removeAttribute('aria-current');
   }
   for (const sec of viewSections) sec.hidden = sec.id !== `view-${view}`;
-  const [say, mood] = DOCK[view];
-  dockSay.textContent = say;
-  dockHop.set(mood);
+  dockHop.set(DOCK_MOOD[view]);
   window.scrollTo(0, 0);
   views.get(view)?.onShow?.(params);
 }

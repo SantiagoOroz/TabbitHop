@@ -10,7 +10,6 @@ import {
   storageEstimate,
 } from '../../db';
 import { classifyFile, importFiles, parseBeatsJson } from '../../library/import';
-import { capoLabel } from '../../library/cifra';
 import { difficultyKey, withManualRating } from '../../library/difficultyOverride';
 import {
   bookmarkletHref,
@@ -45,8 +44,6 @@ function saveSeeded(ids: Set<string>): void {
   }
 }
 
-/** Folder names are stored in Spanish; shown translated. */
-const folderLabel = (folder: string): string => t(folder);
 
 /** Cached per song object: the list re-renders often. */
 const versionCache = new WeakMap<SongRecord, CifraVersionData>();
@@ -103,10 +100,6 @@ const STEM_KINDS = Object.keys(STEM_LABELS) as StemKind[];
 const BOOKMARK_SVG =
   '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
 
-function formatDate(ts: number): string {
-  return new Date(ts).toLocaleDateString(locale());
-}
-
 function button(text: string, onClick: () => void, className?: string): HTMLButtonElement {
   const btn = el('button', { text, className, attrs: { type: 'button' } });
   btn.addEventListener('click', onClick);
@@ -161,8 +154,6 @@ export function mountLibrary(root: HTMLElement, app: AppContext): ViewHandle {
   let songs: SongRecord[] = [];
   let query = '';
   let persistAsked = false;
-  /** Folder names the user collapsed; kept across re-renders. */
-  const closedFolders = new Set<string>();
 
   const status = el('p', { className: 'small muted', attrs: { role: 'status' } });
   const fileInput = el('input', {
@@ -275,26 +266,9 @@ export function mountLibrary(root: HTMLElement, app: AppContext): ViewHandle {
   });
 
   function songRow(song: SongRecord): HTMLElement {
-    const badges: string[] = [];
-    if (song.files.some((f) => f.role === 'tab')) badges.push(t('Tablatura'));
-    if (song.files.some((f) => f.role === 'mix')) badges.push(t('Audio'));
-    const stems = song.files.filter((f) => f.role === 'stem').length;
-    if (stems > 0) badges.push(stems === 1 ? t('1 pista separada') : t('{n} pistas separadas', { n: stems }));
-    if (song.bpm !== null) badges.push(`${Math.round(song.bpm)} BPM`);
     let levelNode: HTMLElement | null = null;
-    if (song.cifra) {
-      const data = versionOf(song);
-      badges.push(song.cifra.builtinId ? t('Incluida') : 'Cifra Club');
-      if (data && data.parsed.capo > 0) badges.push(capoLabel(data.parsed.capo));
-      if (song.cifra.tuningName !== 'Estándar') badges.push(t(song.cifra.tuningName));
-      if (data) {
-        const key = difficultyKey(song);
-        levelNode = el('div', { className: 'song-level' }, [difficultyPill(withManualRating(key, data.difficulty))]);
-        if (data.version === 'original' && data.hasEasy) {
-          levelNode.append(el('span', { className: 'muted small', text: t(' fácil: {n}/10', { n: data.easyDifficulty.rating }) }));
-        }
-      }
-    }
+    const data = song.cifra ? versionOf(song) : null;
+    if (data) levelNode = difficultyPill(withManualRating(difficultyKey(song), data.difficulty));
 
     const practice = button(t('Practicar'), () => {
       if (song.id !== undefined) app.navigate('practica', { songId: song.id });
@@ -317,20 +291,11 @@ export function mountLibrary(root: HTMLElement, app: AppContext): ViewHandle {
     return el('div', { className: 'song-row' }, [
       fav,
       el('div', { className: 'song-info' }, [
-        el('div', {}, [
+        el('div', { className: 'song-line' }, [
           el('strong', { text: song.title }),
           ...(song.artist ? [el('span', { className: 'muted', text: ` · ${song.artist}` })] : []),
+          ...(levelNode ? [levelNode] : []),
         ]),
-        el(
-          'div',
-          { className: 'badges' },
-          badges.map((b) => el('span', { className: 'badge', text: b })),
-        ),
-        ...(levelNode ? [levelNode] : []),
-        el('div', {
-          className: 'muted small',
-          text: song.lastPlayedAt !== null ? t('Último uso: {date}', { date: formatDate(song.lastPlayedAt) }) : t('Sin practicar todavía'),
-        }),
       ]),
       el('div', { className: 'song-actions' }, [practice, edit, remove]),
     ]);
@@ -377,41 +342,11 @@ export function mountLibrary(root: HTMLElement, app: AppContext): ViewHandle {
         return a.title.localeCompare(b.title, locale());
       });
     };
-    const favs = shown.filter((s) => s.favorite);
-    if (favs.length > 0) {
-      sortSongs(favs);
-      const box = el('details', { className: 'folder folder-fav' });
-      box.open = !closedFolders.has('★');
-      box.addEventListener('toggle', () => {
-        if (box.open) closedFolders.delete('★');
-        else closedFolders.add('★');
-      });
-      box.append(el('summary', { text: t('Favoritas ({n})', { n: favs.length }) }));
-      for (const song of favs) box.append(songRow(song));
-      list.append(box);
-    }
-
-    const byFolder = new Map<string, SongRecord[]>();
-    for (const song of shown) {
-      if (song.favorite) continue;
-      const folder = song.folder || 'General';
-      const bucket = byFolder.get(folder);
-      if (bucket) bucket.push(song);
-      else byFolder.set(folder, [song]);
-    }
-    const folders = [...byFolder].sort(([a], [b]) => a.localeCompare(b, locale()));
-    for (const [folder, items] of folders) {
-      sortSongs(items);
-      const details = el('details', { className: 'folder' });
-      details.open = !closedFolders.has(folder);
-      details.addEventListener('toggle', () => {
-        if (details.open) closedFolders.delete(folder);
-        else closedFolders.add(folder);
-      });
-      details.append(el('summary', { text: `${folderLabel(folder)} (${items.length})` }));
-      for (const song of items) details.append(songRow(song));
-      list.append(details);
-    }
+    const all = [...shown];
+    sortSongs(all);
+    // Bookmarked songs first (the sort above is stable).
+    all.sort((x, y) => Number(Boolean(y.favorite)) - Number(Boolean(x.favorite)));
+    for (const song of all) list.append(songRow(song));
   }
 
   async function toggleFavorite(song: SongRecord): Promise<void> {
