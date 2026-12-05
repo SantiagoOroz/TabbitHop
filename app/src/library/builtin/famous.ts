@@ -36,7 +36,7 @@ export const FAMOUS_CIFRAS: readonly BuiltinCifra[] = [
   song('coldplay', 'viva-la-vida', 'Viva La Vida', 'Coldplay', 'Tom: C\n\n[Verse]\nC D G Em\n\n[Chorus]\nC D G Em'),
   song('coldplay', 'yellow', 'Yellow', 'Coldplay', 'Tom: G\n\n[Verse]\nG D C C\n\n[Chorus]\nG D C C'),
   song('queen', 'dont-stop-me-now', "Don't Stop Me Now", 'Queen', 'Tom: F\n\n[Verse]\nF Am Dm Bb\n\n[Chorus]\nC Bb F'),
-  song('nirvana', 'smells-like-teen-spirit', 'Smells Like Teen Spirit', 'Nirvana', 'Tom: F\n\n[Riff]\nF Bb Ab Db'),
+  song('fleetwood-mac', 'dreams', 'Dreams', 'Fleetwood Mac', 'Tom: F\n\n[Verse]\nFmaj7 G\n\n[Chorus]\nFmaj7 G Am'),
   song('the-police', 'every-breath-you-take', 'Every Breath You Take', 'The Police', 'Tom: A\n\n[Verse]\nA F#m D E'),
   song('bon-jovi', 'livin-on-a-prayer', "Livin' On A Prayer", 'Bon Jovi', 'Tom: Em\n\n[Verse]\nEm C D Em\n\n[Chorus]\nC D G D'),
   song('the-beatles', 'here-comes-the-sun', 'Here Comes the Sun', 'The Beatles', 'Tom: A\n\n[Verse]\nA D E D\n\n[Bridge]\nG D A E'),

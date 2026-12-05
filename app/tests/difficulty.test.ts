@@ -152,7 +152,7 @@ describe('songDifficulty', () => {
   });
 
   it('rates the "Muy fáciles" songs 1 to 3 out of 10, with no capo and standard tuning', () => {
-    const veryEasy = BUILTIN_CIFRAS.slice(27);
+    const veryEasy = BUILTIN_CIFRAS.slice(27, 46);
     expect(veryEasy.length).toBe(19);
     for (const item of veryEasy) {
       const parsed = builtin(item.title);
