@@ -10,6 +10,7 @@ import { getSong, listSongs, newSongRecord, saveSong } from '../db';
 import { cifraToAlphaTex, parseCifra, type ParsedCifra } from './cifra';
 import { cifraTempo } from './builtin/tempos';
 import { easyDiffers, easyVersion, songDifficulty, type Difficulty, type EasyVersion } from './difficulty';
+import { t } from '../i18n';
 
 export interface CifraImportInput {
   raw: string;
@@ -122,7 +123,7 @@ export async function setCifraVersion(
   strum?: 'x4' | 'x1',
 ): Promise<void> {
   const rec = await getSong(songId);
-  if (!rec || !rec.cifra) throw new Error('La canción no tiene cifra.');
+  if (!rec || !rec.cifra) throw new Error(t('La canción no tiene cifra.'));
   const title = rec.title.trim() || 'Sin título';
   const parsed = parseCifra(rec.cifra.text, { title: rec.title, artist: rec.artist });
   const tab = version === 'facil' ? easyVersion(parsed).parsed : parsed;
@@ -223,7 +224,7 @@ export function bookmarkletHref(appUrl: string): string {
   const code = `(function(){
 var h1=document.querySelector('h1');
 var pre=document.querySelector('pre');
-if(!pre){alert('Abre la página de una canción de Cifra Club (la que muestra los acordes).');return;}
+if(!pre){alert(${JSON.stringify(t('Abre la página de una canción de Cifra Club (la que muestra los acordes).'))});return;}
 var t=h1?h1.innerText.trim():'';
 var a='';
 var hs=document.querySelectorAll('h1,h2');

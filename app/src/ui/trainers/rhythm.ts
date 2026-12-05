@@ -2,6 +2,7 @@ import { ctxToPerfMs, micLatencyMs } from '../../core/clock';
 import { getLatencyMs, hasCalibratedLatency } from '../../storage';
 import { patternOnsetsMs, RHYTHM_PATTERNS, scoreRhythm, type RhythmPattern, type RhythmScore } from '../../practice/rhythm';
 import { el, type AppContext } from '../shared';
+import { t } from '../../i18n';
 import { clamp, requireMic, type TrainerHandle } from './common';
 import { getMetronomeEngine, stopMetronome, type MetronomeEngine } from './engine';
 
@@ -15,7 +16,7 @@ const TAIL_MS = 300;
 /** Onsets up to this long before beat 1 are collected (early strums). */
 const EARLY_MS = 150;
 const WINDOW_MS = 150;
-const NOTICE = 'Usa auriculares: si el micrófono oye el metrónomo, cuenta los clics como golpes.';
+const NOTICE = t('Usa auriculares: si el micrófono oye el metrónomo, cuenta los clics como golpes.');
 
 /** Label under sixteenth step `i` of the bar: "1 e y a 2 e y a ...". */
 function stepLabel(i: number): string {
@@ -23,24 +24,24 @@ function stepLabel(i: number): string {
     case 0:
       return String(i / 4 + 1);
     case 1:
-      return 'e';
+      return t('e');
     case 2:
-      return 'y';
+      return t('y');
     default:
-      return 'a';
+      return t('a');
   }
 }
 
-/** Spanish position name for an onset in beats: "1", "1 y", "2 e", "3 (+0.33)". */
+/** Position name for an onset in beats: "1", "1 y", "2 e", "3 (+0.33)". */
 function beatLabel(p: number): string {
   const beat = Math.floor(p) + 1;
   const f = p - Math.floor(p);
   const eps = 1e-6;
   if (f < eps) return String(beat);
-  if (Math.abs(f - 0.5) < eps) return `${beat} y`;
-  if (Math.abs(f - 0.25) < eps) return `${beat} e`;
-  if (Math.abs(f - 0.75) < eps) return `${beat} a`;
-  return `${beat} (+${f.toFixed(2)})`;
+  if (Math.abs(f - 0.5) < eps) return t('{beat} y', { beat });
+  if (Math.abs(f - 0.25) < eps) return t('{beat} e', { beat });
+  if (Math.abs(f - 0.75) < eps) return t('{beat} a', { beat });
+  return t('{beat} (+{offset})', { beat, offset: f.toFixed(2) });
 }
 
 function signedMs(ms: number): string {
@@ -63,30 +64,35 @@ export function mountRhythm(root: HTMLElement, app: AppContext): TrainerHandle {
   let endTimer: number | undefined;
   let unsubs: (() => void)[] = [];
 
-  const patSel = el('select', { attrs: { 'aria-label': 'Patrón' } });
+  const patSel = el('select', { attrs: { 'aria-label': t('Patrón') } });
   for (const p of RHYTHM_PATTERNS) patSel.append(el('option', { text: p.name, attrs: { value: p.id } }));
   const bpmRange = el('input', {
-    attrs: { type: 'range', min: String(BPM_MIN), max: String(BPM_MAX), step: '1', 'aria-label': 'BPM' },
+    attrs: { type: 'range', min: String(BPM_MIN), max: String(BPM_MAX), step: '1', 'aria-label': t('BPM') },
   });
   const bpmNum = el('input', {
-    attrs: { type: 'number', min: String(BPM_MIN), max: String(BPM_MAX), step: '1', 'aria-label': 'BPM numérico' },
+    attrs: { type: 'number', min: String(BPM_MIN), max: String(BPM_MAX), step: '1', 'aria-label': t('BPM numérico') },
   });
-  const barsSel = el('select', { attrs: { 'aria-label': 'Compases' } });
-  for (const b of BAR_CHOICES) barsSel.append(el('option', { text: `${b} compases`, attrs: { value: String(b) } }));
-  const grid = el('div', { className: 'rhythm-grid', attrs: { 'aria-label': 'Patrón' } });
+  const barsSel = el('select', { attrs: { 'aria-label': t('Compases') } });
+  for (const b of BAR_CHOICES) barsSel.append(el('option', { text: t('{n} compases', { n: b }), attrs: { value: String(b) } }));
+  const grid = el('div', { className: 'rhythm-grid', attrs: { 'aria-label': t('Patrón') } });
   const labels = el('div', { className: 'rhythm-labels', attrs: { 'aria-hidden': 'true' } });
-  const startBtn = el('button', { className: 'primary big-button', text: 'Empezar', attrs: { type: 'button' } });
+  const startBtn = el('button', { className: 'primary big-button', text: t('Empezar'), attrs: { type: 'button' } });
   const status = el('div', { className: 'feedback', attrs: { 'aria-live': 'polite' } });
   const result = el('div', { className: 'rhythm-result' });
 
   root.replaceChildren(
-    el('h2', { text: 'Ritmo' }),
+    el('h2', { text: t('Ritmo') }),
     el('p', {
       className: 'muted',
-      text: 'Rasguea (o pulsa cuerdas silenciadas) siguiendo el patrón. Primero suena un compás de cuenta atrás.',
+      text: t('Rasguea (o pulsa cuerdas silenciadas) siguiendo el patrón. Primero suena un compás de cuenta atrás.'),
     }),
-    el('div', { className: 'row' }, [el('label', { text: 'Patrón ' }), patSel, el('label', { text: 'Compases ' }), barsSel]),
-    el('div', { className: 'row' }, [el('label', { text: 'BPM ' }), bpmRange, bpmNum]),
+    el('div', { className: 'row' }, [
+      el('label', { text: `${t('Patrón')} ` }),
+      patSel,
+      el('label', { text: `${t('Compases')} ` }),
+      barsSel,
+    ]),
+    el('div', { className: 'row' }, [el('label', { text: `${t('BPM')} ` }), bpmRange, bpmNum]),
     grid,
     labels,
     el('div', { className: 'row' }, [startBtn]),
@@ -131,11 +137,11 @@ export function mountRhythm(root: HTMLElement, app: AppContext): TrainerHandle {
     engine?.metro.stop();
     for (const u of unsubs) u();
     unsubs = [];
-    startBtn.textContent = 'Empezar';
+    startBtn.textContent = t('Empezar');
     syncControls();
 
     if (!completed || t0Perf === null) {
-      setStatus('Sesión detenida.');
+      setStatus(t('Sesión detenida.'));
       return;
     }
     const t0 = t0Perf;
@@ -149,28 +155,36 @@ export function mountRhythm(root: HTMLElement, app: AppContext): TrainerHandle {
   function renderResult(expected: number[], played: number[], score: RhythmScore): void {
     const n = pattern.onsets.length;
     const total = expected.length;
-    setStatus('Sesión terminada.');
+    setStatus(t('Sesión terminada.'));
     const lines: HTMLElement[] = [];
     lines.push(
       el('div', {
         className: 'stats',
-        text: `Aciertos: ${score.hits} de ${total} · Fallos: ${score.misses} · Golpes extra: ${score.extras}`,
+        text: t('Aciertos: {hits} de {total} · Fallos: {misses} · Golpes extra: {extras}', {
+          hits: score.hits,
+          total,
+          misses: score.misses,
+          extras: score.extras,
+        }),
       }),
     );
     if (score.hits === 0) {
-      lines.push(el('div', { className: 'muted', text: 'No se detectaron golpes que comparar.' }));
+      lines.push(el('div', { className: 'muted', text: t('No se detectaron golpes que comparar.') }));
     } else {
       const m = Math.round(score.meanOffsetMs);
-      const verdict = m > 0 ? 'atrasado' : m < 0 ? 'adelantado' : 'a tiempo';
-      lines.push(el('div', { className: 'stats', text: `Desfase medio: ${signedMs(score.meanOffsetMs)} (${verdict})` }));
+      const verdict = m > 0 ? t('atrasado') : m < 0 ? t('adelantado') : t('a tiempo');
+      lines.push(el('div', {
+        className: 'stats',
+        text: t('Desfase medio: {offset} ({verdict})', { offset: signedMs(score.meanOffsetMs), verdict }),
+      }));
     }
 
     const timeline = el('ol', { className: 'rhythm-timeline' });
     expected.forEach((_, i) => {
       const off = score.offsets[i];
       const bar = Math.floor(i / n) + 1;
-      const where = `Compás ${bar}, ${beatLabel(pattern.onsets[i % n])}`;
-      const text = off === null ? `${where}: sin golpe` : `${where}: ${signedMs(off)}`;
+      const where = t('Compás {n}, {beat}', { n: bar, beat: beatLabel(pattern.onsets[i % n]) });
+      const text = off === null ? t('{where}: sin golpe', { where }) : `${where}: ${signedMs(off)}`;
       timeline.append(el('li', { className: off === null ? 'miss' : 'hit', text }));
     });
     lines.push(timeline);
@@ -181,7 +195,7 @@ export function mountRhythm(root: HTMLElement, app: AppContext): TrainerHandle {
       lines.push(
         el('div', {
           className: 'muted',
-          text: `Golpes extra en: ${extras.map((p) => `${Math.round(p)} ms`).join(', ')}`,
+          text: t('Golpes extra en: {list}', { list: extras.map((p) => `${Math.round(p)} ms`).join(', ') }),
         }),
       );
     }
@@ -194,7 +208,7 @@ export function mountRhythm(root: HTMLElement, app: AppContext): TrainerHandle {
     const mic = await requireMic(app);
     busy = false;
     if (!mic) {
-      setStatus('No se pudo activar el micrófono.', 'feedback bad');
+      setStatus(t('No se pudo activar el micrófono.'), 'feedback bad');
       return;
     }
     engine = getMetronomeEngine();
@@ -221,12 +235,12 @@ export function mountRhythm(root: HTMLElement, app: AppContext): TrainerHandle {
         t0Perf = ctxToPerfMs(ctx, evt.ctxTime);
         const delay = t0Perf + totalMs + TAIL_MS - performance.now();
         endTimer = window.setTimeout(() => finish(true), Math.max(0, delay));
-        setStatus('¡Toca!');
+        setStatus(t('¡Toca!'));
       }),
     ];
-    startBtn.textContent = 'Parar';
+    startBtn.textContent = t('Parar');
     syncControls();
-    setStatus('Cuenta atrás…');
+    setStatus(t('Cuenta atrás…'));
     metro.start();
   }
 

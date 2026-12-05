@@ -1,5 +1,6 @@
 import { CHORD_VOICINGS, PHASE1_CHORDS, type ChordName } from '../music/chords';
 import { OPEN_STRING_MIDI, type StringNumber } from '../music/notes';
+import { t } from '../i18n';
 
 /**
  * Warm-up generator. Produces alphaTex (alphaTab's text score format) that is rendered and
@@ -52,8 +53,8 @@ const VOICING_STRINGS: readonly StringNumber[] = [6, 5, 4, 3, 2, 1];
 
 /** Intervals in semitones from the root. */
 const SCALES = {
-  pentatonicaMenor: { label: 'pentatónica menor', intervals: [0, 3, 5, 7, 10] },
-  mayor: { label: 'mayor', intervals: [0, 2, 4, 5, 7, 9, 11] },
+  pentatonicaMenor: { label: t('pentatónica menor'), intervals: [0, 3, 5, 7, 10] },
+  mayor: { label: t('mayor'), intervals: [0, 2, 4, 5, 7, 9, 11] },
 } as const;
 
 /** Roots placed in one position. D does not fit on the 6th string with frets 0-8, so it uses the 5th. */
@@ -66,11 +67,11 @@ const SCALE_ROOTS: readonly { name: string; string: StringNumber; fret: number }
 ];
 
 const KIND_TITLES: Record<WarmupKind, string> = {
-  escala: 'Calentamiento: escala',
-  arpegios: 'Calentamiento: arpegios',
-  cambios: 'Calentamiento: cambios de acorde',
-  cromatico: 'Calentamiento: cromático 1-2-3-4',
-  mixto: 'Calentamiento: mixto',
+  escala: t('Calentamiento: escala'),
+  arpegios: t('Calentamiento: arpegios'),
+  cambios: t('Calentamiento: cambios de acorde'),
+  cromatico: t('Calentamiento: cromático 1-2-3-4'),
+  mixto: t('Calentamiento: mixto'),
 };
 
 /** Mulberry32: small, fast, deterministic PRNG. Returns floats in [0, 1). */
@@ -238,15 +239,20 @@ function barsFor(kind: Exclude<WarmupKind, 'mixto'>, g: Generator, bars: number)
 }
 
 function describe(kind: WarmupKind, bpm: number, bars: number, level: number): string {
-  const levelText = level === 1 ? 'nivel 1 (negras y redondas)' : level === 2 ? 'nivel 2 (corcheas)' : 'nivel 3 (corcheas y rasgueos rápidos)';
+  const levelText =
+    level === 1
+      ? t('nivel 1 (negras y redondas)')
+      : level === 2
+        ? t('nivel 2 (corcheas)')
+        : t('nivel 3 (corcheas y rasgueos rápidos)');
   const what: Record<WarmupKind, string> = {
-    escala: 'Escala por una posición, subiendo y bajando.',
-    arpegios: 'Arpegios de acordes abiertos, cambio de acorde en cada compás.',
-    cambios: 'Cambios entre dos acordes abiertos, rasgueados.',
-    cromatico: 'Ejercicio 1-2-3-4 por cuerdas, una vez por compás más arriba.',
-    mixto: 'Tramos cortos de escalas, arpegios, cambios y cromático.',
+    escala: t('Escala por una posición, subiendo y bajando.'),
+    arpegios: t('Arpegios de acordes abiertos, cambio de acorde en cada compás.'),
+    cambios: t('Cambios entre dos acordes abiertos, rasgueados.'),
+    cromatico: t('Ejercicio 1-2-3-4 por cuerdas, una vez por compás más arriba.'),
+    mixto: t('Tramos cortos de escalas, arpegios, cambios y cromático.'),
   };
-  return `${what[kind]} ${bars} compases a ${bpm} BPM, ${levelText}.`;
+  return t('{what} {bars} compases a {bpm} BPM, {level}.', { what: what[kind], bars, bpm, level: levelText });
 }
 
 /**

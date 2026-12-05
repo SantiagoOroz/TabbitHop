@@ -18,6 +18,7 @@ import { analyzeChord, analyzeNote, classifyTrial, type SelfLabel, type Verdict 
 import { buildPlan, CATEGORY_LABEL, MODES, type Category, type Mode, type PlanItem } from '../practice/protocol';
 import { getSettings } from '../settings';
 import { getLatencyMs } from '../storage';
+import { t } from '../i18n';
 import { chordDiagram } from './chordTest';
 import { el, type AppContext } from './shared';
 
@@ -34,11 +35,12 @@ const NOTE_WINDOW_S = 1.0;
 const TIMEOUT_S = 15;
 const PRIMER_GAP_S = 0.5;
 
-const SOLFEO: Record<string, string> = { E: 'Mi', A: 'La', D: 'Re', C: 'Do', G: 'Sol' };
+const SOLFEO: Record<string, string> = { E: t('Mi'), A: t('La'), D: t('Re'), C: t('Do'), G: t('Sol') };
 /** "E" -> "E" with how it is said ("Mi") and "m" -> "menor" explained only once on screen. */
 function chordEs(c: string): string {
   const root = c.replace('m', '');
-  return `${c}  (se lee «${SOLFEO[root] ?? root}${c.endsWith('m') ? ' menor' : ''}»)`;
+  const minor = c.endsWith('m') ? t(' menor') : '';
+  return t('{c}  (se lee «{note}{minor}»)', { c, note: SOLFEO[root] ?? root, minor });
 }
 /** Plain-words fingering: which strings to press where, which ring open, which to leave out. */
 function fingering(c: ChordName): string {
@@ -50,22 +52,22 @@ function fingering(c: ChordName): string {
   frets.forEach((f, i) => {
     if (f === null) skip.push(strings[i]);
     else if (f === 0) open.push(strings[i]);
-    else press.push(`cuerda ${strings[i]} traste ${f}`);
+    else press.push(t('cuerda {s} traste {f}', { s: strings[i], f }));
   });
-  const parts = [`Dedos: ${press.join(', ')}`];
-  if (open.length) parts.push(`al aire: ${open.join(', ')}`);
-  parts.push(skip.length ? `NO toques la ${skip.join(' ni la ')}` : 'las 6 cuerdas suenan');
+  const parts = [t('Dedos: {list}', { list: press.join(', ') })];
+  if (open.length) parts.push(t('al aire: {list}', { list: open.join(', ') }));
+  parts.push(skip.length ? t('NO toques la {list}', { list: skip.join(t(' ni la ')) }) : t('las 6 cuerdas suenan'));
   return parts.join(' · ');
 }
-const STRING_ES = ['', '1, la más fina', '2', '3', '4', '5', '6, la más gruesa'];
+const STRING_ES = ['', t('1, la más fina'), '2', '3', '4', '5', t('6, la más gruesa')];
 
 const VERDICT_TEXT: Record<Verdict, string> = {
-  correct: 'Todo bien: la app y el audio coinciden',
-  app_fn: 'ERROR DE LA APP: el audio estaba bien y la app lo rechazó',
-  app_fp: 'ERROR DE LA APP: el audio estaba mal y la app lo aceptó',
-  app_carry: 'ERROR DE LA APP: lo tocaste bien, pero detectó el acorde anterior',
-  user: 'Error tuyo: el audio no contiene lo pedido (la app rechazó bien)',
-  ambiguous: 'Ambiguo: el análisis del audio no es seguro. Dinos si tocaste bien o mal',
+  correct: t('Todo bien: la app y el audio coinciden'),
+  app_fn: t('ERROR DE LA APP: el audio estaba bien y la app lo rechazó'),
+  app_fp: t('ERROR DE LA APP: el audio estaba mal y la app lo aceptó'),
+  app_carry: t('ERROR DE LA APP: lo tocaste bien, pero detectó el acorde anterior'),
+  user: t('Error tuyo: el audio no contiene lo pedido (la app rechazó bien)'),
+  ambiguous: t('Ambiguo: el análisis del audio no es seguro. Dinos si tocaste bien o mal'),
 };
 
 const sessionId = (): string => new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
@@ -146,7 +148,7 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
 
   const modeSelect = el(
     'select',
-    { attrs: { 'aria-label': 'Modo del protocolo' } },
+    { attrs: { 'aria-label': t('Modo del protocolo') } },
     (Object.keys(MODES) as Mode[]).map((m) => el('option', { text: MODES[m].label, attrs: { value: m } })),
   );
   modeSelect.addEventListener('change', () => {
@@ -156,45 +158,45 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
   const voiceCheck = el('input', { attrs: { type: 'checkbox', id: 'vf-voice' } });
   const countdownSelect = el(
     'select',
-    { attrs: { 'aria-label': 'Segundos para poner los dedos' } },
-    [2, 3, 5, 10].map((n) => el('option', { text: `${n} s`, attrs: { value: String(n) } })),
+    { attrs: { 'aria-label': t('Segundos para poner los dedos') } },
+    [2, 3, 5, 10].map((n) => el('option', { text: t('{n} s', { n }), attrs: { value: String(n) } })),
   );
   countdownSelect.value = '3';
   const voiceNote = el('p', { className: 'muted small' });
-  const startBtn = el('button', { className: 'primary', text: 'Empezar protocolo', attrs: { type: 'button' } });
-  const noReactBtn = el('button', { text: 'Toqué y la app no reaccionó', attrs: { type: 'button' } });
-  const readyBtn = el('button', { className: 'primary big-button', text: '¡Listo, escuchar!', attrs: { type: 'button' } });
-  const skipBtn = el('button', { text: 'Saltar este', attrs: { type: 'button' } });
-  const exportBtn = el('button', { text: 'Exportar ZIP (JSON + audios)', attrs: { type: 'button' } });
-  const clearBtn = el('button', { className: 'danger', text: 'Borrar datos de verificación', attrs: { type: 'button' } });
-  const goodBtn = el('button', { text: 'Toqué bien', attrs: { type: 'button' } });
-  const badBtn = el('button', { text: 'Toqué mal', attrs: { type: 'button' } });
+  const startBtn = el('button', { className: 'primary', text: t('Empezar protocolo'), attrs: { type: 'button' } });
+  const noReactBtn = el('button', { text: t('Toqué y la app no reaccionó'), attrs: { type: 'button' } });
+  const readyBtn = el('button', { className: 'primary big-button', text: t('¡Listo, escuchar!'), attrs: { type: 'button' } });
+  const skipBtn = el('button', { text: t('Saltar este'), attrs: { type: 'button' } });
+  const exportBtn = el('button', { text: t('Exportar ZIP (JSON + audios)'), attrs: { type: 'button' } });
+  const clearBtn = el('button', { className: 'danger', text: t('Borrar datos de verificación'), attrs: { type: 'button' } });
+  const goodBtn = el('button', { text: t('Toqué bien'), attrs: { type: 'button' } });
+  const badBtn = el('button', { text: t('Toqué mal'), attrs: { type: 'button' } });
   const progress = el('p', { className: 'muted' });
   const instruction = el('div', { className: 'target-note' });
   const detail = el('div', { className: 'muted' });
   const status = el('div', { className: 'feedback', attrs: { 'aria-live': 'polite' } });
-  const prevTitle = el('h3', { text: 'Intento anterior' });
+  const prevTitle = el('h3', { text: t('Intento anterior') });
   const prevStatus = el('div', { className: 'feedback', attrs: { 'aria-live': 'polite' } });
   const diagrams = el('div', { className: 'row' });
   const analysis = el('pre', { className: 'diagram' });
-  const labelRow = el('div', { className: 'row' }, [goodBtn, badBtn, el('span', { className: 'muted small', text: ' (solo cuenta si el análisis del audio dudó)' })]);
+  const labelRow = el('div', { className: 'row' }, [goodBtn, badBtn, el('span', { className: 'muted small', text: ' ' + t('(solo cuenta si el análisis del audio dudó)') })]);
   const table = el('div');
-  const notice = el('p', { className: 'muted', text: 'Activa el micrófono para empezar.' });
+  const notice = el('p', { className: 'muted', text: t('Activa el micrófono para empezar.') });
   [noReactBtn, skipBtn, readyBtn].forEach((b) => (b.disabled = true));
   labelRow.hidden = true;
   const prevBox = el('div', { className: 'target-card' }, [prevTitle, prevStatus, analysis, labelRow]);
   prevBox.hidden = true;
 
   root.replaceChildren(
-    el('h2', { text: 'Verificación de la detección' }),
+    el('h2', { text: t('Verificación de la detección') }),
     el('p', {
       className: 'muted',
-      text: 'Guarda el audio de cada intento y lo analiza con otro método (una FFT larga por cuerda). Así se ve, en cada fallo, si se equivocó la app o tú. Congela la versión y los ajustes mientras lo haces.',
+      text: t('Guarda el audio de cada intento y lo analiza con otro método (una FFT larga por cuerda). Así se ve, en cada fallo, si se equivocó la app o tú. Congela la versión y los ajustes mientras lo haces.'),
     }),
-    el('div', { className: 'row' }, [el('label', {}, ['Modo: ', modeSelect]), startBtn]),
+    el('div', { className: 'row' }, [el('label', {}, [t('Modo:') + ' ', modeSelect]), startBtn]),
     el('div', { className: 'row' }, [
-      el('label', {}, ['Tiempo para poner los dedos: ', countdownSelect]),
-      el('label', { className: 'check' }, [voiceCheck, ' Control por voz (di «listo», «saltar», «bien», «mal»)']),
+      el('label', {}, [t('Tiempo para poner los dedos:') + ' ', countdownSelect]),
+      el('label', { className: 'check' }, [voiceCheck, ' ' + t('Control por voz (di «listo», «saltar», «bien», «mal»)')]),
     ]),
     voiceNote,
     progress,
@@ -203,8 +205,8 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
     status,
     el('div', { className: 'row' }, [noReactBtn, skipBtn]),
     prevBox,
-    el('p', { className: 'muted small', text: 'Sin apuro: la app te da unos segundos para poner los dedos y luego escucha sola. En cuanto oye el golpe pasa al siguiente; el resultado del anterior aparece debajo cuando termina de grabarlo. Los diagramas: columnas de la cuerda más gruesa (E) a la más fina (e); ● = dónde poner el dedo y en qué traste; o = al aire; x = no la toques.' }),
-    el('h3', { text: 'Estado por categoría' }),
+    el('p', { className: 'muted small', text: t('Sin apuro: la app te da unos segundos para poner los dedos y luego escucha sola. En cuanto oye el golpe pasa al siguiente; el resultado del anterior aparece debajo cuando termina de grabarlo. Los diagramas: columnas de la cuerda más gruesa (E) a la más fina (e); ● = dónde poner el dedo y en qué traste; o = al aire; x = no la toques.') }),
+    el('h3', { text: t('Estado por categoría') }),
     table,
     el('div', { className: 'row' }, [exportBtn, clearBtn]),
     notice,
@@ -214,7 +216,9 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
   async function renderTable(): Promise<void> {
     const all = await db.diagTrials.toArray();
     const maxRate = MODES[mode].maxRate;
-    const head = el('tr', {}, ['Categoría', 'Válidos', 'Errores app', 'Errores tuyos', 'Ambiguos', 'Error app (máx. 95 %)', 'Estado'].map((h) => el('th', { text: h })));
+    const head = el('tr', {}, [
+      t('Categoría'), t('Válidos'), t('Errores app'), t('Errores tuyos'), t('Ambiguos'), t('Error app (máx. 95 %)'), t('Estado'),
+    ].map((h) => el('th', { text: h })));
     const rows = (Object.keys(CATEGORY_LABEL) as Category[]).map((cat) => {
       const mine = all.filter((t) => t.category === cat);
       const amb = mine.filter((t) => t.verdict === 'ambiguous').length;
@@ -226,27 +230,27 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
       const errors = fn + fp + carry;
       const upper = clopperPearsonUpper(errors, valid);
       let state: string;
-      if (valid === 0) state = 'sin datos';
-      else if (upper <= maxRate) state = '✔ suficiente';
-      else if (errors >= 3 && errors / valid > maxRate) state = '✖ arreglar la app';
+      if (valid === 0) state = t('sin datos');
+      else if (upper <= maxRate) state = t('✔ suficiente');
+      else if (errors >= 3 && errors / valid > maxRate) state = t('✖ arreglar la app');
       else {
         const need = trialsStillNeeded(errors, valid, maxRate);
-        state = need === null ? '✖ no alcanza: arreglar la app' : `faltan ~${need} intentos`;
+        state = need === null ? t('✖ no alcanza: arreglar la app') : t('faltan ~{n} intentos', { n: need });
       }
-      if (mine.length > 0 && amb / mine.length > 0.15) state += ' · demasiados ambiguos (>15 %)';
+      if (mine.length > 0 && amb / mine.length > 0.15) state += ' · ' + t('demasiados ambiguos (>15 %)');
       return el('tr', {}, [
         CATEGORY_LABEL[cat],
         String(valid),
-        `${errors}${errors ? ` (falso neg. ${fn}, falso pos. ${fp}, arrastre ${carry})` : ''}`,
+        errors ? t('{n} (falso neg. {fn}, falso pos. {fp}, arrastre {carry})', { n: errors, fn, fp, carry }) : String(errors),
         String(user),
         String(amb),
         valid ? `${Math.round(upper * 100)} %` : '—',
         state,
-      ].map((t) => el('td', { text: t })));
+      ].map((tx) => el('td', { text: tx })));
     });
     table.replaceChildren(
       el('table', { className: 'results-table' }, [el('thead', {}, [head]), el('tbody', {}, rows)]),
-      el('p', { className: 'muted small', text: `Criterio: el error real de la app, con 95 % de confianza, queda por debajo de ${Math.round(maxRate * 100)} %. Los ambiguos no cuentan.` }),
+      el('p', { className: 'muted small', text: t('Criterio: el error real de la app, con 95 % de confianza, queda por debajo de {pct} %. Los ambiguos no cuentan.', { pct: Math.round(maxRate * 100) }) }),
     );
   }
 
@@ -259,23 +263,24 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
     const label = CATEGORY_LABEL[it.category];
     diagrams.replaceChildren();
     if (it.kind === 'note') {
-      instruction.textContent = `Cuerda ${it.string}, ${it.fret === 0 ? 'al aire' : `traste ${it.fret}`}`;
+      const where = it.fret === 0 ? t('al aire') : t('traste {fret}', { fret: String(it.fret) });
+      instruction.textContent = t('Cuerda {string}, {where}', { string: String(it.string), where });
       detail.textContent = it.fret === 0
-        ? `${label}. Toca solo la cuerda ${it.string} (${STRING_ES[it.string ?? 1]}) AL AIRE, sin apretar ningún traste. Una vez, y déjala sonar. (Suena la nota ${it.expected}.)`
-        : `${label}. Aprieta la cuerda ${it.string} (${STRING_ES[it.string ?? 1]}) en el traste ${it.fret} y púntea una vez; déjala sonar. (Suena la nota ${it.expected}.)`;
+        ? t('{label}. Toca solo la cuerda {string} ({str}) AL AIRE, sin apretar ningún traste. Una vez, y déjala sonar. (Suena la nota {note}.)', { label, string: String(it.string), str: STRING_ES[it.string ?? 1], note: String(it.expected) })
+        : t('{label}. Aprieta la cuerda {string} ({str}) en el traste {fret} y púntea una vez; déjala sonar. (Suena la nota {note}.)', { label, string: String(it.string), str: STRING_ES[it.string ?? 1], fret: String(it.fret), note: String(it.expected) });
     } else if (it.category === 'transicion') {
-      instruction.textContent = `${chordEs(it.prev ?? '')} → ${chordEs(it.expected)}`;
-      detail.textContent = `${label}. Primero rasguea ${it.prev} y déjalo sonar. Luego cambia a ${it.expected} y rasguea SIN apagar las cuerdas (lo ideal: en menos de 3 segundos; no pasa nada si tardas más).`;
-      addDiagram(it.prev as ChordName, `Primero: ${it.prev}`);
-      addDiagram(it.expected as ChordName, `Después: ${it.expected}`);
+      instruction.textContent = t('{a} → {b}', { a: chordEs(it.prev ?? ''), b: chordEs(it.expected) });
+      detail.textContent = t('{label}. Primero rasguea {prev} y déjalo sonar. Luego cambia a {chord} y rasguea SIN apagar las cuerdas (lo ideal: en menos de 3 segundos; no pasa nada si tardas más).', { label, prev: String(it.prev), chord: it.expected });
+      addDiagram(it.prev as ChordName, t('Primero: {chord}', { chord: String(it.prev) }));
+      addDiagram(it.expected as ChordName, t('Después: {chord}', { chord: it.expected }));
     } else if (it.category === 'trampa') {
-      instruction.textContent = `Toca ${chordEs(it.played ?? '')}`;
-      detail.textContent = `${label}. La app cree que vas a tocar ${it.expected}; toca ${it.played} a propósito y comprobamos que lo rechace. Apaga las cuerdas antes de rasguear.`;
-      addDiagram(it.played as ChordName, `Toca: ${it.played}`);
+      instruction.textContent = t('Toca {chord}', { chord: chordEs(it.played ?? '') });
+      detail.textContent = t('{label}. La app cree que vas a tocar {expected}; toca {played} a propósito y comprobamos que lo rechace. Apaga las cuerdas antes de rasguear.', { label, expected: it.expected, played: String(it.played) });
+      addDiagram(it.played as ChordName, t('Toca: {chord}', { chord: String(it.played) }));
     } else {
       instruction.textContent = chordEs(it.expected);
-      detail.textContent = `${label}. Apaga las cuerdas con la mano y rasguea las cuerdas con una sola pasada, sin prisa.`;
-      addDiagram(it.expected as ChordName, `Postura de ${it.expected}`);
+      detail.textContent = t('{label}. Apaga las cuerdas con la mano y rasguea las cuerdas con una sola pasada, sin prisa.', { label });
+      addDiagram(it.expected as ChordName, t('Postura de {chord}', { chord: it.expected }));
     }
   }
 
@@ -283,15 +288,15 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
     clearTimeout(timeoutTimer);
     if (planIdx >= plan.length) {
       phase = 'idle';
-      instruction.textContent = 'Protocolo completo';
+      instruction.textContent = t('Protocolo completo');
       detail.textContent = '';
-      status.textContent = 'Revisa la tabla y exporta el ZIP si quieres analizarlo con otra herramienta.';
-      progress.textContent = `${plan.length} de ${plan.length}`;
+      status.textContent = t('Revisa la tabla y exporta el ZIP si quieres analizarlo con otra herramienta.');
+      progress.textContent = t('{done} de {total}', { done: plan.length, total: plan.length });
       [noReactBtn, skipBtn, readyBtn].forEach((b) => (b.disabled = true));
       return;
     }
     item = plan[planIdx];
-    progress.textContent = `Intento ${planIdx + 1} de ${plan.length}`;
+    progress.textContent = t('Intento {n} de {total}', { n: planIdx + 1, total: plan.length });
     describeItem(item);
     status.className = 'feedback';
     skipBtn.disabled = false;
@@ -301,7 +306,8 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
     let left = Number(countdownSelect.value);
     const tick = (): void => {
       if (phase !== 'ready') return;
-      status.textContent = `Pon los dedos con calma. Empiezo a escuchar en ${left} s${voiceCheck.checked ? ' (di «listo» para empezar ya)' : ' (o pulsa «¡Listo, escuchar!»)'}.`;
+      const hint = voiceCheck.checked ? t('di «listo» para empezar ya') : t('o pulsa «¡Listo, escuchar!»');
+      status.textContent = t('Pon los dedos con calma. Empiezo a escuchar en {s} s ({hint}).', { s: left, hint });
       if (left <= 0) {
         arm(true);
         return;
@@ -319,7 +325,7 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
     clearTimeout(countdownTimer);
     readyBtn.disabled = true;
     noReactBtn.disabled = false;
-    status.textContent = 'Preparando…';
+    status.textContent = t('Preparando…');
     phase = 'waiting';
     primerT = null;
     preRms = [];
@@ -333,10 +339,10 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
     const prevEnd = Math.max(0, ...pending.map((p) => p.onsetT + POST_S));
     armedAt = Math.max(now + (byTimer ? ARM_DELAY_QUIET_S : ARM_DELAY_S), prevEnd);
     window.setTimeout(() => {
-      if (phase === 'waiting') status.textContent = item?.prev && primerT === null ? `Esperando ${item.prev}…` : 'Esperando el golpe…';
+      if (phase === 'waiting') status.textContent = item?.prev && primerT === null ? t('Esperando {prev}…', { prev: item.prev }) : t('Esperando el golpe…');
     }, (armedAt - now) * 1000);
     timeoutTimer = window.setTimeout(() => {
-      if (phase === 'waiting') status.textContent = 'Todavía no detecto ningún golpe. Si ya tocaste y no pasó nada, pulsa «Toqué y la app no reaccionó»; si no, sigo esperando.';
+      if (phase === 'waiting') status.textContent = t('Todavía no detecto ningún golpe. Si ya tocaste y no pasó nada, pulsa «Toqué y la app no reaccionó»; si no, sigo esperando.');
     }, TIMEOUT_S * 1000);
   }
 
@@ -376,9 +382,9 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
     if (noOnset) void finish(pending.pop()!);
     if (pending.length > 0) {
       prevBox.hidden = false;
-      prevTitle.textContent = `Intento anterior: ${describeShort(pending[pending.length - 1].item)}`;
+      prevTitle.textContent = t('Intento anterior: {item}', { item: describeShort(pending[pending.length - 1].item) });
       prevStatus.className = 'feedback';
-      prevStatus.textContent = 'Terminando de grabar y analizando…';
+      prevStatus.textContent = t('Terminando de grabar y analizando…');
       analysis.textContent = '';
       labelRow.hidden = true;
     }
@@ -386,9 +392,9 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
   }
 
   function describeShort(it: PlanItem): string {
-    if (it.kind === 'note') return `cuerda ${it.string}, ${it.fret === 0 ? 'al aire' : `traste ${it.fret}`}`;
+    if (it.kind === 'note') return t('cuerda {string}, {where}', { string: String(it.string), where: it.fret === 0 ? t('al aire') : t('traste {fret}', { fret: String(it.fret) }) });
     if (it.category === 'transicion') return `${it.prev} → ${it.expected}`;
-    if (it.category === 'trampa') return `${it.played} (trampa de ${it.expected})`;
+    if (it.category === 'trampa') return t('{played} (trampa de {expected})', { played: String(it.played), expected: it.expected });
     return it.expected;
   }
 
@@ -451,7 +457,7 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
       audio: new Blob([encodeWav16(samples, sr) as BlobPart], { type: 'audio/wav' }),
     };
     lastId = await db.diagTrials.add(record);
-    prevTitle.textContent = `Intento anterior: ${describeShort(it)}`;
+    prevTitle.textContent = t('Intento anterior: {item}', { item: describeShort(it) });
     showResult(record, noOnset, p.appHint);
     await renderTable();
   }
@@ -461,17 +467,25 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
     prevBox.hidden = false;
     prevStatus.className = `feedback ${r.verdict === 'correct' ? 'good' : bad ? 'bad' : ''}`;
     prevStatus.textContent = VERDICT_TEXT[r.verdict];
-    const lines = [`App: ${noOnset ? 'no detectó ningún golpe' : r.app.ok ? 'aceptó' : 'rechazó'}${r.app.top1 ? ` (mejor candidato ${r.app.top1})` : ''}`];
+    const verdictWord = noOnset ? t('no detectó ningún golpe') : r.app.ok ? t('aceptó') : t('rechazó');
+    const best = r.app.top1 ? ' ' + t('(mejor candidato {top})', { top: r.app.top1 }) : '';
+    const lines = [t('App: {result}', { result: verdictWord }) + best];
     if (r.kind === 'chord') {
       const names = ['E', 'A', 'D', 'G', 'B', 'e'];
       const strings = r.oracle.ratios.map((x, i) => (x === null ? `${names[i]}:-` : `${names[i]}:${r.oracle.missingStrings.includes(6 - i) ? '✗' : r.oracle.uncertainStrings.includes(6 - i) ? '?' : '✓'}`));
-      lines.push(`Audio, cuerdas: ${strings.join(' ')}`);
-      lines.push(`Notas ajenas: ${Math.round((r.oracle.extraRatio ?? 0) * 100)} %  ·  ataque nuevo: ${r.oracle.attackRatio ?? '—'}×${r.oracle.prevResidual !== null ? `  ·  parecido al anterior: ${r.oracle.prevResidual}` : ''}`);
+      lines.push(t('Audio, cuerdas: {strings}', { strings: strings.join(' ') }));
+      const similar = r.oracle.prevResidual !== null ? '  ·  ' + t('parecido al anterior: {v}', { v: r.oracle.prevResidual }) : '';
+      lines.push(t('Notas ajenas: {extra} %  ·  ataque nuevo: {attack}×{similar}', { extra: Math.round((r.oracle.extraRatio ?? 0) * 100), attack: r.oracle.attackRatio ?? '—', similar }));
       if (hint && !noOnset) lines.push(hint);
-      if (r.app.scores.length) lines.push(`Ranking app: ${r.app.scores.slice(0, 3).map((s) => `${s.chord} ${s.score}`).join(' · ')}`);
+      if (r.app.scores.length) lines.push(t('Ranking app: {list}', { list: r.app.scores.slice(0, 3).map((s) => `${s.chord} ${s.score}`).join(' · ') }));
     } else {
-      lines.push(`Audio: pico a ${r.oracle.peakFreq ?? '—'} Hz (${r.oracle.cents ?? '—'} cents), nota dominante ${r.oracle.dominantMidi === null ? '—' : midiToName(r.oracle.dominantMidi)}`);
-      lines.push(`App: ${r.app.detectedMidi === null ? 'sin nota' : midiToName(r.app.detectedMidi)}${r.app.cents === null ? '' : ` (${r.app.cents} cents)`}`);
+      lines.push(t('Audio: pico a {freq} Hz ({cents} cents), nota dominante {note}', {
+        freq: r.oracle.peakFreq ?? '—',
+        cents: r.oracle.cents ?? '—',
+        note: r.oracle.dominantMidi === null ? '—' : midiToName(r.oracle.dominantMidi),
+      }));
+      const appNote = r.app.detectedMidi === null ? t('sin nota') : midiToName(r.app.detectedMidi);
+      lines.push(t('App: {note}', { note: appNote }) + (r.app.cents === null ? '' : ` (${r.app.cents} cents)`));
     }
     analysis.textContent = lines.join('\n');
     labelRow.hidden = r.verdict !== 'ambiguous';
@@ -529,19 +543,19 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
         for (const p of ready) void finish(p);
       }
     });
-    m.onsets.on((t) => {
+    m.onsets.on((time) => {
       if (phase === 'capturing' && !attackChecked) {
-        laterOnsets.push(t);
+        laterOnsets.push(time);
         return;
       }
-      if (phase !== 'waiting' || !item || t < armedAt) return;
-      if (primerT !== null && t < primerT + PRIMER_GAP_S) return;
-      startCapture(t);
+      if (phase !== 'waiting' || !item || time < armedAt) return;
+      if (primerT !== null && time < primerT + PRIMER_GAP_S) return;
+      startCapture(time);
       readings = [];
       laterOnsets = [];
       capturingPrimer = item.category === 'transicion' && primerT === null;
       phase = 'capturing';
-      status.textContent = 'Escuchando…';
+      status.textContent = t('Escuchando…');
     });
     m.frames.on((frame) => {
       const centre = frame.time - (FRAME_SIZE - 1) / 2 / m.sampleRate;
@@ -580,15 +594,15 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
         if (!strum.ok) {
           phase = 'waiting';
           armedAt = m.context.currentTime;
-          const what = item.kind === 'note' ? 'la nota' : capturingPrimer ? item.prev : item.expected;
+          const what = item.kind === 'note' ? t('la nota') : capturingPrimer ? item.prev : item.expected;
           if (strum.reason === 'no-attack') {
             status.textContent = item.category === 'transicion' && primerT !== null
-              ? `Sigo esperando: cambia a ${item.expected} y rasguea (sin prisa).`
-              : `No oí un golpe nuevo (quizá tocaste antes de que empezara a escuchar). Toca ${what} otra vez.`;
+              ? t('Sigo esperando: cambia a {chord} y rasguea (sin prisa).', { chord: item.expected })
+              : t('No oí un golpe nuevo (quizá tocaste antes de que empezara a escuchar). Toca {what} otra vez.', { what: String(what) });
           } else if (item.category === 'transicion' && primerT !== null) {
-            status.textContent = `Sigo esperando: cambia a ${item.expected} y rasguea.`;
+            status.textContent = t('Sigo esperando: cambia a {chord} y rasguea.', { chord: item.expected });
           } else {
-            status.textContent = item.kind === 'note' ? 'Eso fue muy débil o ruido. Toca la nota con más fuerza.' : 'Eso fue muy débil o ruido. Rasguea con más fuerza.';
+            status.textContent = item.kind === 'note' ? t('Eso fue muy débil o ruido. Toca la nota con más fuerza.') : t('Eso fue muy débil o ruido. Rasguea con más fuerza.');
           }
           return;
         }
@@ -600,9 +614,9 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
           armedAt = m.context.currentTime;
           if (v.rank >= 1 && v.rank <= 2) {
             primerT = onsetT;
-            status.textContent = `Oí ${item.prev}. Ahora cambia a ${item.expected} y rasguea.`;
+            status.textContent = t('Oí {prev}. Ahora cambia a {chord} y rasguea.', { prev: item.prev, chord: item.expected });
           } else {
-            status.textContent = `Eso sonó más a ${v.scores[0]?.chord ?? '—'}. Toca primero ${item.prev}.`;
+            status.textContent = t('Eso sonó más a {chord}. Toca primero {prev}.', { chord: v.scores[0]?.chord ?? '—', prev: item.prev });
           }
           return;
         }
@@ -654,7 +668,7 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
     }
     if (!Speech) {
       voiceCheck.checked = false;
-      voiceNote.textContent = 'Este navegador no tiene reconocimiento de voz (usa Chrome o Edge).';
+      voiceNote.textContent = t('Este navegador no tiene reconocimiento de voz (usa Chrome o Edge).');
       return;
     }
     const r = new Speech();
@@ -664,14 +678,14 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
     r.onresult = (e) => {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const heard = e.results[i][0].transcript;
-        voiceNote.textContent = `Voz activa. Oí: «${heard.trim()}»`;
+        voiceNote.textContent = t('Voz activa. Oí: «{heard}»', { heard: heard.trim() });
         onCommand(heard);
       }
     };
     r.onerror = (e) => {
-      if (e.error !== 'no-speech' && e.error !== 'aborted') voiceNote.textContent = `Error de voz: ${e.error}. Se sigue con el temporizador.`;
+      if (e.error !== 'no-speech' && e.error !== 'aborted') voiceNote.textContent = t('Error de voz: {error}. Se sigue con el temporizador.', { error: e.error });
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-        voiceNote.textContent = 'El navegador no dejó usar la voz. Se seguirá con el temporizador.';
+        voiceNote.textContent = t('El navegador no dejó usar la voz. Se seguirá con el temporizador.');
         voiceCheck.checked = false;
         recognizer = null;
       }
@@ -688,14 +702,14 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
     recognizer = r;
     try {
       r.start();
-      voiceNote.textContent = 'Escuchando comandos de voz (Chrome envía ese audio a Google para transcribirlo).';
+      voiceNote.textContent = t('Escuchando comandos de voz (Chrome envía ese audio a Google para transcribirlo).');
     } catch {
-      voiceNote.textContent = 'No se pudo iniciar la voz.';
+      voiceNote.textContent = t('No se pudo iniciar la voz.');
     }
   }
   voiceCheck.checked = Boolean(Speech);
   voiceCheck.addEventListener('change', () => setVoice(voiceCheck.checked));
-  if (!Speech) voiceNote.textContent = 'Voz no disponible en este navegador: el protocolo avanza solo con el temporizador.';
+  if (!Speech) voiceNote.textContent = t('Voz no disponible en este navegador: el protocolo avanza solo con el temporizador.');
 
   // ------------------------------------------------------------------ buttons
   startBtn.addEventListener('click', () => {
@@ -705,7 +719,7 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
     planIdx = 0;
     session = sessionId();
     if (!mic) {
-      status.textContent = 'Activa el micrófono primero.';
+      status.textContent = t('Activa el micrófono primero.');
       return;
     }
     startItem();
@@ -717,7 +731,7 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
   badBtn.addEventListener('click', () => void setLabel('mal'));
 
   clearBtn.addEventListener('click', async () => {
-    if (!confirm('¿Borrar todos los intentos de verificación y sus audios de este navegador?')) return;
+    if (!confirm(t('¿Borrar todos los intentos de verificación y sus audios de este navegador?'))) return;
     await db.diagTrials.clear();
     await renderTable();
   });
@@ -725,7 +739,7 @@ export function mountVerification(root: HTMLElement, app: AppContext): void {
   exportBtn.addEventListener('click', async () => {
     const all = await db.diagTrials.toArray();
     if (all.length === 0) {
-      status.textContent = 'No hay intentos que exportar.';
+      status.textContent = t('No hay intentos que exportar.');
       return;
     }
     const entries: { name: string; data: Uint8Array }[] = [];

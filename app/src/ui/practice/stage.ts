@@ -8,6 +8,7 @@
  */
 import { hopElement, type HopMood } from '../brand';
 import { el } from '../shared';
+import { t } from '../../i18n';
 import {
   barAt,
   chordIndexAt,
@@ -434,7 +435,7 @@ export class PlayStage {
     this.opts = loadStageOptions();
 
     // header
-    const back = button('◂ Volver', 'tc-back', 'Volver', () => h.back());
+    const back = button(t('◂ Volver'), 'tc-back', t('Volver'), () => h.back());
     this.titleEl = el('h1', { className: 'tc-title' });
     this.subEl = el('div', { className: 'tc-sub' });
     this.modeSlot = el('div', { className: 'tc-mode' });
@@ -446,7 +447,7 @@ export class PlayStage {
       b.dataset.k = key;
       return b;
     };
-    const vol = el('input', { attrs: { type: 'range', min: '0', max: '1', step: '0.05', 'aria-label': 'Volumen del metrónomo' } });
+    const vol = el('input', { attrs: { type: 'range', min: '0', max: '1', step: '0.05', 'aria-label': t('Volumen del metrónomo') } });
     vol.value = String(this.opts.vol);
     vol.addEventListener('input', () => {
       this.opts.vol = Number(vol.value);
@@ -461,33 +462,33 @@ export class PlayStage {
       });
       return { label: el('label', {}, [input, ` ${text}`]), input };
     };
-    const sub = check('Corcheas', 'sub');
-    const countIn = check('Cuenta de entrada', 'countIn');
+    const sub = check(t('Corcheas'), 'sub');
+    const countIn = check(t('Cuenta de entrada'), 'countIn');
     const tgs = [
-      tg('chords', 'Acordes', 'Mostrar el nombre de los acordes'),
-      tg('fingers', 'Dedos', 'Mostrar qué dedo pisa cada nota'),
-      tg('met', '♩ Metrónomo', 'Metrónomo: clic y pulso en la tab'),
+      tg('chords', t('Acordes'), t('Mostrar el nombre de los acordes')),
+      tg('fingers', t('Dedos'), t('Mostrar qué dedo pisa cada nota')),
+      tg('met', t('♩ Metrónomo'), t('Metrónomo: clic y pulso en la tab')),
     ];
     this.optEls = { tg: tgs, vol, sub: sub.input, countIn: countIn.input };
-    this.bgBtn = button('', 'tc-tg on', 'Fondo con foto de la banda: velo oscuro, foto arriba, duotono o ninguno', () => {
+    this.bgBtn = button('', 'tc-tg on', t('Fondo con foto de la banda: velo oscuro, foto arriba, duotono o ninguno'), () => {
       this.opts.bg = (this.opts.bg + 1) % 4;
       this.applyOptions(true);
     });
-    this.imgBtn = button('Cambiar foto', 'tc-tg on', 'Cambiar la foto', () => {
+    this.imgBtn = button(t('Cambiar foto'), 'tc-tg on', t('Cambiar la foto'), () => {
       this.opts.bgImg = (this.opts.bgImg + 1) % Math.max(1, this.backdrops.length);
       this.applyOptions(true);
     });
-    this.bgControls = el('div', { className: 'tc-bgctl' }, [el('span', { className: 'muted', text: 'Fondo de la pantalla:' }), this.bgBtn, this.imgBtn]);
+    this.bgControls = el('div', { className: 'tc-bgctl' }, [el('span', { className: 'muted', text: t('Fondo de la pantalla:') }), this.bgBtn, this.imgBtn]);
     this.bgLayer = el('div', { className: 'tc-bgl', attrs: { 'aria-hidden': 'true' } });
     const metpanel = el('span', { className: 'tc-metpanel' }, [vol, sub.label, countIn.label]);
     const opts = el('div', { className: 'tc-opts' }, [...tgs, metpanel]);
     this.listen = el('a', {
       className: 'tc-listen',
-      text: 'Buscar la canción en YouTube',
-      attrs: { target: '_blank', rel: 'noopener noreferrer', title: 'Se abre YouTube en otra pestaña' },
+      text: t('Buscar la canción en YouTube'),
+      attrs: { target: '_blank', rel: 'noopener noreferrer', title: t('Se abre YouTube en otra pestaña') },
     });
     this.listen.hidden = true;
-    this.audioBtn = button('♫ Escuchar la canción', 'tc-audio', 'Suena la grabación de la canción (apagada: suena solo el acompañamiento)', () => {
+    this.audioBtn = button(t('♫ Escuchar la canción'), 'tc-audio', t('Suena la grabación de la canción (apagada: suena solo el acompañamiento)'), () => {
       const on = this.audioBtn.getAttribute('aria-pressed') !== 'true';
       this.setAudio(true, on);
       h.audio(on);
@@ -504,14 +505,14 @@ export class PlayStage {
     // strip: chord now, strum pattern, chord next + beat dots
     this.chordEl = el('div', { className: 'tc-c', text: '–' });
     this.nextEl = el('b', { text: '' });
-    this.pat = el('div', { className: 'tc-pat', attrs: { 'aria-label': 'Rasgueo del compás' } });
+    this.pat = el('div', { className: 'tc-pat', attrs: { 'aria-label': t('Rasgueo del compás') } });
     this.dots = el('div', { className: 'tc-bdots', attrs: { 'aria-hidden': 'true' } });
     this.lyrTrack = el('div', { className: 'tc-lyr-track' });
     this.lyrBox = el('p', { className: 'tc-lyr', attrs: { 'aria-live': 'off' } }, [this.lyrTrack]);
     const strip = el('div', { className: 'tc-strip' }, [
-      el('div', { className: 'tc-now' }, [el('small', { text: 'Ahora' }), this.chordEl]),
+      el('div', { className: 'tc-now' }, [el('small', { text: t('Ahora') }), this.chordEl]),
       this.pat,
-      el('div', { className: 'tc-nx' }, [el('small', { text: 'Luego' }), this.nextEl, this.dots]),
+      el('div', { className: 'tc-nx' }, [el('small', { text: t('Luego') }), this.nextEl, this.dots]),
       this.lyrBox,
     ]);
 
@@ -521,11 +522,11 @@ export class PlayStage {
       el('i', { className: 'zone' }),
       el('i', { className: 'mid' }),
       this.tick,
-      el('span', { className: 'l', text: '◂ pronto' }),
-      el('span', { className: 'r', text: 'tarde ▸' }),
+      el('span', { className: 'l', text: t('◂ pronto') }),
+      el('span', { className: 'r', text: t('tarde ▸') }),
     ]);
     (rule.firstChild as HTMLElement).style.width = `${(40 / RULE_MS) * 50}%`;
-    this.hop = hopElement('idle', 34, 'Hop, la mascota');
+    this.hop = hopElement('idle', 34, t('Hop, la mascota'));
     this.say = el('p', { className: 'tc-say', attrs: { role: 'status' } });
     this.statusSlot = el('div', { className: 'tc-status' });
     const ruleRow = el('div', { className: 'tc-rulerow' }, [rule, el('div', { className: 'tc-coach' }, [this.hop.node, this.say]), this.statusSlot]);
@@ -539,27 +540,27 @@ export class PlayStage {
     this.ribbon = new Ribbon(svg, this.ribBox);
 
     // transport
-    this.playBtn = button('▶', 'tc-play', 'Reproducir (barra espaciadora)', () => h.play());
-    this.repeatBtn = button('⟲ Repetir', 'tc-ib', 'Repetir en bucle el compás en el que estás', () => h.repeat());
+    this.playBtn = button('▶', 'tc-play', t('Reproducir (barra espaciadora)'), () => h.play());
+    this.repeatBtn = button(t('⟲ Repetir'), 'tc-ib', t('Repetir en bucle el compás en el que estás'), () => h.repeat());
     this.progLoop = el('i', { className: 'loop' });
     this.progHeat = el('span', { className: 'heat' });
     this.progFill = el('i', { className: 'fill' });
-    this.prog = el('div', { className: 'tc-prog', attrs: { role: 'slider', tabindex: '0', 'aria-label': 'Posición en la canción', 'aria-valuemin': '0', 'aria-valuemax': '100' } }, [
+    this.prog = el('div', { className: 'tc-prog', attrs: { role: 'slider', tabindex: '0', 'aria-label': t('Posición en la canción'), 'aria-valuemin': '0', 'aria-valuemax': '100' } }, [
       el('div', { className: 'track' }, [this.progHeat, this.progLoop, this.progFill]),
       el('b', { className: 'knob' }),
     ]);
     this.wireProgress();
-    this.speedRange = el('input', { attrs: { type: 'range', min: '25', max: '200', step: '5', value: '100', 'aria-label': 'Velocidad' } });
-    this.speedVal = el('button', { className: 'tc-speedval', text: '100%', attrs: { type: 'button', title: 'Volver al 100 %' } });
+    this.speedRange = el('input', { attrs: { type: 'range', min: '25', max: '200', step: '5', value: '100', 'aria-label': t('Velocidad') } });
+    this.speedVal = el('button', { className: 'tc-speedval', text: '100%', attrs: { type: 'button', title: t('Volver al 100 %') } });
     this.speedRange.addEventListener('input', () => h.speed(Number(this.speedRange.value) / 100));
     this.speedVal.addEventListener('click', () => h.speed(1));
-    this.speedSeg = el('div', { className: 'tc-speed', attrs: { role: 'group', 'aria-label': 'Velocidad' } }, [
-      el('span', { className: 'tc-speedlbl', text: 'Velocidad' }),
+    this.speedSeg = el('div', { className: 'tc-speed', attrs: { role: 'group', 'aria-label': t('Velocidad') } }, [
+      el('span', { className: 'tc-speedlbl', text: t('Velocidad') }),
       this.speedRange,
       this.speedVal,
     ]);
     const foot = el('footer', { className: 'tc-foot' }, [
-      button('⏮', 'tc-ib', 'Volver al principio', () => h.restart()),
+      button('⏮', 'tc-ib', t('Volver al principio'), () => h.restart()),
       this.playBtn,
       this.repeatBtn,
       this.prog,
@@ -567,7 +568,7 @@ export class PlayStage {
     ]);
 
     this.cnt = el('div', { className: 'tc-cnt', attrs: { 'aria-live': 'polite' } });
-    const more = el('a', { className: 'tc-more', text: '▾ Resultados, mezclador y más opciones', attrs: { href: '#' } });
+    const more = el('a', { className: 'tc-more', text: t('▾ Resultados, mezclador y más opciones'), attrs: { href: '#' } });
     more.addEventListener('click', (e) => {
       e.preventDefault();
       this.root.nextElementSibling?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -646,7 +647,7 @@ export class PlayStage {
     this.prog.style.setProperty('--f', `${pct}%`);
     this.prog.setAttribute('aria-valuenow', String(Math.round(pct)));
     const m = this.model;
-    if (m && m.bars.length > 0) this.prog.setAttribute('aria-valuetext', `Compás ${barAt(m.bars, tick) + 1} de ${m.bars.length}`);
+    if (m && m.bars.length > 0) this.prog.setAttribute('aria-valuetext', t('Compás {n} de {total}', { n: barAt(m.bars, tick) + 1, total: m.bars.length }));
   }
 
   /** Shows the "Escuchar la canción" switch (only when the song has a recording) and its state. */
@@ -654,7 +655,7 @@ export class PlayStage {
     this.audioBtn.hidden = !available;
     this.audioBtn.setAttribute('aria-pressed', String(on));
     this.audioBtn.classList.toggle('on', on);
-    this.audioBtn.textContent = on ? '♫ Escuchar la canción: sí' : '♫ Escuchar la canción';
+    this.audioBtn.textContent = on ? t('♫ Escuchar la canción: sí') : t('♫ Escuchar la canción');
   }
 
   /** Small link at the bottom of the screen to look the song up on YouTube (null hides it). */
@@ -679,7 +680,7 @@ export class PlayStage {
     if (bg === 1 || bg === 3) this.root.classList.add('bg-dark');
     const url = hasPhoto ? this.backdrops[o.bgImg % this.backdrops.length] : '';
     this.bgLayer.style.backgroundImage = url ? `url("${url}")` : '';
-    this.bgBtn.textContent = `Fondo: ${['no', 'velo', 'arriba', 'color'][bg]}`;
+    this.bgBtn.textContent = t('Fondo: {mode}', { mode: [t('no'), t('velo'), t('arriba'), t('color')][bg] });
     this.bgControls.hidden = !hasPhoto;
     this.imgBtn.hidden = !hasPhoto || this.backdrops.length < 2;
     for (const b of this.optEls.tg) {
@@ -905,7 +906,7 @@ export class PlayStage {
     this.pat.replaceChildren(
       ...marks.map((mk, s) => {
         const off = s * slotTicks;
-        const label = off % bar.beatTicks === 0 ? String(off / bar.beatTicks + 1) : bar.beatTicks === TICKS_PER_QUARTER ? 'y' : '';
+        const label = off % bar.beatTicks === 0 ? String(off / bar.beatTicks + 1) : bar.beatTicks === TICKS_PER_QUARTER ? t('y') : '';
         return el('div', { className: `sl${mk === '·' && strums > 0 ? ' rest' : ''}` }, [el('b', { text: mk }), el('i', { text: label })]);
       }),
     );
@@ -952,9 +953,9 @@ export class PlayStage {
   setPlayState(state: 'stopped' | 'playing' | 'waiting', enabled = true): void {
     this.playBtn.disabled = !enabled;
     this.playBtn.textContent = state === 'playing' ? '❚❚' : state === 'waiting' ? '■' : '▶';
-    const t = state === 'playing' ? 'Pausa (barra espaciadora)' : state === 'waiting' ? 'Terminar' : 'Reproducir (barra espaciadora)';
-    this.playBtn.title = t;
-    this.playBtn.setAttribute('aria-label', t);
+    const label = state === 'playing' ? t('Pausa (barra espaciadora)') : state === 'waiting' ? t('Terminar') : t('Reproducir (barra espaciadora)');
+    this.playBtn.title = label;
+    this.playBtn.setAttribute('aria-label', label);
   }
 
   setSpeed(v: number): void {
@@ -967,10 +968,10 @@ export class PlayStage {
     this.repeatBtn.classList.toggle('on', range !== null);
     this.repeatBtn.textContent = range
       ? range.from === range.to
-        ? `⟲ Repitiendo el compás ${range.from + 1} ✕`
-        : `⟲ Repitiendo ${range.from + 1}–${range.to + 1} ✕`
-      : '⟲ Repetir';
-    this.repeatBtn.title = range ? 'Dejar de repetir y seguir con toda la canción' : 'Repetir en bucle el compás en el que estás';
+        ? t('⟲ Repitiendo el compás {n} ✕', { n: range.from + 1 })
+        : t('⟲ Repitiendo {from}–{to} ✕', { from: range.from + 1, to: range.to + 1 })
+      : t('⟲ Repetir');
+    this.repeatBtn.title = range ? t('Dejar de repetir y seguir con toda la canción') : t('Repetir en bucle el compás en el que estás');
     const m = this.model;
     const total = m?.totalTicks ?? 0;
     if (!m || !range || total <= 0 || !m.bars[range.from] || !m.bars[range.to]) {
@@ -993,7 +994,7 @@ export class PlayStage {
       for (const [i, r] of heat) {
         const bar = m.bars[i];
         if (!bar || r <= 0.05) continue;
-        const mk = el('i', { attrs: { title: `Compás ${i + 1}: ${Math.round(r * 100)} % de fallos` } });
+        const mk = el('i', { attrs: { title: t('Compás {n}: {pct} % de fallos', { n: i + 1, pct: Math.round(r * 100) }) } });
         mk.style.left = `${(bar.startTick / total) * 100}%`;
         mk.style.width = `${(bar.lengthTicks / total) * 100}%`;
         mk.style.opacity = (0.35 + 0.65 * Math.min(1, r)).toFixed(2);

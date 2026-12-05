@@ -4,6 +4,7 @@
  * the source url or the song id.
  */
 import { levelFromRating, scoreFromRating, type Difficulty } from './difficulty';
+import { t } from '../i18n';
 
 const KEY = 'aprender-guitarra.dificultad-manual';
 
@@ -48,8 +49,8 @@ export function withManualRating(key: string, d: Difficulty): Difficulty {
     ...d,
     rating: manual,
     level,
-    label: labels[level - 1],
+    label: t(labels[level - 1]) as Difficulty['label'],
     score: scoreFromRating(manual),
-    reasons: [`Dificultad puesta por ti: ${manual}/10`, ...d.reasons],
+    reasons: [t('Dificultad puesta por ti: {n}/10', { n: manual }), ...d.reasons],
   };
 }

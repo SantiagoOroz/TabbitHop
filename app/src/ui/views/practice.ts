@@ -58,30 +58,31 @@ import { getLatencyMs, hasCalibratedLatency } from '../../storage';
 import { NOTE_NAMES_ES } from '../../music/notes';
 import { MicListener } from '../practice/listener';
 import { TabOverlay } from '../practice/overlay';
+import { locale, t } from '../../i18n';
 
 // ------------------------------------------------------------------ constants & helpers
 
 type Mode = 'play' | 'wait' | 'speed' | 'listen';
 
 const MODE_LABELS: Record<Mode, string> = {
-  play: 'Tocar con la pista',
-  wait: 'Espera la nota',
-  speed: 'Entrenador de velocidad',
-  listen: 'Escuchar y seguir',
+  play: t('Tocar con la pista'),
+  wait: t('Espera la nota'),
+  speed: t('Entrenador de velocidad'),
+  listen: t('Escuchar y seguir'),
 };
 
 const STEM_LABELS: Record<StemSourceKind, string> = {
-  guitar: 'Guitarra',
-  vocals: 'Voz',
-  drums: 'Batería',
-  bass: 'Bajo',
-  piano: 'Piano / teclas',
-  other: 'Resto (sin guitarra)',
-  mix: 'Mezcla',
+  guitar: t('Guitarra'),
+  vocals: t('Voz'),
+  drums: t('Batería'),
+  bass: t('Bajo'),
+  piano: t('Piano / teclas'),
+  other: t('Resto (sin guitarra)'),
+  mix: t('Mezcla'),
 };
 
 const MIDI_MESSAGE =
-  'alphaTab no abre MIDI: ábrelo en TuxGuitar o MuseScore y expórtalo como Guitar Pro (.gp5) o MusicXML';
+  t('alphaTab no abre MIDI: ábrelo en TuxGuitar o MuseScore y expórtalo como Guitar Pro (.gp5) o MusicXML');
 
 /** Pass results are final this long after the last event was due (matcher window + tail). */
 const PASS_FLUSH_MS = 720;
@@ -303,10 +304,10 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
 
   // ---------------------------------------------------------------- DOM
   const emptyBox = el('div', { className: 'panel pr-empty' }, [
-    el('h2', { text: 'Práctica' }),
-    el('p', { text: 'Todavía no has elegido nada para practicar. Elige una canción en Canciones.', className: 'muted' }),
+    el('h2', { text: t('Práctica') }),
+    el('p', { text: t('Todavía no has elegido nada para practicar. Elige una canción en Canciones.'), className: 'muted' }),
   ]);
-  emptyBox.append(button('Ir a Canciones', () => app.navigate('biblioteca'), 'primary'));
+  emptyBox.append(button(t('Ir a Canciones'), () => app.navigate('biblioteca'), 'primary'));
 
   const main = el('div', { className: 'pr-main' });
   main.hidden = true;
@@ -334,7 +335,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
   let synthCountIn = false;
 
   const aboutBody = el('div', { className: 'pr-about-body' });
-  const about = el('details', { className: 'pr-about' }, [el('summary', { text: 'Sobre esta canción' }), aboutBody]);
+  const about = el('details', { className: 'pr-about' }, [el('summary', { text: t('Sobre esta canción') }), aboutBody]);
   // Chord sheet songs (Cifra Club): capo, key and tuning, and the sheet itself.
   const cifraBanner = el('div', { className: 'pr-cifra-banner' });
   const cifraSheet = el('details', { className: 'pr-cifra-sheet' });
@@ -350,66 +351,66 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
   const modeSelect = selectEl(
     (Object.keys(MODE_LABELS) as Mode[]).map((m) => [m, MODE_LABELS[m]]),
     'play',
-    'Modo de práctica',
+    t('Modo de práctica'),
   );
   stage.modeSlot.append(modeSelect);
 
   // transport details (the play screen has the main controls)
-  const speedRange = rangeInput(25, 200, 5, 100, 'Velocidad');
+  const speedRange = rangeInput(25, 200, 5, 100, t('Velocidad'));
   const speedLabel = el('span', { className: 'pr-val', text: '100 %' });
-  const semiRange = rangeInput(-6, 6, 1, 0, 'Semitonos');
+  const semiRange = rangeInput(-6, 6, 1, 0, t('Semitonos'));
   const semiLabel = el('span', { className: 'pr-val', text: '0' });
-  const semiField = field('Tono', el('span', { className: 'pr-inline' }, [semiRange, semiLabel]));
-  const trackSelect = selectEl([['0', 'Pista 1']], '0', 'Pista');
-  const trackField = field('Pista de guitarra', trackSelect);
+  const semiField = field(t('Tono'),el('span', { className: 'pr-inline' }, [semiRange, semiLabel]));
+  const trackSelect = selectEl([['0', t('Pista 1')]], '0', t('Pista'));
+  const trackField = field(t('Pista de guitarra'), trackSelect);
   const sourceSelect = selectEl(
     [
-      ['audio', 'Audio original'],
-      ['synth', 'Sintetizador'],
+      ['audio', t('Audio original')],
+      ['synth', t('Sintetizador')],
     ],
     'audio',
-    'Fuente de sonido',
+    t('Fuente de sonido'),
   );
-  const sourceField = field('Pista', sourceSelect);
-  const muteSynth = checkbox('Silenciar mi guitarra en el sintetizador', false);
-  const recordCheck = checkbox('Grabar mis intentos', true);
+  const sourceField = field(t('Pista'), sourceSelect);
+  const muteSynth = checkbox(t('Silenciar mi guitarra en el sintetizador'), false);
+  const recordCheck = checkbox(t('Grabar mis intentos'), true);
 
   // loop
-  const loopCheck = checkbox('Bucle', false);
-  const fromInput = numberInput(1, 999, 1, 'Compases desde');
-  const toInput = numberInput(1, 999, 1, 'Compases hasta');
+  const loopCheck = checkbox(t('Bucle'), false);
+  const fromInput = numberInput(1, 999, 1, t('Compases desde'));
+  const toInput = numberInput(1, 999, 1, t('Compases hasta'));
 
   // speed trainer config
-  const trStart = numberInput(40, 90, 60, 'Velocidad inicial');
+  const trStart = numberInput(40, 90, 60, t('Velocidad inicial'));
   trStart.step = '5';
-  const trField = field('Empezar al', el('span', { className: 'pr-inline' }, [trStart, el('span', { text: '%' })]));
+  const trField = field(t('Empezar al'), el('span', { className: 'pr-inline' }, [trStart, el('span', { text: '%' })]));
   const trInfo = el('p', { className: 'pr-trainer-info muted' });
 
   const toolbar = el('div', { className: 'pr-toolbar panel' }, [
-    el('h3', { text: 'Más opciones' }),
+    el('h3', { text: t('Más opciones') }),
     el('div', { className: 'pr-row' }, [
-      field('Velocidad exacta', el('span', { className: 'pr-inline' }, [speedRange, speedLabel])),
+      field(t('Velocidad exacta'), el('span', { className: 'pr-inline' }, [speedRange, speedLabel])),
       semiField,
     ]),
     el('div', { className: 'pr-row' }, [trackField, sourceField, muteSynth.label]),
     el('div', { className: 'pr-row' }, [trField, recordCheck.label]),
     el('div', { className: 'pr-row' }, [
       loopCheck.label,
-      field('Compases desde', fromInput),
-      field('hasta', toInput),
-      button('Quitar bucle', () => clearLoop()),
+      field(t('Compases desde'), fromInput),
+      field(t('hasta'), toInput),
+      button(t('Quitar bucle'), () => clearLoop()),
     ]),
     trInfo,
   ]);
 
   // mixer
   const mixerBody = el('div', { className: 'pr-mixer-body' });
-  const soloBtn = button('Solo guitarra', () => toggleSolo());
+  const soloBtn = button(t('Solo guitarra'), () => toggleSolo());
   const mixer = el('div', { className: 'panel pr-mixer' }, [
-    el('h3', { text: 'Mezclador' }),
+    el('h3', { text: t('Mezclador') }),
     el('p', {
       className: 'muted small',
-      text: 'La guitarra original empieza en silencio para que toques tú. Usa «Solo guitarra» para escuchar primero cómo suena la parte.',
+      text: t('La guitarra original empieza en silencio para que toques tú. Usa «Solo guitarra» para escuchar primero cómo suena la parte.'),
     }),
     mixerBody,
     soloBtn,
@@ -417,31 +418,31 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
   mixer.hidden = true;
 
   // sync
-  const offsetInput = numberInput(0, 600000, 0, 'Desfase en ms');
+  const offsetInput = numberInput(0, 600000, 0, t('Desfase en ms'));
   offsetInput.style.width = '7rem';
-  const barPointInput = numberInput(1, 999, 2, 'Compás');
+  const barPointInput = numberInput(1, 999, 2, t('Compás'));
   const syncInfo = el('p', { className: 'muted small' });
   const syncPanel = el('details', { className: 'panel pr-sync' }, [
-    el('summary', { text: 'Sincronizar audio y tab' }),
+    el('summary', { text: t('Sincronizar audio y tab') }),
     el('p', {
       className: 'muted small',
-      text: 'Ajusta en qué milisegundo del audio empieza el compás 1. Con «Tap», escucha el audio desde el principio y pulsa T justo cuando empiece el compás 1.',
+      text: t('Ajusta en qué milisegundo del audio empieza el compás 1. Con «Tap», escucha el audio desde el principio y pulsa T justo cuando empiece el compás 1.'),
     }),
     el('div', { className: 'pr-row' }, [
-      field('Desfase (ms)', offsetInput),
+      field(t('Desfase (ms)'), offsetInput),
       button('−50', () => nudgeOffset(-50)),
       button('−10', () => nudgeOffset(-10)),
       button('+10', () => nudgeOffset(10)),
       button('+50', () => nudgeOffset(50)),
     ]),
     el('div', { className: 'pr-row' }, [
-      button('Escuchar audio desde el principio', () => previewAudio()),
-      button('Tap: pulsa T cuando empiece el compás 1', () => tapOffset()),
+      button(t('Escuchar audio desde el principio'), () => previewAudio()),
+      button(t('Tap: pulsa T cuando empiece el compás 1'), () => tapOffset()),
     ]),
     el('div', { className: 'pr-row' }, [
-      field('Compás', barPointInput),
-      button('Fijar compás aquí', () => setSyncPointHere()),
-      button('Borrar puntos', () => clearSyncPoints()),
+      field(t('Compás'), barPointInput),
+      button(t('Fijar compás aquí'), () => setSyncPointHere()),
+      button(t('Borrar puntos'), () => clearSyncPoints()),
     ]),
     syncInfo,
   ]);
@@ -450,22 +451,22 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
   // YouTube video as the audio (embedded player, nothing downloaded)
   const ytBox = el('div', { className: 'pr-yt' });
   ytBox.hidden = true;
-  const ytInput = el('input', { attrs: { type: 'url', placeholder: 'https://www.youtube.com/watch?v=…', 'aria-label': 'Link de YouTube' } });
+  const ytInput = el('input', { attrs: { type: 'url', placeholder: 'https://www.youtube.com/watch?v=…', 'aria-label': t('Link de YouTube') } });
   ytInput.style.minWidth = '16rem';
   const ytInfo = el('p', { className: 'muted small' });
   const ytPanel = el('details', { className: 'panel pr-sync' }, [
-    el('summary', { text: 'Video de YouTube (sonido original)' }),
+    el('summary', { text: t('Video de YouTube (sonido original)') }),
     el('p', {
       className: 'muted small',
-      text: 'Pega el link del video: se reproduce con el reproductor oficial de YouTube (no se descarga nada) y la cinta lo sigue. Para clavar la sincronización: dale ▶, y cada vez que cambie el acorde pulsa M (o el botón). Cada toque fija ese compás en el video.',
+      text: t('Pega el link del video: se reproduce con el reproductor oficial de YouTube (no se descarga nada) y la cinta lo sigue. Para clavar la sincronización: dale ▶, y cada vez que cambie el acorde pulsa M (o el botón). Cada toque fija ese compás en el video.'),
     }),
     el('div', { className: 'pr-row' }, [
       ytInput,
-      button('Usar este video', () => void saveYouTube(ytInput.value), 'primary'),
-      button('Quitar', () => void saveYouTube('')),
+      button(t('Usar este video'), () => void saveYouTube(ytInput.value), 'primary'),
+      button(t('Quitar'), () => void saveYouTube('')),
     ]),
     el('div', { className: 'pr-row' }, [
-      button('Marcar cambio de acorde (M)', () => markChordChange()),
+      button(t('Marcar cambio de acorde (M)'), () => markChordChange()),
       button('Borrar marcas', () => clearSyncPoints()),
     ]),
     ytInfo,
@@ -488,22 +489,22 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
   const overlayLayer = el('div', { className: 'pr-overlay' });
   wrap.append(overlayLayer);
   const overlay = new TabOverlay(overlayLayer, wrap);
-  const sheetPanel = el('div', { className: 'panel pr-sheet' }, [el('h3', { text: 'Partitura completa' }), wrap]);
+  const sheetPanel = el('div', { className: 'panel pr-sheet' }, [el('h3', { text: t('Partitura completa') }), wrap]);
 
   // audio-only panel
-  const aoSlider = rangeInput(0, 1000, 1, 0, 'Posición');
+  const aoSlider = rangeInput(0, 1000, 1, 0, t('Posición'));
   aoSlider.step = '1';
   const aoTime = el('span', { className: 'pr-val', text: '0:00 / 0:00' });
   const aoLoopText = el('span', { className: 'muted small' });
   let loopA: number | null = null;
   let loopB: number | null = null;
   const aoPanel = el('div', { className: 'panel pr-audioonly' }, [
-    el('h3', { text: 'Reproductor de audio' }),
+    el('h3', { text: t('Reproductor de audio') }),
     el('div', { className: 'pr-row' }, [aoSlider, aoTime]),
     el('div', { className: 'pr-row' }, [
-      button('Marcar A', () => markLoop('A')),
-      button('Marcar B', () => markLoop('B')),
-      button('Quitar bucle', () => {
+      button(t('Marcar A'), () => markLoop('A')),
+      button(t('Marcar B'), () => markLoop('B')),
+      button(t('Quitar bucle'), () => {
         loopA = null;
         loopB = null;
         stem?.setLoop(null);
@@ -513,7 +514,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     ]),
     el('p', {
       className: 'muted small',
-      text: 'Esta canción no tiene tablatura: sin ella no se puede verificar lo que tocas. Añade una tab en Canciones para practicar con corrección.',
+      text: t('Esta canción no tiene tablatura: sin ella no se puede verificar lo que tocas. Añade una tab en Canciones para practicar con corrección.'),
     }),
   ]);
   aoPanel.hidden = true;
@@ -523,10 +524,10 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
   const resultBox = el('div', { className: 'panel pr-result' });
   resultBox.hidden = true;
   const historyList = el('ul', { className: 'pr-history' });
-  const heatCheck = checkbox('Mapa de errores', false, 'Marca en rojo, en la barra de compases y en la partitura, los compases donde más fallas');
+  const heatCheck = checkbox(t('Mapa de errores'), false, t('Marca en rojo, en la barra de compases y en la partitura, los compases donde más fallas'));
   const weakBody = el('div', { className: 'pr-weak-body' });
   const weakPanel = el('div', { className: 'panel pr-weak' }, [
-    el('h3', { text: 'Tus puntos débiles' }),
+    el('h3', { text: t('Tus puntos débiles') }),
     heatCheck.label,
     weakBody,
   ]);
@@ -560,7 +561,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     const frac = total > 0 ? Math.min(1, done / total) : 0;
     hopFill.style.width = `${(frac * 100).toFixed(1)}%`;
     hopRunner.node.style.left = `${(frac * 100).toFixed(1)}%`;
-    hopCount.textContent = `${Math.min(done + 1, total)} de ${total}`;
+    hopCount.textContent = t('{done} de {total}', { done: Math.min(done + 1, total), total });
   }
 
   // ---------------------------------------------------------------- persistence
@@ -715,12 +716,12 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     try {
       rec = await getSong(id);
     } catch (err) {
-      showEmpty(`No se pudo abrir la canción: ${errText(err)}`);
+      showEmpty(t('No se pudo abrir la canción: {error}', { error: errText(err) }));
       return;
     }
     if (token !== loadToken) return;
     if (!rec) {
-      showEmpty('Esa canción ya no está en la biblioteca.');
+      showEmpty(t('Esa canción ya no está en la biblioteca.'));
       return;
     }
     // Built-in songs: if the app's sheet changed since it was saved, the saved one is updated
@@ -789,7 +790,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
         c.tab = { kind: 'tex', text: await tabFile.blob.text() };
       } catch (err) {
         c.tab = null;
-        c.tabMessage = `No se pudo leer la tablatura: ${errText(err)}`;
+        c.tabMessage = t('No se pudo leer la tablatura: {error}', { error: errText(err) });
       }
     }
     if (token !== loadToken) return;
@@ -816,7 +817,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     main.hidden = true;
     emptyBox.hidden = false;
     const p = emptyBox.querySelector('p');
-    if (p) p.textContent = message ?? 'Todavía no has elegido nada para practicar. Elige una canción en Canciones.';
+    if (p) p.textContent = message ?? t('Todavía no has elegido nada para practicar. Elige una canción en Canciones.');
   }
 
   /** Switches the chord sheet between the easy and the original version, then reloads the song. */
@@ -825,7 +826,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     try {
       await setCifraVersion(id, version);
     } catch (err) {
-      setError(`No se pudo cambiar la versión: ${errText(err)}`);
+      setError(t('No se pudo cambiar la versión: {error}', { error: errText(err) }));
       return;
     }
     await loadSongById(id, { songId: id });
@@ -837,7 +838,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     try {
       await setCifraVersion(id, (await getSong(id))?.cifra?.version ?? 'facil', strum);
     } catch (err) {
-      setError(`No se pudo cambiar el rasgueo: ${errText(err)}`);
+      setError(t('No se pudo cambiar el rasgueo: {error}', { error: errText(err) }));
       return;
     }
     await loadSongById(id, { songId: id });
@@ -856,28 +857,28 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
 
     const select = el(
       'select',
-      { attrs: { 'aria-label': 'Versión de la cifra' } },
+      { attrs: { 'aria-label': t('Versión de la cifra') } },
       [
-        el('option', { text: 'Fácil: solo acordes simples, sin punteo', attrs: { value: 'facil' } }),
-        el('option', { text: 'Original (con punteo)', attrs: { value: 'original' } }),
+        el('option', { text: t('Fácil: solo acordes simples, sin punteo'), attrs: { value: 'facil' } }),
+        el('option', { text: t('Original (con punteo)'), attrs: { value: 'original' } }),
       ],
     );
     select.value = data.version;
     select.addEventListener('change', () => void changeCifraVersion(rec.id, select.value === 'original' ? 'original' : 'facil'));
     const strumSelect = el(
       'select',
-      { attrs: { 'aria-label': 'Rasgueo' } },
+      { attrs: { 'aria-label': t('Rasgueo') } },
       [
-        el('option', { text: '4 golpes por acorde', attrs: { value: 'x4' } }),
-        el('option', { text: '1 golpe por acorde (más fácil para cambiar de acorde)', attrs: { value: 'x1' } }),
+        el('option', { text: t('4 golpes por acorde'), attrs: { value: 'x4' } }),
+        el('option', { text: t('1 golpe por acorde (más fácil para cambiar de acorde)'), attrs: { value: 'x1' } }),
       ],
     );
     strumSelect.value = info.strum ?? 'x4';
     strumSelect.addEventListener('change', () => void changeCifraStrum(rec.id, strumSelect.value === 'x1' ? 'x1' : 'x4'));
-    cifraBanner.append(el('p', { className: 'pr-cifra-version' }, [el('label', {}, [el('span', { text: 'Rasgueo: ' }), strumSelect])]));
+    cifraBanner.append(el('p', { className: 'pr-cifra-version' }, [el('label', {}, [el('span', { text: t('Rasgueo: ') }), strumSelect])]));
     // Only when the easy version really differs; otherwise there is just one sheet.
     if (data.hasEasy) {
-      cifraBanner.append(el('p', { className: 'pr-cifra-version' }, [el('label', {}, [el('span', { text: 'Versión: ' }), select])]));
+      cifraBanner.append(el('p', { className: 'pr-cifra-version' }, [el('label', {}, [el('span', { text: t('Versión: ') }), select])]));
     }
 
     const dKey = difficultyKey(rec);
@@ -885,7 +886,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     cifraBanner.append(el('p', {}, [difficultyPill(shownDifficulty)]));
     const ratingSelect = el(
       'select',
-      { attrs: { 'aria-label': 'Dificultad de 1 a 10' } },
+      { attrs: { 'aria-label': t('Dificultad de 1 a 10') } },
       Array.from({ length: 10 }, (_, i) => el('option', { text: String(i + 1), attrs: { value: String(i + 1) } })),
     );
     ratingSelect.value = String(shownDifficulty.rating);
@@ -893,7 +894,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
       setManualRating(dKey, Number(ratingSelect.value));
       renderCifra(rec);
     });
-    const resetRating = el('button', { text: 'Usar la estimada', attrs: { type: 'button' } });
+    const resetRating = el('button', { text: t('Usar la estimada'), attrs: { type: 'button' } });
     resetRating.hidden = getManualRating(dKey) === null;
     resetRating.addEventListener('click', () => {
       setManualRating(dKey, null);
@@ -901,59 +902,59 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     });
     cifraBanner.append(
       el('p', { className: 'small' }, [
-        el('label', {}, [el('span', { text: 'Tu dificultad (1-10): ' }), ratingSelect]),
-        document.createTextNode(` estimada: ${data.difficulty.rating}/10 `),
+        el('label', {}, [el('span', { text: t('Tu dificultad (1-10): ') }), ratingSelect]),
+        document.createTextNode(t(' estimada: {rating}/10 ', { rating: data.difficulty.rating })),
         resetRating,
       ]),
     );
-    cifraBanner.append(el('ul', { className: 'pr-cifra-reasons' }, shownDifficulty.reasons.map((r) => el('li', { text: r }))));
+    cifraBanner.append(el('ul', { className: 'pr-cifra-reasons' }, shownDifficulty.reasons.map((r) => el('li', { text: t(r) }))));
 
     if (shown.capo > 0) {
-      cifraBanner.append(el('p', { className: 'pr-capo-big', text: `⚠ Esta canción necesita capo en el traste ${shown.capo}` }));
+      cifraBanner.append(el('p', { className: 'pr-capo-big', text: t('⚠ Esta canción necesita capo en el traste {fret}', { fret: shown.capo }) }));
     }
     if (data.version === 'facil' && data.easy.changes.length > 0) {
       cifraBanner.append(
         el('p', {
           className: 'small',
-          text: `Cambios respecto a la original: ${data.easy.changes.map((c) => `${c.from} → ${c.to}`).join(', ')}`,
+          text: t('Cambios respecto a la original: {changes}', { changes: data.easy.changes.map((c) => `${c.from} → ${c.to}`).join(', ') }),
         }),
       );
     }
 
     // No capo and standard tuning are the default: only mention them when the song differs.
     const parts: string[] = [];
-    if (shown.capo > 0) parts.push(capoLabel(shown.capo));
-    if (info.key) parts.push(`Tono: ${info.key}`);
-    if (info.tuningName !== 'Estándar') parts.push(`Afinación: ${info.tuningName}`);
+    if (shown.capo > 0) parts.push(t(capoLabel(shown.capo)));
+    if (info.key) parts.push(t('Tono: {key}', { key: info.key }));
+    if (info.tuningName !== 'Estándar') parts.push(t('Afinación: {tuning}', { tuning: t(info.tuningName) }));
     if (parts.length > 0) cifraBanner.append(el('p', { className: 'pr-cifra-line', text: parts.join(' · ') }));
 
     const steps = tuningInstructions(info.tuning);
     if (steps.length > 0) {
       cifraBanner.append(
-        el('p', { text: 'Antes de tocar, afina así:' }),
-        el('ul', {}, steps.map((s) => el('li', { text: s }))),
-        el('p', { className: 'small muted', text: 'Usa el afinador de arriba: toca cada cuerda al aire.' }),
+        el('p', { text: t('Antes de tocar, afina así:') }),
+        el('ul', {}, steps.map((s) => el('li', { text: t(s) }))),
+        el('p', { className: 'small muted', text: t('Usa el afinador de arriba: toca cada cuerda al aire.') }),
       );
     }
     if (shown.capo > 0) {
       cifraBanner.append(
         el('p', {
           className: 'small muted',
-          text: 'Los números de la tab y los acordes son relativos al capo (traste 0 = el capo).',
+          text: t('Los números de la tab y los acordes son relativos al capo (traste 0 = el capo).'),
         }),
       );
     }
     if (info.sourceUrl) {
       cifraBanner.append(
         el('a', {
-          text: 'Ver en Cifra Club ↗',
+          text: t('Ver en Cifra Club ↗'),
           attrs: { href: info.sourceUrl, target: '_blank', rel: 'noopener' },
         }),
       );
     }
 
     cifraSheet.append(
-      el('summary', { text: 'Cifra (acordes y letra)' }),
+      el('summary', { text: t('Cifra (acordes y letra)') }),
       el('pre', { className: 'pr-cifra' }, [cifraNodes(shown.text)]),
     );
   }
@@ -1003,7 +1004,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
 
     emptyBox.hidden = true;
     main.hidden = false;
-    stage.setSong(c.title || 'Sin título', c.artist);
+    stage.setSong(c.title ? t(c.title) : t('Sin título'), t(c.artist));
     stage.setBackdrops(backdropsFor(c.artist));
     stage.setListen(
       c.isExercise || !c.title.trim()
@@ -1014,7 +1015,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     ribbon = null;
     clock.stop(0);
     renderCifra(c.isExercise ? null : c.song);
-    aboutBody.replaceChildren(el('p', { className: 'muted', text: 'Cargando…' }));
+    aboutBody.replaceChildren(el('p', { className: 'muted', text: t('Cargando…') }));
     sourceField.hidden = !(hasTab && hasAudio);
     sourceSelect.value = useAudio ? 'audio' : 'synth';
     stage.setAudio(hasTab && hasAudio && c.song.cifra !== undefined && !c.isExercise, useAudio);
@@ -1032,10 +1033,10 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     updateModeUi();
     if (c.tabMessage) setNotice(c.tabMessage);
     if (!hasTab && !hasAudio) {
-      setError('Esta canción no tiene tablatura ni audio que se pueda abrir.');
+      setError(t('Esta canción no tiene tablatura ni audio que se pueda abrir.'));
       return;
     }
-    setNotice(c.tabMessage ?? 'Cargando…');
+    setNotice(c.tabMessage ?? t('Cargando…'));
     playEnabled = false;
     updatePlayButton();
 
@@ -1045,7 +1046,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
       await buildPlayback(token);
     } catch (err) {
       if (token !== loadToken) return;
-      setError(`No se pudo cargar: ${errText(err)}`);
+      setError(t('No se pudo cargar: {error}', { error: errText(err) }));
       setNotice(null);
     }
     if (token === loadToken && hasTab === false && !c.tabMessage) setNotice(null);
@@ -1055,7 +1056,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
   async function prepareAudio(token: number): Promise<void> {
     if (decoded || !content) return;
     if (content.audio.length === 0) return; // sound comes from a YouTube video
-    setNotice('Decodificando el audio…');
+    setNotice(t('Decodificando el audio…'));
     const ctx = new AudioContext();
     const out: StemSource[] = [];
     try {
@@ -1064,7 +1065,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
         try {
           out.push({ kind, buffer: await StemPlayer.decode(ctx, f.blob) });
         } catch {
-          setError(`No se pudo decodificar «${f.name}». Prueba con otro formato (mp3, wav u ogg).`);
+          setError(t('No se pudo decodificar «{name}». Prueba con otro formato (mp3, wav u ogg).', { name: f.name }));
         }
         if (token !== loadToken) return;
       }
@@ -1075,7 +1076,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     if (out.length === 0) {
       hasAudio = false;
       useAudio = false;
-      if (!hasTab) throw new Error('El audio no se pudo decodificar.');
+      if (!hasTab) throw new Error(t('El audio no se pudo decodificar.'));
       sourceField.hidden = true;
       return;
     }
@@ -1201,10 +1202,10 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
         parsed = alphaTab.importer.ScoreLoader.loadScoreFromBytes(bytes, parseSettings);
       }
     } catch (err) {
-      throw new Error(`No se pudo leer la tablatura (${errText(err)}). Comprueba que el archivo sea Guitar Pro, MusicXML o alphaTex.`);
+      throw new Error(t('No se pudo leer la tablatura ({error}). Comprueba que el archivo sea Guitar Pro, MusicXML o alphaTex.', { error: errText(err) }));
     }
     if (token !== loadToken) return;
-    if (parsed.tracks.length === 0 || parsed.masterBars.length === 0) throw new Error('La tablatura está vacía.');
+    if (parsed.tracks.length === 0 || parsed.masterBars.length === 0) throw new Error(t('La tablatura está vacía.'));
 
     const a = new alphaTab.AlphaTabApi(host, settings);
     api = a;
@@ -1247,7 +1248,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
       }
     });
     a.error.on((e) => {
-      if (api === a) setError(`Error de alphaTab: ${errText(e)}`);
+      if (api === a) setError(t('Error de alphaTab: {error}', { error: errText(e) }));
     });
 
     const trackIdx = clamp(song?.trackIndex ?? 0, 0, parsed.tracks.length - 1);
@@ -1282,7 +1283,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     const idx = clamp(song?.trackIndex ?? 0, 0, s.tracks.length - 1);
 
     trackSelect.replaceChildren(
-      ...s.tracks.map((t, i) => el('option', { text: t.name?.trim() || `Pista ${i + 1}`, attrs: { value: String(i) } })),
+      ...s.tracks.map((tr, i) => el('option', { text: tr.name?.trim() || t('Pista {n}', { n: i + 1 }), attrs: { value: String(i) } })),
     );
     trackSelect.value = String(idx);
     trackField.hidden = s.tracks.length < 2;
@@ -1309,7 +1310,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     updateOverlayRange();
     void refreshHeat();
     if (events.length === 0) {
-      setNotice('Esta pista no tiene notas que se puedan verificar. Prueba con otra pista.');
+      setNotice(t('Esta pista no tiene notas que se puedan verificar. Prueba con otra pista.'));
     } else if (!content?.tabMessage) {
       setNotice(null);
     }
@@ -1376,11 +1377,11 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     try {
       const p = songProfile(score, trackIndex);
       aboutBody.replaceChildren(
-        el('ul', {}, p.summary.map((l) => el('li', { text: l }))),
-        el('p', { className: 'muted small', text: `${p.notes} notas · ${p.chords} acordes · ${score.masterBars.length} compases` }),
+        el('ul', {}, p.summary.map((l) => el('li', { text: t(l) }))),
+        el('p', { className: 'muted small', text: t('{notes} notas · {chords} acordes · {bars} compases', { notes: p.notes, chords: p.chords, bars: score.masterBars.length }) }),
       );
     } catch {
-      aboutBody.replaceChildren(el('p', { className: 'muted', text: 'No hay datos de esta pista.' }));
+      aboutBody.replaceChildren(el('p', { className: 'muted', text: t('No hay datos de esta pista.') }));
     }
   }
 
@@ -1535,7 +1536,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
 
   async function startPlay(): Promise<void> {
     if (!ready) {
-      setNotice('El reproductor aún se está cargando; espera un momento.');
+      setNotice(t('El reproductor aún se está cargando; espera un momento.'));
       return;
     }
     // Resume the audio contexts inside the user gesture.
@@ -1575,14 +1576,14 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
           applyMetronome();
           api.countInVolume = synthCount ? countInVolume() : 0;
           synthCountIn = synthCount;
-          if (synthCount) setFeedback('Cuenta de entrada… prepárate.');
+          if (synthCount) setFeedback(t('Cuenta de entrada… prepárate.'));
           api.play();
         }
       } else {
         stem?.play();
       }
     } catch (err) {
-      setError(`No se pudo reproducir: ${errText(err)}`);
+      setError(t('No se pudo reproducir: {error}', { error: errText(err) }));
     }
     updatePlayButton();
   }
@@ -1639,7 +1640,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
 
   semiRange.addEventListener('input', () => setSemitones(Number(semiRange.value)));
   semiField.title =
-    'Cambia el tono del audio (o del sintetizador) sin cambiar la velocidad. Al verificar, las notas esperadas se transportan igual: afina tu guitarra o usa cejilla para tocar en ese tono.';
+    t('Cambia el tono del audio (o del sintetizador) sin cambiar la velocidad. Al verificar, las notas esperadas se transportan igual: afina tu guitarra o usa cejilla para tocar en ese tono.');
 
   // ---------------------------------------------------------------- track / source / mode
 
@@ -1652,7 +1653,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     try {
       api.renderTracks([score.tracks[i]]);
     } catch (err) {
-      setError(`No se pudo cambiar de pista: ${errText(err)}`);
+      setError(t('No se pudo cambiar de pista: {error}', { error: errText(err) }));
     }
     rebuildEvents();
     buildProfile(i);
@@ -1687,12 +1688,12 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     const token = loadToken;
     const lp = loopActive() ? readLoop() : null;
     pendingLoop = lp;
-    setNotice(wantAudio ? 'Cambiando al audio original…' : 'Cargando el sintetizador…');
+    setNotice(wantAudio ? t('Cambiando al audio original…') : t('Cargando el sintetizador…'));
     void buildPlayback(token)
       .then(() => {
         if (token === loadToken) setNotice(null);
       })
-      .catch((err) => setError(`No se pudo cambiar de fuente: ${errText(err)}`));
+      .catch((err) => setError(t('No se pudo cambiar de fuente: {error}', { error: errText(err) })));
     syncPanel.hidden = !(hasTab && hasAudio && useAudio);
     muteSynth.label.hidden = useAudio;
     stage.setAudio(hasTab && hasAudio && song?.cifra !== undefined && !content.isExercise, useAudio);
@@ -1725,26 +1726,26 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     stage.setCurrent(null);
     if (mode === 'speed') {
       trInfo.textContent =
-        'Elige un bucle (compases desde/hasta). Empiezo despacio y subo de 5 en 5 % cada vez que lo tocas limpio.';
+        t('Elige un bucle (compases desde/hasta). Empiezo despacio y subo de 5 en 5 % cada vez que lo tocas limpio.');
     }
     micNotice.hidden = true;
     if (verifying || mode === 'wait') showMicHints();
     setFeedback(
       mode === 'wait'
-        ? 'Pulsa «Empezar»: el cursor se queda en cada nota hasta que la toques.'
+        ? t('Pulsa «Empezar»: el cursor se queda en cada nota hasta que la toques.')
         : mode === 'listen'
-          ? 'Escuchar y seguir: suena el acompañamiento al compás de la cinta (sin micrófono).'
+          ? t('Escuchar y seguir: suena el acompañamiento al compás de la cinta (sin micrófono).')
           : '',
     );
   }
 
   function showMicHints(): void {
     const parts: string[] = [];
-    if (mode === 'play' || mode === 'speed') parts.push('Usa auriculares: si no, el micrófono recogerá la pista y fallará la corrección.');
-    if (!hasCalibratedLatency()) parts.push('Aún no has calibrado la latencia, así que los tiempos pueden salir desplazados.');
+    if (mode === 'play' || mode === 'speed') parts.push(t('Usa auriculares: si no, el micrófono recogerá la pista y fallará la corrección.'));
+    if (!hasCalibratedLatency()) parts.push(t('Aún no has calibrado la latencia, así que los tiempos pueden salir desplazados.'));
     micNotice.replaceChildren(parts.join(' '));
     if (!hasCalibratedLatency()) {
-      micNotice.append(' ', button('Ir a «Micrófono y calibración»', () => app.navigate('laboratorio')));
+      micNotice.append(' ', button(t('Ir a «Micrófono y calibración»'), () => app.navigate('laboratorio')));
     }
     micNotice.hidden = parts.length === 0;
   }
@@ -1755,7 +1756,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     if (!mic) {
       micNotice.hidden = false;
       micNotice.replaceChildren(
-        'No hay micrófono disponible: se reproduce sin verificar lo que tocas. Pulsa «Activar micrófono» arriba para activarlo.',
+        t('No hay micrófono disponible: se reproduce sin verificar lo que tocas. Pulsa «Activar micrófono» arriba para activarlo.'),
       );
       return false;
     }
@@ -1768,7 +1769,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
   function buildMixer(): void {
     mixerBody.replaceChildren();
     soloSaved = null;
-    soloBtn.textContent = 'Solo guitarra';
+    soloBtn.textContent = t('Solo guitarra');
     const stems = (decoded ?? []).filter((s) => s.kind !== 'mix');
     if (!stem || stems.length === 0) {
       mixer.hidden = true;
@@ -1805,14 +1806,14 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     if (soloSaved) {
       for (const k of kinds) setMixerValue(k, soloSaved[k] ?? (k === 'guitar' ? 0 : 1));
       soloSaved = null;
-      soloBtn.textContent = 'Solo guitarra';
+      soloBtn.textContent = t('Solo guitarra');
     } else {
       soloSaved = {};
       for (const k of kinds) {
         soloSaved[k] = stem.getVolume(k);
         setMixerValue(k, k === 'guitar' ? 1 : 0);
       }
-      soloBtn.textContent = 'Quitar solo (volver a la mezcla)';
+      soloBtn.textContent = t('Quitar solo (volver a la mezcla)');
     }
   }
 
@@ -1841,12 +1842,12 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
       score.applyFlatSyncPoints(flat);
       if (updatePlayer) api?.updateSyncPoints();
     } catch (err) {
-      setError(`No se pudo aplicar la sincronización: ${errText(err)}`);
+      setError(t('No se pudo aplicar la sincronización: {error}', { error: errText(err) }));
     }
     syncInfo.textContent =
       pts.length > 0
-        ? `Puntos fijados: ${pts.map((p) => `compás ${p.barIndex + 1} = ${fmtTime(p.ms)}`).join(' · ')}`
-        : 'Sin puntos extra: el audio va a la velocidad de la tab desde el compás 1.';
+        ? t('Puntos fijados: {points}', { points: pts.map((p) => t('compás {bar} = {time}', { bar: p.barIndex + 1, time: fmtTime(p.ms) })).join(' · ') })
+        : t('Sin puntos extra: el audio va a la velocidad de la tab desde el compás 1.');
     abortPass();
   }
 
@@ -1859,14 +1860,14 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     setSyncPointHere();
     const next = Math.min(score.masterBars.length, bar + 2);
     barPointInput.value = String(next);
-    ytInfo.textContent = `Marcado el compás ${bar + 1} en ${fmtTime(stem.currentTimeMs)}. Siguiente: compás ${next}.`;
+    ytInfo.textContent = t('Marcado el compás {bar} en {time}. Siguiente: compás {next}.', { bar: bar + 1, time: fmtTime(stem.currentTimeMs), next });
   }
 
   async function saveYouTube(raw: string): Promise<void> {
     if (!song) return;
     const id = raw.trim() === '' ? null : parseYouTubeId(raw);
     if (raw.trim() !== '' && !id) {
-      ytInfo.textContent = 'No reconozco ese link de YouTube.';
+      ytInfo.textContent = t('No reconozco ese link de YouTube.');
       return;
     }
     stopAll(false);
@@ -1877,14 +1878,14 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     sourceField.hidden = !(hasTab && hasAudio);
     sourceSelect.value = useAudio ? 'audio' : 'synth';
     syncPanel.hidden = !(hasTab && hasAudio);
-    ytInfo.textContent = id ? 'Cargando el video…' : 'Video quitado: vuelve el sintetizador.';
+    ytInfo.textContent = id ? t('Cargando el video…') : t('Video quitado: vuelve el sintetizador.');
     const token = loadToken;
     try {
       await prepareAudio(token);
       await buildPlayback(token);
-      if (id) ytInfo.textContent = 'Listo. Dale ▶ y marca los cambios de acorde con M.';
+      if (id) ytInfo.textContent = t('Listo. Dale ▶ y marca los cambios de acorde con M.');
     } catch (err) {
-      ytInfo.textContent = `No se pudo cargar: ${errText(err)}`;
+      ytInfo.textContent = t('No se pudo cargar: {error}', { error: errText(err) });
     }
   }
 
@@ -1915,7 +1916,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
   function tapOffset(): void {
     if (!stem || !audioMode()) return;
     setOffset(stem.currentTimeMs - getLatencyMs());
-    setFeedback(`Desfase fijado en ${Math.round(song?.audioOffsetMs ?? 0)} ms. Escucha y ajústalo con los botones ±.`, 'good');
+    setFeedback(t('Desfase fijado en {ms} ms. Escucha y ajústalo con los botones ±.', { ms: Math.round(song?.audioOffsetMs ?? 0) }), 'good');
   }
 
   function setSyncPointHere(): void {
@@ -2024,7 +2025,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     if (!metro) return;
     const grid = currentGrid();
     if (grid.length === 0) {
-      setNotice(song?.beats === null && !hasTab ? 'Calculando pulsos…' : 'No hay pulsos para el metrónomo en esta canción.');
+      setNotice(song?.beats === null && !hasTab ? t('Calculando pulsos…') : t('No hay pulsos para el metrónomo en esta canción.'));
       return;
     }
     if (score) metro.beatsPerBar = score.masterBars[0].timeSignatureNumerator;
@@ -2169,7 +2170,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
         else stage.showCount(b.barBeat + 1);
       });
       countInCancel = () => finish(false);
-      setFeedback('Cuenta previa… prepárate.');
+      setFeedback(t('Cuenta previa… prepárate.'));
       updatePlayButton();
       m.start();
     });
@@ -2199,9 +2200,9 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     else loopB = ms;
     if (loopA !== null && loopB !== null && loopB > loopA) {
       stem.setLoop(loopA, loopB);
-      aoLoopText.textContent = `Bucle ${fmtTime(loopA)} – ${fmtTime(loopB)}`;
+      aoLoopText.textContent = t('Bucle {from} – {to}', { from: fmtTime(loopA), to: fmtTime(loopB) });
     } else {
-      aoLoopText.textContent = which === 'A' ? `A en ${fmtTime(ms)}; marca B` : `B en ${fmtTime(ms)}; marca A`;
+      aoLoopText.textContent = which === 'A' ? t('A en {time}; marca B', { time: fmtTime(ms) }) : t('B en {time}; marca A', { time: fmtTime(ms) });
     }
   }
 
@@ -2210,20 +2211,20 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     if (hasTab || !song || song.beats !== null || !decoded) return;
     const buf = (decoded.find((s) => s.kind === 'drums') ?? decoded.find((s) => s.kind === 'mix') ?? decoded[0]).buffer;
     const token = loadToken;
-    setNotice('Calculando pulsos…');
+    setNotice(t('Calculando pulsos…'));
     setTimeout(() => {
       if (token !== loadToken) return;
       try {
         const est = estimateBeatsFromBuffer(buf);
         if (est.bpm > 0 && est.beats.length > 0) {
           persist({ bpm: Math.round(est.bpm), beats: est.beats });
-          setNotice(`Tempo estimado: ${Math.round(est.bpm)} BPM.`);
+          setNotice(t('Tempo estimado: {bpm} BPM.', { bpm: Math.round(est.bpm) }));
           applyMetronome();
         } else {
-          setNotice('No se pudieron detectar los pulsos de esta canción.');
+          setNotice(t('No se pudieron detectar los pulsos de esta canción.'));
         }
       } catch {
-        setNotice('No se pudieron detectar los pulsos de esta canción.');
+        setNotice(t('No se pudieron detectar los pulsos de esta canción.'));
       }
     }, 50);
   }
@@ -2309,7 +2310,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     ensurePassTimer();
     overlay.clearMarks();
     stage.clearResults();
-    setFeedback('Toca con la pista…');
+    setFeedback(t('Toca con la pista…'));
 
     if (recordCheck.input.checked) {
       const stream = listener.stream;
@@ -2349,7 +2350,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
       if (beat) overlay.mark(beat, kind === 'good' ? 'good' : 'warn', signedMs(off));
     } else {
       stage.result(r.eventIndex, 'wrong', null);
-      if (beat) overlay.mark(beat, 'bad', 'Fallada');
+      if (beat) overlay.mark(beat, 'bad', t('Fallada'));
     }
   }
 
@@ -2442,18 +2443,18 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
         };
       }
     } catch (err) {
-      setError(`No se pudo guardar el intento: ${errText(err)}`);
+      setError(t('No se pudo guardar el intento: {error}', { error: errText(err) }));
     }
     showResult(rec, take);
     void refreshHeat();
 
     if (p.mode === 'speed' && trainer && p.completed && p.fullStart) {
       const rep = trainer.report(sc);
-      trInfo.textContent = rep.message;
+      trInfo.textContent = t(rep.message);
       history.unshift(`${Math.round(p.speed * 100)} % → ${sc.total} (${rep.message})`);
       renderHistory();
       if (rep.finished) {
-        setFeedback(`🎉 ${rep.message} ¡Has llegado a la velocidad objetivo!`, 'good');
+        setFeedback(t('🎉 {message} ¡Has llegado a la velocidad objetivo!', { message: rep.message }), 'good');
         trainer = null;
         stopAll(false);
         return;
@@ -2466,7 +2467,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
 
   function ensureTrainer(): boolean {
     if (!loopActive()) {
-      setNotice('El entrenador de velocidad necesita un bucle: elige «Compases desde / hasta» y marca «Bucle».');
+      setNotice(t('El entrenador de velocidad necesita un bucle: elige «Compases desde / hasta» y marca «Bucle».'));
       return false;
     }
     if (!trainer) {
@@ -2475,7 +2476,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
       history.length = 0;
       renderHistory();
       setSpeed(trainer.speed);
-      trInfo.textContent = `Empiezo al ${startPct} %. Objetivo: 100 %.`;
+      trInfo.textContent = t('Empiezo al {pct} %. Objetivo: 100 %.', { pct: startPct });
     }
     return true;
   }
@@ -2495,51 +2496,51 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     const timing =
       sc.timingPct === null
         ? '—'
-        : `${sc.timingPct} % (${sc.early} adelantadas, ${sc.late} atrasadas)`;
+        : t('{pct} % ({early} adelantadas, {late} atrasadas)', { pct: sc.timingPct, early: sc.early, late: sc.late });
     const stat = (label: string, value: string): HTMLElement =>
       el('div', {}, [el('strong', { text: value }), el('span', { className: 'label', text: label })]);
     resultBox.hidden = false;
     stage.setHopMood(sc.total >= 85 ? 'joy' : sc.total < 60 ? 'hmm' : 'idle');
     resultBox.replaceChildren(
-      el('h3', { text: 'Resultado de la pasada' }),
+      el('h3', { text: t('Resultado de la pasada') }),
       el('div', { className: 'pr-total' }, [
         el('span', { className: 'pr-total-num', text: String(sc.total) }),
-        el('span', { className: 'pr-total-grade', text: gradeLabel(sc.total) }),
+        el('span', { className: 'pr-total-grade', text: t(gradeLabel(sc.total)) }),
       ]),
       el('div', { className: 'stat-grid' }, [
-        stat('Notas', `${sc.notesPct} %`),
-        stat('Ritmo', timing),
-        stat('Limpieza', `${sc.cleanPct} %`),
-        stat('Fallos', `${sc.misses} de ${sc.hits + sc.misses}`),
+        stat(t('Notas'), `${sc.notesPct} %`),
+        stat(t('Ritmo'), timing),
+        stat(t('Limpieza'), `${sc.cleanPct} %`),
+        stat(t('Fallos'), t('{done} de {total}', { done: sc.misses, total: sc.hits + sc.misses })),
       ]),
     );
     if (sc.meanOffsetMs !== null) {
       resultBox.append(
         el('p', {
           className: 'muted small',
-          text: `Desvío medio: ${signedMs(sc.meanOffsetMs)} (${sc.meanOffsetMs < 0 ? 'tiendes a adelantarte' : 'tiendes a atrasarte'}).`,
+          text: t('Desvío medio: {offset} ({tendency}).', { offset: signedMs(sc.meanOffsetMs), tendency: sc.meanOffsetMs < 0 ? t('tiendes a adelantarte') : t('tiendes a atrasarte') }),
         }),
       );
     }
     history.unshift(
-      `${new Date(rec.date).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })} · ${MODE_LABELS[(rec.mode === 'warmup' ? 'play' : rec.mode) as Mode] ?? rec.mode} · ${Math.round(rec.speed * 100)} % · ${sc.total} (${gradeLabel(sc.total)})`,
+      `${new Date(rec.date).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })} · ${MODE_LABELS[(rec.mode === 'warmup' ? 'play' : rec.mode) as Mode] ?? rec.mode} · ${Math.round(rec.speed * 100)} % · ${sc.total} (${t(gradeLabel(sc.total))})`,
     );
     renderHistory();
-    setFeedback(`${gradeLabel(sc.total)}: ${sc.total} puntos. Abajo tienes el detalle.`, sc.total >= 75 ? 'good' : '');
+    setFeedback(t('{grade}: {total} puntos. Abajo tienes el detalle.', { grade: t(gradeLabel(sc.total)), total: sc.total }), sc.total >= 75 ? 'good' : '');
     if (take) {
       const hasStems = audioMode() && stem !== null;
       resultBox.append(
         el('div', { className: 'pr-row' }, [
-          button('Escuchar mi toma', () => void reviewTake('take', take)),
-          button('Original', () => void reviewTake('original', take)),
-          button('Juntas', () => void reviewTake('together', take)),
-          button('Parar', () => stopReview()),
+          button(t('Escuchar mi toma'), () => void reviewTake('take', take)),
+          button(t('Original'), () => void reviewTake('original', take)),
+          button(t('Juntas'), () => void reviewTake('together', take)),
+          button(t('Parar'), () => stopReview()),
         ]),
         el('p', {
           className: 'muted small',
           text: hasStems
-            ? '«Original» suena con la guitarra original sola; «Juntas» mezcla tu toma con la pista sin guitarra.'
-            : '«Original» reproduce el fragmento con el sintetizador; «Juntas» lo mezcla con tu toma.',
+            ? t('«Original» suena con la guitarra original sola; «Juntas» mezcla tu toma con la pista sin guitarra.')
+            : t('«Original» reproduce el fragmento con el sintetizador; «Juntas» lo mezcla con tu toma.'),
         }),
       );
     }
@@ -2589,7 +2590,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
         void pb.done.then(() => {
           if (review === stopper) stopReview();
         }).catch(() => {
-          setError('No se pudo reproducir la grabación.');
+          setError(t('No se pudo reproducir la grabación.'));
           if (review === stopper) stopReview();
         });
         return;
@@ -2669,7 +2670,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
         stopLater();
       }
     } catch (err) {
-      setError(`No se pudo reproducir: ${errText(err)}`);
+      setError(t('No se pudo reproducir: {error}', { error: errText(err) }));
       stopReview();
     }
   }
@@ -2678,26 +2679,26 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
 
   function describeEvent(ev: ExpectedEvent): string {
     const names = ev.pitchClasses.map((pc) => NOTE_NAMES_ES[pc]);
-    const pos = ev.positions.map((p) => `cuerda ${p.string}, traste ${p.fret}`).join(' · ');
-    return ev.kind === 'chord' ? `Acorde ${names.join(' ')} (${pos})` : `${names[0]} (${pos})`;
+    const pos = ev.positions.map((p) => t('cuerda {string}, traste {fret}', { string: p.string, fret: p.fret })).join(' · ');
+    return ev.kind === 'chord' ? t('Acorde {chord} ({pos})', { chord: names.join(' '), pos }) : `${names[0]} (${pos})`;
   }
 
   async function startWait(): Promise<void> {
     if (!api || !score) return;
     if (events.length === 0) {
-      setNotice('Esta pista no tiene notas que verificar.');
+      setNotice(t('Esta pista no tiene notas que verificar.'));
       return;
     }
     const micOk = await ensureListening();
     if (!micOk || !active) {
-      setFeedback('Este modo necesita el micrófono.', 'bad');
+      setFeedback(t('Este modo necesita el micrófono.'), 'bad');
       return;
     }
     const r = currentRange();
     const startTick = lastTick > r.startTick && lastTick < r.endTick ? lastTick - 30 : r.startTick - 1;
     const inRange = events.filter((e) => e.tick >= startTick && e.tick < r.endTick);
     if (inRange.length === 0) {
-      setNotice('No hay notas en ese tramo.');
+      setNotice(t('No hay notas en ese tramo.'));
       return;
     }
     overlay.clearMarks();
@@ -2728,13 +2729,13 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
       if (waitRun !== run) return;
       run.results.push(res);
       const beat = beatId2Beat(res.eventIndex);
-      if (beat) overlay.mark(beat, 'good', 'Bien');
+      if (beat) overlay.mark(beat, 'good', t('Bien'));
       stage.result(res.eventIndex, 'good', null);
       setTimeout(() => advanceWait(run), 0);
     });
     matcher.wrong.on((w) => {
       if (waitRun !== run) return;
-      setFeedback(`Sonó: ${w.detected}. Inténtalo otra vez.`, 'bad');
+      setFeedback(t('Sonó: {note}. Inténtalo otra vez.', { note: w.detected }), 'bad');
       wrap.classList.add('pr-flash');
       stage.root.classList.add('flash');
       setTimeout(() => {
@@ -2764,7 +2765,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     } catch {
       // ignore
     }
-    setFeedback(`Toca: ${describeEvent(ev)}`);
+    setFeedback(t('Toca: {event}', { event: describeEvent(ev) }));
     setHopProgress(idx - run.fromIdx, run.toIdx - run.fromIdx + 1);
     run.matcher.startWaitingAt(performance.now() + SETTLE_MS);
   }
@@ -2837,7 +2838,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     try {
       rec.id = await addAttempt(rec);
     } catch (err) {
-      setError(`No se pudo guardar el intento: ${errText(err)}`);
+      setError(t('No se pudo guardar el intento: {error}', { error: errText(err) }));
     }
     showResult(rec, null);
     void refreshHeat();
@@ -2868,7 +2869,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
       weakBody.append(
         el('p', {
           className: 'muted',
-          text: attemptsCache.length === 0 ? 'Todavía no hay intentos guardados. Toca y aquí aparecerán tus compases más difíciles.' : '¡Sin puntos débiles claros por ahora!',
+          text: attemptsCache.length === 0 ? t('Todavía no hay intentos guardados. Toca y aquí aparecerán tus compases más difíciles.') : t('¡Sin puntos débiles claros por ahora!'),
         }),
       );
       return;
@@ -2876,12 +2877,12 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     for (const sec of sections) {
       const label =
         sec.fromBar === sec.toBar
-          ? `Practicar compás ${sec.fromBar + 1}`
-          : `Practicar compases ${sec.fromBar + 1}–${sec.toBar + 1}`;
+          ? t('Practicar compás {bar}', { bar: sec.fromBar + 1 })
+          : t('Practicar compases {from}–{to}', { from: sec.fromBar + 1, to: sec.toBar + 1 });
       weakBody.append(
         el('div', { className: 'pr-row' }, [
           button(label, () => practiceSection(sec.fromBar, sec.toBar)),
-          el('span', { className: 'muted small', text: `${Math.round(sec.rate * 100)} % de fallos` }),
+          el('span', { className: 'muted small', text: t('{pct} % de fallos', { pct: Math.round(sec.rate * 100) }) }),
         ]),
       );
     }

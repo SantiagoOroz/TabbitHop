@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 /**
  * Rhythm patterns and scoring (pure, no DOM, no audio).
  * Positions are in beats of a 4/4 bar: 0 = beat 1, 1 = beat 2, 0.5 = the "y" after beat 1.
@@ -11,16 +13,16 @@ export interface RhythmPattern {
 }
 
 export const RHYTHM_PATTERNS: readonly RhythmPattern[] = [
-  { id: 'negras', name: 'Negras', onsets: [0, 1, 2, 3] },
-  { id: 'corcheas', name: 'Corcheas', onsets: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5] },
-  { id: 'negra-corcheas', name: 'Negra y corcheas (1 · 2 y · 3 · 4)', onsets: [0, 1, 1.5, 2, 3] },
-  { id: 'sincopa', name: 'Síncopa básica (1 y (2) y 3 y (4) y)', onsets: [0, 0.5, 1.5, 2, 2.5, 3.5] },
-  { id: 'galope', name: 'Galope', onsets: [0, 1, 1.5, 2, 3, 3.5] },
-  { id: 'silencio-3', name: 'Silencio en el 3', onsets: [0, 0.5, 1, 1.5, 3, 3.5] },
-  { id: 'semicorcheas-4', name: 'Semicorcheas en el 4', onsets: [0, 1, 2, 3, 3.25, 3.5, 3.75] },
+  { id: 'negras', name: t('Negras'), onsets: [0, 1, 2, 3] },
+  { id: 'corcheas', name: t('Corcheas'), onsets: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5] },
+  { id: 'negra-corcheas', name: t('Negra y corcheas (1 · 2 y · 3 · 4)'), onsets: [0, 1, 1.5, 2, 3] },
+  { id: 'sincopa', name: t('Síncopa básica (1 y (2) y 3 y (4) y)'), onsets: [0, 0.5, 1.5, 2, 2.5, 3.5] },
+  { id: 'galope', name: t('Galope'), onsets: [0, 1, 1.5, 2, 3, 3.5] },
+  { id: 'silencio-3', name: t('Silencio en el 3'), onsets: [0, 0.5, 1, 1.5, 3, 3.5] },
+  { id: 'semicorcheas-4', name: t('Semicorcheas en el 4'), onsets: [0, 1, 2, 3, 3.25, 3.5, 3.75] },
   {
     id: 'tresillos',
-    name: 'Tresillos de corchea',
+    name: t('Tresillos de corchea'),
     onsets: Array.from({ length: 12 }, (_, k) => k / 3),
   },
 ];

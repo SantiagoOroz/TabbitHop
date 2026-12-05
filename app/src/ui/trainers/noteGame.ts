@@ -5,6 +5,7 @@ import { fretToMidi, pitchClass, type StringNumber } from '../../music/notes';
 import { verifyNote } from '../../music/verify';
 import type { PitchReading } from '../../dsp/pitch';
 import { el, randomItem, type AppContext } from '../shared';
+import { t } from '../../i18n';
 import { formatSeconds, requireMic, type TrainerHandle } from './common';
 
 const KEY = 'ag.noteGame';
@@ -16,7 +17,7 @@ const MAX_FRET = 12;
 const HISTORY_MAX = 100;
 const STRINGS: StringNumber[] = [6, 5];
 
-/** Natural notes with their pitch class (C = 0) and Spanish name. */
+/** Natural notes with their pitch class (C = 0) and Spanish name (translated when shown). */
 const NATURALS: { es: string; pc: number }[] = [
   { es: 'Do', pc: 0 },
   { es: 'Re', pc: 2 },
@@ -78,21 +79,21 @@ export function mountNoteGame(root: HTMLElement, app: AppContext): TrainerHandle
   let startedAt = 0;
   let ticker: number | undefined;
 
-  const label = el('div', { className: 'target-label', text: 'Toca' });
+  const label = el('div', { className: 'target-label', text: t('Toca') });
   const noteText = el('div', { className: 'target-note', attrs: { 'aria-live': 'polite' } });
   const stringText = el('div', { className: 'muted' });
-  const timeText = el('div', { className: 'stats', text: `Tiempo: ${formatSeconds(SESSION_S)}` });
+  const timeText = el('div', { className: 'stats', text: t('Tiempo: {time}', { time: formatSeconds(SESSION_S) }) });
   const scoreText = el('div', { className: 'stats' });
   const feedback = el('div', { className: 'feedback', attrs: { 'aria-live': 'polite' } });
-  const startBtn = el('button', { className: 'primary big-button', text: 'Empezar', attrs: { type: 'button' } });
-  const skipBtn = el('button', { text: 'Saltar', attrs: { type: 'button' } });
-  const notice = el('p', { className: 'muted', text: 'Necesita el micrófono: se activará al empezar.' });
+  const startBtn = el('button', { className: 'primary big-button', text: t('Empezar'), attrs: { type: 'button' } });
+  const skipBtn = el('button', { text: t('Saltar'), attrs: { type: 'button' } });
+  const notice = el('p', { className: 'muted', text: t('Necesita el micrófono: se activará al empezar.') });
 
   root.replaceChildren(
-    el('h2', { text: 'Notas en las cuerdas 6 y 5' }),
+    el('h2', { text: t('Notas en las cuerdas 6 y 5') }),
     el('p', {
       className: 'muted',
-      text: 'Toca la nota indicada en cualquier traste (0-12) de la cuerda indicada. Tienes 60 segundos.',
+      text: t('Toca la nota indicada en cualquier traste (0-12) de la cuerda indicada. Tienes 60 segundos.'),
     }),
     el('div', { className: 'target-card' }, [label, noteText, stringText]),
     el('div', { className: 'row' }, [startBtn, skipBtn]),
@@ -104,12 +105,12 @@ export function mountNoteGame(root: HTMLElement, app: AppContext): TrainerHandle
 
   function renderScore(): void {
     const store = loadStore();
-    scoreText.textContent = `Correctas: ${score} · Mejor: ${Math.max(store.best, score)}`;
+    scoreText.textContent = t('Correctas: {score} · Mejor: {best}', { score, best: Math.max(store.best, score) });
   }
 
   function showTarget(): void {
-    noteText.textContent = target.es;
-    stringText.textContent = `Cuerda ${target.string}.ª, cualquier traste 0-${MAX_FRET}`;
+    noteText.textContent = t(target.es);
+    stringText.textContent = t('Cuerda {n}.ª, cualquier traste 0-{max}', { n: target.string, max: MAX_FRET });
   }
 
   function nextTrial(): void {
@@ -132,7 +133,7 @@ export function mountNoteGame(root: HTMLElement, app: AppContext): TrainerHandle
   function onHit(c: Candidate): void {
     score++;
     feedback.className = 'feedback good';
-    feedback.textContent = `${target.es} en la ${target.string}.ª: traste ${c.fret}`;
+    feedback.textContent = t('{note} en la {n}.ª: traste {fret}', { note: t(target.es), n: target.string, fret: c.fret });
     renderScore();
     nextTrial();
   }
@@ -140,7 +141,11 @@ export function mountNoteGame(root: HTMLElement, app: AppContext): TrainerHandle
   function skip(): void {
     if (!active) return;
     feedback.className = 'feedback bad';
-    feedback.textContent = `${target.es} en la ${target.string}.ª: traste ${target.candidates[0].fret}`;
+    feedback.textContent = t('{note} en la {n}.ª: traste {fret}', {
+      note: t(target.es),
+      n: target.string,
+      fret: target.candidates[0].fret,
+    });
     nextTrial();
   }
 
@@ -154,11 +159,11 @@ export function mountNoteGame(root: HTMLElement, app: AppContext): TrainerHandle
     active = false;
     clearTicker();
     activeMic = null;
-    startBtn.textContent = 'Empezar';
+    startBtn.textContent = t('Empezar');
     if (!completed) {
       feedback.className = 'feedback';
-      feedback.textContent = 'Partida detenida.';
-      timeText.textContent = `Tiempo: ${formatSeconds(SESSION_S)}`;
+      feedback.textContent = t('Partida detenida.');
+      timeText.textContent = t('Tiempo: {time}', { time: formatSeconds(SESSION_S) });
       return;
     }
     const store = loadStore();
@@ -166,9 +171,9 @@ export function mountNoteGame(root: HTMLElement, app: AppContext): TrainerHandle
     store.best = best;
     store.history = [...store.history, { date: new Date().toISOString(), score }].slice(-HISTORY_MAX);
     writeJSON(KEY, store);
-    timeText.textContent = `Tiempo: ${formatSeconds(0)}`;
+    timeText.textContent = t('Tiempo: {time}', { time: formatSeconds(0) });
     feedback.className = 'feedback';
-    feedback.textContent = `Fin: ${score} correctas. Mejor: ${best}.`;
+    feedback.textContent = t('Fin: {score} correctas. Mejor: {best}.', { score, best });
     noteText.textContent = '—';
     stringText.textContent = '';
     renderScore();
@@ -181,7 +186,7 @@ export function mountNoteGame(root: HTMLElement, app: AppContext): TrainerHandle
     busy = false;
     if (!m) {
       feedback.className = 'feedback bad';
-      feedback.textContent = 'No se pudo activar el micrófono.';
+      feedback.textContent = t('No se pudo activar el micrófono.');
       return;
     }
     notice.remove();
@@ -189,7 +194,7 @@ export function mountNoteGame(root: HTMLElement, app: AppContext): TrainerHandle
     active = true;
     score = 0;
     startedAt = performance.now();
-    startBtn.textContent = 'Parar';
+    startBtn.textContent = t('Parar');
     feedback.className = 'feedback';
     feedback.textContent = '';
     nextTrial();
@@ -197,7 +202,7 @@ export function mountNoteGame(root: HTMLElement, app: AppContext): TrainerHandle
     ticker = window.setInterval(() => {
       const remaining = SESSION_S - (performance.now() - startedAt) / 1000;
       if (remaining <= 0) finish(true);
-      else timeText.textContent = `Tiempo: ${formatSeconds(remaining)}`;
+      else timeText.textContent = t('Tiempo: {time}', { time: formatSeconds(remaining) });
     }, TICK_MS);
   }
 

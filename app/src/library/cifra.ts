@@ -6,6 +6,7 @@
  * Chord shapes are standard-relative: standard tuning, no capo, low E string first. alphaTab
  * applies the capo and the staff tuning when it plays the score, so they are not added here.
  */
+import { t } from '../i18n';
 
 export const STANDARD_TUNING: readonly number[] = [40, 45, 50, 55, 59, 64];
 
@@ -42,9 +43,9 @@ export interface ParsedCifra {
 
 const NATURAL_PC: Readonly<Record<string, number>> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-const SPANISH_NAMES = ['Do', 'Do#', 'Re', 'Mib', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'Sib', 'Si'];
+const SPANISH_NAMES = ['Do', 'Do#', 'Re', 'Mib', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'Sib', 'Si'].map((n) => t(n));
 /** Spanish names of the strings, low E first. */
-const STRING_LABELS = ['Mi grave', 'La', 'Re', 'Sol', 'Si', 'Mi agudo'];
+const STRING_LABELS = ['Mi grave', 'La', 'Re', 'Sol', 'Si', 'Mi agudo'].map((n) => t(n));
 const NOTE_NAME_RE = /^([A-Ga-g])(#|b)?$/;
 /** Open-string pitch classes, low E first. */
 const OPEN_PCS: readonly number[] = STANDARD_TUNING.map((midi) => mod12(midi));
@@ -795,8 +796,9 @@ function semitoneText(n: number): string {
   const a = Math.abs(n);
   const whole = Math.floor(a / 2);
   const half = a % 2 === 1;
-  const tones = whole === 0 ? 'medio tono' : `${whole === 1 ? '1 tono' : `${whole} tonos`}${half ? ' y medio' : ''}`;
-  return `${a} ${a === 1 ? 'semitono' : 'semitonos'} (${tones})`;
+  const wholeText = whole === 1 ? t('1 tono') : t('{n} tonos', { n: whole });
+  const tones = whole === 0 ? t('medio tono') : `${wholeText}${half ? t(' y medio') : ''}`;
+  return a === 1 ? t('1 semitono ({tones})', { tones }) : t('{n} semitonos ({tones})', { n: a, tones });
 }
 
 /**
@@ -808,15 +810,18 @@ export function tuningInstructions(tuning: readonly number[]): string[] {
   tuning.forEach((midi, i) => {
     const diff = midi - STANDARD_TUNING[i];
     if (diff === 0) return;
-    const verb = diff < 0 ? 'bájala' : 'súbela';
+    const amount = semitoneText(diff);
+    const action = diff < 0 ? t('bájala {amount}', { amount }) : t('súbela {amount}', { amount });
     const from = SPANISH_NAMES[mod12(STANDARD_TUNING[i])];
     const to = SPANISH_NAMES[mod12(midi)];
-    out.push(`Cuerda ${6 - i} (${STRING_LABELS[i]}): ${verb} ${semitoneText(diff)}, de ${from} a ${to}`);
+    out.push(
+      t('Cuerda {n} ({label}): {action}, de {from} a {to}', { n: 6 - i, label: STRING_LABELS[i], action, from, to }),
+    );
   });
   return out;
 }
 
 /** "Sin capo" or "Capo en el traste N". */
 export function capoLabel(capo: number): string {
-  return capo > 0 ? `Capo en el traste ${capo}` : 'Sin capo';
+  return capo > 0 ? t('Capo en el traste {n}', { n: capo }) : t('Sin capo');
 }

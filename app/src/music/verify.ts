@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { averageChroma } from '../dsp/chroma';
 import type { PitchReading } from '../dsp/pitch';
 import { centsOff, DEFAULT_A4, freqToMidi, NOTE_NAMES_ES, OPEN_STRING_MIDI, pitchClass, type StringNumber } from './notes';
@@ -167,6 +168,6 @@ export function verifyChord(
 /** Spanish hint for a rejection caused by a weak distinguishing note, e.g. for Dm vs D. */
 export function weakDistinctHint(expected: ChordName, w: NonNullable<VerifyChordResult['weakDistinct']>): string {
   const note = NOTE_NAMES_ES[w.pitchClass];
-  const where = w.string === null ? '' : ` (cuerda ${w.string})`;
-  return `No se oye bien el ${note}${where}: es la nota que diferencia ${expected} de ${w.rival}.`;
+  const where = w.string === null ? '' : t(' (cuerda {n})', { n: w.string });
+  return t('No se oye bien el {note}{where}: es la nota que diferencia {expected} de {rival}.', { note: t(note), where, expected, rival: w.rival });
 }

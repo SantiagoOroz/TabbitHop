@@ -30,6 +30,9 @@ import { mountProgress } from './ui/views/progress';
 import { importCifra, readHashPayload } from './library/cifraImport';
 import { mountToday } from './ui/views/today';
 import { hopElement, logoSvg, type HopMood } from './ui/brand';
+import { t, translateDom } from './i18n';
+
+translateDom(document.body);
 
 function byId<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -46,14 +49,14 @@ const micWaiters: ((m: MicCapture) => void)[] = [];
 
 const views = new Map<ViewName, ViewHandle>();
 const VIEW_LABELS: Record<ViewName, string> = {
-  hoy: 'Hoy',
-  biblioteca: 'Canciones',
-  practica: 'Práctica',
-  calentamiento: 'Calentamiento',
-  entrenadores: 'Entrenadores',
-  progreso: 'Progreso',
-  laboratorio: 'Micrófono',
-  ajustes: 'Ajustes',
+  hoy: t('Hoy'),
+  biblioteca: t('Canciones'),
+  practica: t('Práctica'),
+  calentamiento: t('Calentamiento'),
+  entrenadores: t('Entrenadores'),
+  progreso: t('Progreso'),
+  laboratorio: t('Micrófono'),
+  ajustes: t('Ajustes'),
 };
 let currentView: ViewName | null = null;
 let backTarget: ViewName = 'biblioteca';
@@ -116,18 +119,18 @@ for (const ico of Array.from(document.querySelectorAll<HTMLElement>('.nav-ico'))
   const paths = NAV_ICONS[ico.dataset.ico ?? ''] ?? '';
   ico.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 }
-const dockHop = hopElement('idle', 64, 'Hop, la mascota');
+const dockHop = hopElement('idle', 64, t('Hop, la mascota'));
 byId('hop-dock-mascot').append(dockHop.node);
 const dockSay = byId('hop-say');
 const DOCK: Record<ViewName, [string, HopMood]> = {
-  hoy: ['¡Hola! Sigue la ruta: un saltito cada vez.', 'joy'],
-  biblioteca: ['Elige una canción y pulsa Practicar. También puedo traer canciones de Cifra Club.', 'idle'],
-  practica: ['Elige un modo y te escucho. Con la pista, usa auriculares.', 'idle'],
-  calentamiento: ['Unos minutos de calentamiento y los dedos responden mejor.', 'idle'],
-  entrenadores: ['Metrónomo, cambios de acordes, notas o ritmo: elige uno.', 'idle'],
-  progreso: ['Aquí ves cuánto avanzaste y qué toca repasar.', 'joy'],
-  laboratorio: ['Primero el diagnóstico y la calibración: así te oigo bien.', 'hmm'],
-  ajustes: ['Si te oigo mal, prueba otro micrófono o ajusta la sensibilidad.', 'hmm'],
+  hoy: [t('¡Hola! Sigue la ruta: un saltito cada vez.'), 'joy'],
+  biblioteca: [t('Elige una canción y pulsa Practicar. También puedo traer canciones de Cifra Club.'), 'idle'],
+  practica: [t('Elige un modo y te escucho. Con la pista, usa auriculares.'), 'idle'],
+  calentamiento: [t('Unos minutos de calentamiento y los dedos responden mejor.'), 'idle'],
+  entrenadores: [t('Metrónomo, cambios de acordes, notas o ritmo: elige uno.'), 'idle'],
+  progreso: [t('Aquí ves cuánto avanzaste y qué toca repasar.'), 'joy'],
+  laboratorio: [t('Primero el diagnóstico y la calibración: así te oigo bien.'), 'hmm'],
+  ajustes: [t('Si te oigo mal, prueba otro micrófono o ajusta la sensibilidad.'), 'hmm'],
 };
 
 const viewButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-view]'));
@@ -177,8 +180,8 @@ const micError = byId('mic-error');
 
 function renderLatencyStatus(): string {
   return hasCalibratedLatency()
-    ? `Latencia calibrada: ${getLatencyMs().toFixed(0)} ms.`
-    : 'Sin calibrar (pestaña Calibración).';
+    ? t('Latencia calibrada: {ms} ms.', { ms: getLatencyMs().toFixed(0) })
+    : t('Sin calibrar (pestaña Calibración).');
 }
 
 let micStarting: Promise<MicCapture | null> | null = null;
@@ -213,16 +216,16 @@ async function doStartMic(): Promise<MicCapture | null> {
       const loud = analysis.raw.rms >= tracker.rmsThreshold * LIVE_CHORD_GATE_FACTOR;
       tuner.updateChord(loud ? chromaFromSamples(frame.samples, m.sampleRate, cur.a4) : null);
     });
-    micBtn.textContent = 'Micrófono activo';
-    micStatus.textContent = `Micrófono activo a ${m.sampleRate} Hz. ${renderLatencyStatus()}`;
-    tuner.setStatus(`Micrófono activo · ${m.sampleRate} Hz`);
+    micBtn.textContent = t('Micrófono activo');
+    micStatus.textContent = t('Micrófono activo a {hz} Hz. {latency}', { hz: m.sampleRate, latency: renderLatencyStatus() });
+    tuner.setStatus(t('Micrófono activo · {hz} Hz', { hz: m.sampleRate }));
     for (const w of micWaiters.splice(0)) w(m);
     return m;
   } catch (err) {
     micBtn.disabled = false;
     micError.hidden = false;
-    micError.textContent = err instanceof MicError ? err.message : `Error inesperado: ${String(err)}`;
-    tuner.setStatus('Micrófono no disponible');
+    micError.textContent = err instanceof MicError ? err.message : t('Error inesperado: {error}', { error: String(err) });
+    tuner.setStatus(t('Micrófono no disponible'));
     return null;
   }
 }
@@ -234,7 +237,7 @@ async function openCifraFromHash(): Promise<void> {
   history.replaceState(null, '', location.pathname + location.search);
   if (!payload) {
     navigate('biblioteca');
-    window.alert('No se entendió el texto enviado desde Cifra Club. Prueba otra vez con el marcador «→ Guitarra».');
+    window.alert(t('No se entendió el texto enviado desde Cifra Club. Prueba otra vez con el marcador «→ Guitarra».'));
     return;
   }
   try {
@@ -242,7 +245,7 @@ async function openCifraFromHash(): Promise<void> {
     navigate('practica', { songId: id, mode: 'wait' });
   } catch (err) {
     navigate('biblioteca');
-    window.alert(`No se pudo importar la canción: ${err instanceof Error ? err.message : String(err)}`);
+    window.alert(t('No se pudo importar la canción: {error}', { error: err instanceof Error ? err.message : String(err) }));
   }
 }
 

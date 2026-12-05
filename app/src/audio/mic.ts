@@ -3,6 +3,7 @@ import { Emitter } from './emitter';
 import { OnsetDetector } from '../dsp/onset';
 import { InputFilter, type HumHz } from '../dsp/filters';
 import { getLatencyMs } from '../storage';
+import { t } from '../i18n';
 
 /** Analysis frame: newest 4096 samples, emitted once per 1024-sample hop. */
 export interface AnalysisFrame {
@@ -42,16 +43,16 @@ function describeGetUserMediaError(err: unknown): MicError {
   const name = err instanceof DOMException ? err.name : '';
   if (name === 'NotAllowedError' || name === 'SecurityError') {
     return new MicError(
-      'Permiso de micrófono denegado. Permite el micrófono para este sitio (icono de candado en la barra de direcciones) y recarga la página.',
+      t('Permiso de micrófono denegado. Permite el micrófono para este sitio (icono de candado en la barra de direcciones) y recarga la página.'),
     );
   }
   if (name === 'NotFoundError' || name === 'OverconstrainedError') {
-    return new MicError('No se encontró ningún micrófono conectado.');
+    return new MicError(t('No se encontró ningún micrófono conectado.'));
   }
   if (name === 'NotReadableError' || name === 'AbortError') {
-    return new MicError('El micrófono está siendo usado por otra aplicación o no responde.');
+    return new MicError(t('El micrófono está siendo usado por otra aplicación o no responde.'));
   }
-  return new MicError(`No se pudo acceder al micrófono${err instanceof Error ? `: ${err.message}` : '.'}`);
+  return new MicError(err instanceof Error ? t('No se pudo acceder al micrófono: {msg}', { msg: err.message }) : t('No se pudo acceder al micrófono.'));
 }
 
 /**
@@ -121,14 +122,14 @@ export class MicCapture {
     const devices = await navigator.mediaDevices.enumerateDevices();
     return devices
       .filter((d) => d.kind === 'audioinput')
-      .map((d, i) => ({ deviceId: d.deviceId, label: d.label || `Micrófono ${i + 1}` }));
+      .map((d, i) => ({ deviceId: d.deviceId, label: d.label || t('Micrófono {n}', { n: i + 1 }) }));
   }
 
   /** Requests the microphone and starts capture. Must be called from a user gesture. */
   static async start(options: MicStartOptions = {}): Promise<MicCapture> {
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new MicError(
-        'Este navegador no permite usar el micrófono aquí. Abre la app con "npm run dev" en Chrome o Edge (http://localhost).',
+        t('Este navegador no permite usar el micrófono aquí. Abre la app con "npm run dev" en Chrome o Edge (http://localhost).'),
       );
     }
 
@@ -154,7 +155,7 @@ export class MicCapture {
       stream.getTracks().forEach((t) => t.stop());
       void context.close();
       throw new MicError(
-        `No se pudo iniciar el procesamiento de audio${err instanceof Error ? `: ${err.message}` : '.'}`,
+        err instanceof Error ? t('No se pudo iniciar el procesamiento de audio: {msg}', { msg: err.message }) : t('No se pudo iniciar el procesamiento de audio.'),
       );
     }
   }

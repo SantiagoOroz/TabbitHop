@@ -3,6 +3,7 @@ import type { MicCapture } from '../audio/mic';
 import type { PitchEvent } from '../dsp/pitch';
 import { updateSettings } from '../settings';
 import type { NavParams, ViewName } from '../core/contracts';
+import { t } from '../i18n';
 
 /** What the UI panels need from the audio layer. */
 export interface AppContext {
@@ -75,7 +76,7 @@ export async function chooseDevice(app: AppContext, deviceId: string): Promise<s
     await mic.setDevice(deviceId);
     return null;
   } catch (err) {
-    return err instanceof Error ? err.message : 'No se pudo cambiar el micrófono.';
+    return err instanceof Error ? err.message : t('No se pudo cambiar el micrófono.');
   }
 }
 

@@ -1,6 +1,7 @@
 import type { Accent, BeatEvent, Subdivision } from '../../audio/metronome';
 import { readJSON, writeJSON } from '../../storage';
 import { el } from '../shared';
+import { t } from '../../i18n';
 import { clamp, type TrainerHandle } from './common';
 import { getMetronomeEngine, stopMetronome, type MetronomeEngine } from './engine';
 
@@ -11,12 +12,12 @@ const BPM_MAX = 300;
 /** Beats per bar for each meter (6/8 and 7/8 count eighth notes). */
 const METERS: Record<string, number> = { '2/4': 2, '3/4': 3, '4/4': 4, '5/4': 5, '6/8': 6, '7/8': 7 };
 const SUBDIVISIONS: { value: Subdivision; label: string }[] = [
-  { value: 1, label: 'Negras' },
-  { value: 2, label: 'Corcheas' },
-  { value: 3, label: 'Tresillos' },
-  { value: 4, label: 'Semicorcheas' },
+  { value: 1, label: t('Negras') },
+  { value: 2, label: t('Corcheas') },
+  { value: 3, label: t('Tresillos') },
+  { value: 4, label: t('Semicorcheas') },
 ];
-const ACCENT_LABEL: Record<Accent, string> = { strong: 'Fuerte', normal: 'Normal', off: 'Silencio' };
+const ACCENT_LABEL: Record<Accent, string> = { strong: t('Fuerte'), normal: t('Normal'), off: t('Silencio') };
 const ACCENT_NEXT: Record<Accent, Accent> = { strong: 'normal', normal: 'off', off: 'strong' };
 const BPM_DELTAS = [-5, -1, 1, 5];
 
@@ -73,41 +74,41 @@ export function mountMetronome(root: HTMLElement): TrainerHandle {
   let unsubBeat: (() => void) | null = null;
 
   const bpmRange = el('input', {
-    attrs: { type: 'range', min: String(BPM_MIN), max: String(BPM_MAX), step: '1', 'aria-label': 'BPM' },
+    attrs: { type: 'range', min: String(BPM_MIN), max: String(BPM_MAX), step: '1', 'aria-label': t('BPM') },
   });
   const bpmNum = el('input', {
-    attrs: { type: 'number', min: String(BPM_MIN), max: String(BPM_MAX), step: '1', 'aria-label': 'BPM numérico' },
+    attrs: { type: 'number', min: String(BPM_MIN), max: String(BPM_MAX), step: '1', 'aria-label': t('BPM numérico') },
   });
   const bpmButtons = BPM_DELTAS.map((d) =>
     el('button', { text: `${d > 0 ? '+' : ''}${d}`, attrs: { type: 'button' } }),
   );
-  const tapBtn = el('button', { text: 'Tap tempo', attrs: { type: 'button' } });
-  const meterSel = el('select', { attrs: { 'aria-label': 'Compás' } });
+  const tapBtn = el('button', { text: t('Tap tempo'), attrs: { type: 'button' } });
+  const meterSel = el('select', { attrs: { 'aria-label': t('Compás') } });
   for (const m of Object.keys(METERS)) meterSel.append(el('option', { text: m, attrs: { value: m } }));
-  const subSel = el('select', { attrs: { 'aria-label': 'Subdivisión' } });
+  const subSel = el('select', { attrs: { 'aria-label': t('Subdivisión') } });
   for (const o of SUBDIVISIONS) {
     subSel.append(el('option', { text: o.label, attrs: { value: String(o.value) } }));
   }
   const accentRow = el('div', { className: 'row' });
   const dotRow = el('div', { className: 'beat-dots', attrs: { 'aria-hidden': 'true' } });
   const volRange = el('input', {
-    attrs: { type: 'range', min: '0', max: '1', step: '0.05', 'aria-label': 'Volumen' },
+    attrs: { type: 'range', min: '0', max: '1', step: '0.05', 'aria-label': t('Volumen') },
   });
-  const startBtn = el('button', { className: 'primary big-button', text: 'Empezar', attrs: { type: 'button' } });
+  const startBtn = el('button', { className: 'primary big-button', text: t('Empezar'), attrs: { type: 'button' } });
   const status = el('div', { className: 'feedback', attrs: { 'aria-live': 'polite' } });
 
   root.replaceChildren(
-    el('h2', { text: 'Metrónomo' }),
-    el('div', { className: 'row' }, [el('label', { text: 'BPM ' }), bpmRange, bpmNum, ...bpmButtons, tapBtn]),
+    el('h2', { text: t('Metrónomo') }),
+    el('div', { className: 'row' }, [el('label', { text: `${t('BPM')} ` }), bpmRange, bpmNum, ...bpmButtons, tapBtn]),
     el('div', { className: 'row' }, [
-      el('label', { text: 'Compás ' }),
+      el('label', { text: `${t('Compás')} ` }),
       meterSel,
-      el('label', { text: 'Subdivisión ' }),
+      el('label', { text: `${t('Subdivisión')} ` }),
       subSel,
     ]),
-    el('div', { className: 'row' }, [el('span', { text: 'Acentos (clic para cambiar):' }), accentRow]),
+    el('div', { className: 'row' }, [el('span', { text: t('Acentos (clic para cambiar):') }), accentRow]),
     dotRow,
-    el('div', { className: 'row' }, [el('label', { text: 'Volumen ' }), volRange]),
+    el('div', { className: 'row' }, [el('label', { text: `${t('Volumen')} ` }), volRange]),
     el('div', { className: 'row' }, [startBtn]),
     status,
   );
@@ -159,7 +160,7 @@ export function mountMetronome(root: HTMLElement): TrainerHandle {
     volRange.value = String(s.volume);
     renderAccents();
     renderDots();
-    startBtn.textContent = engine?.metro.running ? 'Parar' : 'Empezar';
+    startBtn.textContent = engine?.metro.running ? t('Parar') : t('Empezar');
   }
 
   /** Saves, applies to the metronome and redraws. */
@@ -217,11 +218,11 @@ export function mountMetronome(root: HTMLElement): TrainerHandle {
   tapBtn.addEventListener('click', () => {
     const bpm = ensureEngine().metro.tap();
     if (bpm === null) {
-      status.textContent = 'Sigue tocando para medir el tempo.';
+      status.textContent = t('Sigue tocando para medir el tempo.');
       return;
     }
     setBpm(bpm);
-    status.textContent = `Tempo medido: ${bpm} BPM`;
+    status.textContent = t('Tempo medido: {bpm} BPM', { bpm });
   });
   meterSel.addEventListener('change', () => {
     s.meter = meterSel.value;

@@ -1,21 +1,22 @@
 /** Guided plan of verification trials: which chord or note to play next, by category. */
 import { mostSimilarChord, PHASE1_CHORDS, type ChordName } from '../music/chords';
 import { fretToMidi, type StringNumber } from '../music/notes';
+import { t } from '../i18n';
 
 export type Category = 'nota' | 'acorde' | 'transicion' | 'trampa';
 export type Mode = 'rapida' | 'completa';
 
 export const CATEGORY_LABEL: Record<Category, string> = {
-  nota: 'Notas sueltas',
-  acorde: 'Acordes aislados',
-  transicion: 'Cambios de acorde sin apagar',
-  trampa: 'Trampas (toco otro acorde parecido)',
+  nota: t('Notas sueltas'),
+  acorde: t('Acordes aislados'),
+  transicion: t('Cambios de acorde sin apagar'),
+  trampa: t('Trampas (toco otro acorde parecido)'),
 };
 
 /** Trials per category and the largest error rate accepted (95 % confidence). */
 export const MODES: Record<Mode, { counts: Record<Category, number>; maxRate: number; label: string }> = {
-  rapida: { counts: { acorde: 24, transicion: 24, trampa: 16, nota: 24 }, maxRate: 0.2, label: 'Rápida (~15 min, error ≤ 20 %)' },
-  completa: { counts: { acorde: 48, transicion: 50, trampa: 32, nota: 60 }, maxRate: 0.1, label: 'Completa (~45 min, error ≤ 10 %)' },
+  rapida: { counts: { acorde: 24, transicion: 24, trampa: 16, nota: 24 }, maxRate: 0.2, label: t('Rápida (~15 min, error ≤ 20 %)') },
+  completa: { counts: { acorde: 48, transicion: 50, trampa: 32, nota: 60 }, maxRate: 0.1, label: t('Completa (~45 min, error ≤ 10 %)') },
 };
 
 export interface PlanItem {

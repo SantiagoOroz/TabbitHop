@@ -5,6 +5,7 @@
 import { getSpectrumAnalyzer } from './fft';
 import { median } from './stats';
 import type { PitchReason } from './pitch';
+import { t } from '../i18n';
 
 export const SILENCE_S = 3;
 export const GUITAR_S = 4;
@@ -34,11 +35,11 @@ export function reasonLabel(reason: PitchReason): string {
     case 'ok':
       return 'OK';
     case 'quiet':
-      return 'muy bajo';
+      return t('muy bajo');
     case 'unclear':
-      return 'poco clara';
+      return t('poco clara');
     case 'range':
-      return 'fuera de rango';
+      return t('fuera de rango');
   }
 }
 
@@ -111,32 +112,32 @@ export interface VerdictResult {
 
 export function verdictOf(m: Pick<GuitarMeasure, 'snrDb' | 'sustainS' | 'pitchedPct'>): VerdictResult {
   if (m.snrDb < SNR_BAD_DB) {
-    return { level: 'bad', title: 'La guitarra casi no se oye', notes: [] };
+    return { level: 'bad', title: t('La guitarra casi no se oye'), notes: [] };
   }
   if (m.sustainS < SUSTAIN_MIN_S) {
     return {
       level: 'bad',
-      title: 'El sonido se corta enseguida: Windows está aplicando supresión de ruido / mejoras de audio',
+      title: t('El sonido se corta enseguida: Windows está aplicando supresión de ruido / mejoras de audio'),
       notes: [],
     };
   }
   const notes: string[] = [];
-  if (m.snrDb < SNR_WARN_DB) notes.push(`Señal débil frente al silencio (${m.snrDb.toFixed(1)} dB).`);
+  if (m.snrDb < SNR_WARN_DB) notes.push(t('Señal débil frente al silencio ({db} dB).', { db: m.snrDb.toFixed(1) }));
   if (m.pitchedPct < PITCHED_MIN_FRAC) {
-    notes.push(`Solo ${Math.round(m.pitchedPct * 100)} % de las lecturas tras el golpe tienen altura clara.`);
+    notes.push(t('Solo {pct} % de las lecturas tras el golpe tienen altura clara.', { pct: Math.round(m.pitchedPct * 100) }));
   }
   if (notes.length > 0) {
-    return { level: 'warn', title: 'Se oye, pero con poca claridad', notes };
+    return { level: 'warn', title: t('Se oye, pero con poca claridad'), notes };
   }
-  return { level: 'good', title: 'La guitarra se oye bien', notes: [] };
+  return { level: 'good', title: t('La guitarra se oye bien'), notes: [] };
 }
 
 /** Spanish advice shown when the verdict is not green. */
 export const DIAGNOSTIC_HINTS: readonly string[] = [
-  'Windows: Configuración → Sistema → Sonido → (tu micrófono) → Propiedades → desactiva "Mejoras de audio" o los efectos. También en Panel de control de sonido → Grabar → Propiedades → Mejoras / Avanzado.',
-  'Pon el micrófono a 20–30 cm de la boca de la guitarra.',
-  'Usa el celular como micrófono (AudioRelay). En las pruebas fue el que mejor funcionó.',
-  'Sube el volumen de entrada del micrófono en Windows.',
+  t('Windows: Configuración → Sistema → Sonido → (tu micrófono) → Propiedades → desactiva "Mejoras de audio" o los efectos. También en Panel de control de sonido → Grabar → Propiedades → Mejoras / Avanzado.'),
+  t('Pon el micrófono a 20–30 cm de la boca de la guitarra.'),
+  t('Usa el celular como micrófono (AudioRelay). En las pruebas fue el que mejor funcionó.'),
+  t('Sube el volumen de entrada del micrófono en Windows.'),
 ];
 
 export interface HumDetection {

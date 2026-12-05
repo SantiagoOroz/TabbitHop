@@ -3,6 +3,7 @@
  * simple open chords, and a capo when that avoids barre chords.
  */
 import { STANDARD_TUNING, chordShape, type CifraLine, type ParsedCifra, isChordToken } from './cifra';
+import { t } from '../i18n';
 
 export type ChordLevel = 1 | 2 | 3;
 
@@ -236,30 +237,30 @@ export function songDifficulty(parsed: ParsedCifra): Difficulty {
   if (parsed.capo > 0) score += 1;
 
   const reasons: string[] = [];
-  if (barreChords.length > 0) reasons.push(`Acordes con cejilla: ${barreChords.join(', ')}`);
-  if (hasLead) reasons.push('Tiene punteo (riffs/solos)');
-  if (hasTechnique) reasons.push('El punteo usa bends y ligados');
-  if (hasHighFret) reasons.push('Notas por encima del traste 12');
-  if (nonStandard) reasons.push(`Afinación distinta: ${parsed.tuningName}`);
-  if (parsed.capo > 0) reasons.push(`Necesita capo en el traste ${parsed.capo}`);
+  if (barreChords.length > 0) reasons.push(t('Acordes con cejilla: {chords}', { chords: barreChords.join(', ') }));
+  if (hasLead) reasons.push(t('Tiene punteo (riffs/solos)'));
+  if (hasTechnique) reasons.push(t('El punteo usa bends y ligados'));
+  if (hasHighFret) reasons.push(t('Notas por encima del traste 12'));
+  if (nonStandard) reasons.push(t('Afinación distinta: {tuning}', { tuning: t(parsed.tuningName) }));
+  if (parsed.capo > 0) reasons.push(t('Necesita capo en el traste {n}', { n: parsed.capo }));
   if (chords.length === 0) {
-    if (!hasLead) reasons.push('Sin acordes ni tablatura');
+    if (!hasLead) reasons.push(t('Sin acordes ni tablatura'));
   } else if (barreChords.length === 0) {
     reasons.push(
       level2.length === 0
-        ? `${chords.length} acordes, todos abiertos y fáciles`
-        : `${chords.length} acordes, algunos con más dedos`,
+        ? t('{n} acordes, todos abiertos y fáciles', { n: chords.length })
+        : t('{n} acordes, algunos con más dedos', { n: chords.length }),
     );
   }
-  if (chords.length >= 7) reasons.push(`${chords.length} acordes distintos`);
-  if (reasons.length === 0) reasons.push('Pocos acordes y sin punteo');
+  if (chords.length >= 7) reasons.push(t('{n} acordes distintos', { n: chords.length }));
+  if (reasons.length === 0) reasons.push(t('Pocos acordes y sin punteo'));
 
   const rating = ratingFromScore(score);
   const level = levelFromRating(rating);
   return {
     rating,
     level,
-    label: LABELS[level - 1],
+    label: t(LABELS[level - 1]) as Difficulty['label'],
     score,
     reasons,
     barreChords,
@@ -351,9 +352,9 @@ export function easyVersion(parsed: ParsedCifra): EasyVersion {
   }
 
   const headerLines: string[] = [];
-  if (parsed.key) headerLines.push(`Tom: ${parsed.key}`);
-  if (parsed.tuningName !== 'Estándar') headerLines.push(`Afinación: ${parsed.tuningName}`);
-  if (capo > 0) headerLines.push(`Capotraste: ${capo}`);
+  if (parsed.key) headerLines.push(t('Tom: {key}', { key: parsed.key }));
+  if (parsed.tuningName !== 'Estándar') headerLines.push(t('Afinación: {tuning}', { tuning: t(parsed.tuningName) }));
+  if (capo > 0) headerLines.push(t('Capotraste: {n}', { n: capo }));
 
   const blocks: string[] = [];
   for (const s of sections) {

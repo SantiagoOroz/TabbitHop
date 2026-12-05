@@ -14,6 +14,7 @@ import {
   syncReviews,
   type ReviewItem,
 } from '../../practice/review';
+import { locale, t } from '../../i18n';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const PASS_SCORE = 85;
@@ -27,12 +28,14 @@ function svgEl(tag: string, attrs: Record<string, string | number>): SVGElement 
 }
 
 function formatDateTime(ts: number): string {
-  return new Date(ts).toLocaleString('es', { dateStyle: 'short', timeStyle: 'short' });
+  return new Date(ts).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' });
 }
 
 function bars(from: number, to: number): string {
   // Bars are stored 0-based (master bar index); the screen shows them 1-based.
-  return from === to ? `compás ${from + 1}` : `compases ${from + 1}–${to + 1}`;
+  return from === to
+    ? t('compás {n}', { n: from + 1 })
+    : t('compases {from}–{to}', { from: from + 1, to: to + 1 });
 }
 
 function button(text: string, onClick: () => void, className?: string): HTMLButtonElement {
@@ -56,7 +59,7 @@ function weekCounts(attempts: AttemptRecord[], now: number): { label: string; co
     const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - k);
     const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() - k + 1);
     const count = attempts.filter((a) => a.date >= start.getTime() && a.date < end.getTime()).length;
-    out.push({ label: start.toLocaleDateString('es', { weekday: 'short' }), count });
+    out.push({ label: start.toLocaleDateString(locale(), { weekday: 'short' }), count });
   }
   return out;
 }
@@ -73,7 +76,7 @@ function weekChart(counts: { label: string; count: number }[]): SVGSVGElement {
     width,
     height,
     role: 'img',
-    'aria-label': 'Intentos por día en los últimos 7 días',
+    'aria-label': t('Intentos por día en los últimos 7 días'),
     class: 'progress-chart',
   }) as SVGSVGElement;
   counts.forEach((c, i) => {
@@ -97,7 +100,7 @@ function weekChart(counts: { label: string; count: number }[]): SVGSVGElement {
     svg.append(label);
   });
   const caption = svgEl('text', { x: 0, y: height - 2, class: 'progress-chart-label' });
-  caption.textContent = 'intentos';
+  caption.textContent = t('intentos');
   svg.append(caption);
   return svg;
 }
@@ -111,7 +114,7 @@ function sparkline(totals: number[]): SVGSVGElement {
     width,
     height,
     role: 'img',
-    'aria-label': `Evolución de la puntuación: ${totals.join(', ')}`,
+    'aria-label': t('Evolución de la puntuación: {scores}', { scores: totals.join(', ') }),
     class: 'progress-spark',
   }) as SVGSVGElement;
   const n = totals.length;
@@ -158,9 +161,9 @@ export function mountProgress(root: HTMLElement, app: AppContext): ViewHandle {
   ): HTMLElement {
     const children: (Node | string)[] = [];
     if (due.length === 0) {
-      children.push(el('p', { className: 'muted', text: 'No hay repasos pendientes.' }));
+      children.push(el('p', { className: 'muted', text: t('No hay repasos pendientes.') }));
     } else {
-      children.push(el('h4', { text: 'Repasos pendientes' }));
+      children.push(el('h4', { text: t('Repasos pendientes') }));
       for (const item of due) {
         children.push(
           el('div', { className: 'progress-row' }, [
@@ -171,12 +174,12 @@ export function mountProgress(root: HTMLElement, app: AppContext): ViewHandle {
                 className: 'muted small',
                 text:
                   item.lastScore !== null
-                    ? `Último resultado: ${item.lastScore} (${gradeLabel(item.lastScore)})`
-                    : 'Sin resultado todavía',
+                    ? t('Último resultado: {score} ({grade})', { score: item.lastScore, grade: t(gradeLabel(item.lastScore)) })
+                    : t('Sin resultado todavía'),
               }),
             ]),
             button(
-              'Practicar',
+              t('Practicar'),
               () => go({ songId: item.songId, fromBar: item.fromBar, toBar: item.toBar }),
               'primary',
             ),
@@ -185,7 +188,7 @@ export function mountProgress(root: HTMLElement, app: AppContext): ViewHandle {
       }
     }
     if (worst.length > 0) {
-      children.push(el('h4', { text: 'Compases a repasar (últimas canciones)' }));
+      children.push(el('h4', { text: t('Compases a repasar (últimas canciones)') }));
       for (const w of worst) {
         children.push(
           el('div', { className: 'progress-row' }, [
@@ -193,29 +196,29 @@ export function mountProgress(root: HTMLElement, app: AppContext): ViewHandle {
               el('strong', { text: w.title }),
               el('span', {
                 className: 'muted small',
-                text: ` · ${bars(w.section.fromBar, w.section.toBar)} · ${Math.round(w.section.rate * 100)} % de errores`,
+                text: ` · ${t('{bars} · {pct} % de errores', { bars: bars(w.section.fromBar, w.section.toBar), pct: Math.round(w.section.rate * 100) })}`,
               }),
             ]),
-            button(`Practicar ${bars(w.section.fromBar, w.section.toBar)}`, () =>
+            button(t('Practicar {bars}', { bars: bars(w.section.fromBar, w.section.toBar) }), () =>
               go({ songId: w.songId, fromBar: w.section.fromBar, toBar: w.section.toBar }),
             ),
           ]),
         );
       }
     }
-    return section('Para hoy', children);
+    return section(t('Para hoy'), children);
   }
 
   function summarySection(attempts: AttemptRecord[], now: number): HTMLElement {
     const counts = weekCounts(attempts, now);
     const week = counts.reduce((s, c) => s + c.count, 0);
     const songIds = new Set(attempts.map((a) => a.songId).filter((id): id is number => id !== null));
-    return section('Resumen', [
-      el('p', { text: `Esta semana: ${week} intento${week === 1 ? '' : 's'}.` }),
+    return section(t('Resumen'), [
+      el('p', { text: week === 1 ? t('Esta semana: {n} intento.', { n: week }) : t('Esta semana: {n} intentos.', { n: week }) }),
       weekChart(counts),
       el('p', {
         className: 'small muted',
-        text: `Intentos en total: ${attempts.length}. Canciones practicadas: ${songIds.size}.`,
+        text: t('Intentos en total: {total}. Canciones practicadas: {songs}.', { total: attempts.length, songs: songIds.size }),
       }),
     ]);
   }
@@ -229,7 +232,7 @@ export function mountProgress(root: HTMLElement, app: AppContext): ViewHandle {
 
     const heat: Map<number, BarHeat> = barHeat(songAttempts);
     const barNumbers = songAttempts.flatMap((a) => a.bars.filter((b) => b.events > 0).map((b) => b.bar));
-    const strip = el('div', { className: 'progress-heat', attrs: { role: 'img', 'aria-label': 'Mapa de calor por compás' } });
+    const strip = el('div', { className: 'progress-heat', attrs: { role: 'img', 'aria-label': t('Mapa de calor por compás') } });
     if (barNumbers.length > 0) {
       const from = Math.min(...barNumbers);
       const to = Math.max(...barNumbers);
@@ -238,9 +241,9 @@ export function mountProgress(root: HTMLElement, app: AppContext): ViewHandle {
         const cell = el('span', { className: 'progress-heat-cell' });
         if (h) {
           cell.style.background = heatColor(h.rate);
-          cell.title = `Compás ${bar + 1}: ${Math.round(h.rate * 100)} % de errores`;
+          cell.title = t('Compás {n}: {pct} % de errores', { n: bar + 1, pct: Math.round(h.rate * 100) });
         } else {
-          cell.title = `Compás ${bar + 1}: sin datos`;
+          cell.title = t('Compás {n}: sin datos', { n: bar + 1 });
         }
         strip.append(cell);
       }
@@ -248,9 +251,9 @@ export function mountProgress(root: HTMLElement, app: AppContext): ViewHandle {
 
     const sections = worstSections(heat);
     const worstButtons = sections.length === 0
-      ? [el('p', { className: 'muted small', text: 'Ningún compás con muchos errores.' })]
+      ? [el('p', { className: 'muted small', text: t('Ningún compás con muchos errores.') })]
       : sections.map((s) =>
-          button(`Practicar ${bars(s.fromBar, s.toBar)}`, () =>
+          button(t('Practicar {bars}', { bars: bars(s.fromBar, s.toBar) }), () =>
             go({ songId, fromBar: s.fromBar, toBar: s.toBar }),
           ),
         );
@@ -258,20 +261,20 @@ export function mountProgress(root: HTMLElement, app: AppContext): ViewHandle {
     return el('div', { className: 'panel progress-song' }, [
       el('h4', { text: title }),
       el('div', { className: 'progress-stats small' }, [
-        el('span', { text: `Intentos: ${songAttempts.length}` }),
-        el('span', { text: `Mejor: ${best} (${gradeLabel(best)})` }),
-        el('span', { text: `Último: ${last} (${gradeLabel(last)})` }),
+        el('span', { text: t('Intentos: {n}', { n: songAttempts.length }) }),
+        el('span', { text: t('Mejor: {best} ({grade})', { best, grade: t(gradeLabel(best)) }) }),
+        el('span', { text: t('Último: {last} ({grade})', { last, grade: t(gradeLabel(last)) }) }),
         el('span', {
           text: bestSpeed === null
-            ? `Velocidad máxima con ${PASS_SCORE} o más: —`
-            : `Velocidad máxima con ${PASS_SCORE} o más: ${Math.round(bestSpeed * 100)} %`,
+            ? t('Velocidad máxima con {score} o más: —', { score: PASS_SCORE })
+            : t('Velocidad máxima con {score} o más: {pct} %', { score: PASS_SCORE, pct: Math.round(bestSpeed * 100) }),
         }),
       ]),
       el('div', { className: 'progress-spark-wrap' }, [
-        el('span', { className: 'muted small', text: 'Puntuación a lo largo del tiempo' }),
+        el('span', { className: 'muted small', text: t('Puntuación a lo largo del tiempo') }),
         sparkline(totals),
       ]),
-      el('div', { className: 'muted small', text: 'Mapa de calor por compás' }),
+      el('div', { className: 'muted small', text: t('Mapa de calor por compás') }),
       strip,
       el('div', { className: 'row progress-worst' }, worstButtons),
     ]);
@@ -283,28 +286,28 @@ export function mountProgress(root: HTMLElement, app: AppContext): ViewHandle {
       .sort((a, b) => b.date - a.date)
       .slice(0, RECORDINGS_SHOWN);
     if (recorded.length === 0) {
-      return section('Grabaciones', [el('p', { className: 'muted', text: 'Todavía no hay grabaciones.' })]);
+      return section(t('Grabaciones'), [el('p', { className: 'muted', text: t('Todavía no hay grabaciones.') })]);
     }
     const rowStatus = el('p', { className: 'small muted', attrs: { role: 'status' } });
     const rows = recorded.map((a) => {
       const recordingId = a.recordingId as number;
-      const stopBtn = button('■ Parar', () => {
+      const stopBtn = button(`■ ${t('Parar')}`, () => {
         if (playingAttemptId === a.id) stopPlayback();
         rowStatus.textContent = '';
       });
-      const playBtn = button('▶ Reproducir', () => {
+      const playBtn = button(`▶ ${t('Reproducir')}`, () => {
         void (async () => {
           stopPlayback();
           try {
             const rec = await getRecording(recordingId);
             if (!rec) {
-              rowStatus.textContent = 'La grabación ya no está disponible.';
+              rowStatus.textContent = t('La grabación ya no está disponible.');
               return;
             }
             const current = playBlob(rec.blob);
             playing = current;
             playingAttemptId = a.id;
-            rowStatus.textContent = 'Reproduciendo…';
+            rowStatus.textContent = t('Reproduciendo…');
             await current.done;
             if (playing === current) {
               playing = null;
@@ -316,22 +319,24 @@ export function mountProgress(root: HTMLElement, app: AppContext): ViewHandle {
               playing = null;
               playingAttemptId = undefined;
             }
-            rowStatus.textContent = err instanceof Error ? err.message : 'No se pudo reproducir la grabación.';
+            rowStatus.textContent = err instanceof Error ? err.message : t('No se pudo reproducir la grabación.');
           }
         })();
       });
-      const song = a.songId === null ? 'Calentamiento' : (titles.get(a.songId) ?? `Canción ${a.songId}`);
+      const song = a.songId === null
+        ? t('Calentamiento')
+        : (titles.get(a.songId) ?? t('Canción {id}', { id: a.songId }));
       return el('div', { className: 'progress-row' }, [
         el('div', { className: 'progress-row-info' }, [
           el('strong', { text: song }),
           el('span', { className: 'muted small', text: ` · ${formatDateTime(a.date)}` }),
-          el('div', { className: 'small', text: `Puntuación: ${a.score.total} (${gradeLabel(a.score.total)})` }),
+          el('div', { className: 'small', text: t('Puntuación: {score} ({grade})', { score: a.score.total, grade: t(gradeLabel(a.score.total)) }) }),
         ]),
         el('div', { className: 'song-actions' }, [playBtn, stopBtn]),
       ]);
     });
-    return section('Grabaciones', [
-      el('p', { className: 'small muted', text: `Últimas ${recorded.length} grabaciones.` }),
+    return section(t('Grabaciones'), [
+      el('p', { className: 'small muted', text: t('Últimas {n} grabaciones.', { n: recorded.length }) }),
       ...rows,
       rowStatus,
     ]);
@@ -340,19 +345,19 @@ export function mountProgress(root: HTMLElement, app: AppContext): ViewHandle {
   function warmupSection(attempts: AttemptRecord[]): HTMLElement {
     const warm = attempts.filter((a) => a.songId === null);
     if (warm.length === 0) {
-      return section('Calentamientos', [el('p', { className: 'muted', text: 'Todavía no hay calentamientos.' })]);
+      return section(t('Calentamientos'), [el('p', { className: 'muted', text: t('Todavía no hay calentamientos.') })]);
     }
     const avg = Math.round(warm.reduce((s, a) => s + a.score.total, 0) / warm.length);
-    return section('Calentamientos', [
-      el('p', { text: `Calentamientos: ${warm.length}. Puntuación media: ${avg}.` }),
+    return section(t('Calentamientos'), [
+      el('p', { text: t('Calentamientos: {n}. Puntuación media: {avg}.', { n: warm.length, avg }) }),
     ]);
   }
 
   function exportSection(songs: SongRecord[], attempts: AttemptRecord[]): HTMLElement {
-    const exportBtn = button('Exportar historial (JSON)', () => {
+    const exportBtn = button(t('Exportar historial (JSON)'), () => {
       const payload = {
         exportedAt: new Date().toISOString(),
-        nota: 'No incluye audios (grabaciones).',
+        nota: t('No incluye audios (grabaciones).'),
         songs: songs.map((s) => ({
           ...s,
           files: s.files.map((f) => ({ role: f.role, stem: f.stem, name: f.name })),
@@ -366,10 +371,10 @@ export function mountProgress(root: HTMLElement, app: AppContext): ViewHandle {
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      status.textContent = 'Historial exportado. No incluye audios.';
+      status.textContent = t('Historial exportado. No incluye audios.');
     }, 'primary');
-    return section('Exportar', [
-      el('p', { className: 'small muted', text: 'Descarga los intentos y los datos de las canciones. No incluye audios.' }),
+    return section(t('Exportar'), [
+      el('p', { className: 'small muted', text: t('Descarga los intentos y los datos de las canciones. No incluye audios.') }),
       exportBtn,
     ]);
   }
@@ -382,7 +387,7 @@ export function mountProgress(root: HTMLElement, app: AppContext): ViewHandle {
 
       const titles = new Map<number, string>();
       for (const s of songs) if (s.id !== undefined) titles.set(s.id, s.title);
-      const songTitle = (id: number): string => titles.get(id) ?? `Canción ${id}`;
+      const songTitle = (id: number): string => titles.get(id) ?? t('Canción {id}', { id });
 
       const reviews = syncReviews(attempts, titles);
       saveReviews(reviews);
@@ -419,9 +424,9 @@ export function mountProgress(root: HTMLElement, app: AppContext): ViewHandle {
       body.replaceChildren(
         todaySection(songTitle, due, worst),
         summarySection(attempts, now),
-        section('Canciones', songCards.length > 0
+        section(t('Canciones'), songCards.length > 0
           ? songCards
-          : [el('p', { className: 'muted', text: 'Todavía no has practicado ninguna canción.' })]),
+          : [el('p', { className: 'muted', text: t('Todavía no has practicado ninguna canción.') })]),
         recordingsSection(attempts, titles),
         warmupSection(attempts),
         exportSection(songs, attempts),
@@ -429,12 +434,12 @@ export function mountProgress(root: HTMLElement, app: AppContext): ViewHandle {
       status.textContent = '';
     } catch (err) {
       if (token !== loadToken) return;
-      status.textContent = `No se pudo cargar el progreso: ${err instanceof Error ? err.message : String(err)}`;
+      status.textContent = t('No se pudo cargar el progreso: {error}', { error: err instanceof Error ? err.message : String(err) });
       status.className = 'error';
     }
   }
 
-  root.replaceChildren(el('h2', { text: 'Progreso' }), status, body);
+  root.replaceChildren(el('h2', { text: t('Progreso') }), status, body);
   return {
     onShow() {
       void refresh();

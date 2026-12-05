@@ -2,6 +2,7 @@ import type { ChordTrialResult, NoteTrialResult, TrialResult } from '../storage'
 import { clearResults, getLatencyMs, hasCalibratedLatency, loadDiagnostic, loadResults } from '../storage';
 import { getSettings } from '../settings';
 import { PHASE1_CHORDS } from '../music/chords';
+import { t } from '../i18n';
 import { el, percentText } from './shared';
 
 const NOTE_TARGET = 0.9;
@@ -18,16 +19,16 @@ function rate(ok: number, total: number): number | null {
 }
 
 function objectiveText(r: number | null, target: number, label: string): string {
-  if (r === null) return `${label}: sin datos (objetivo ≥ ${Math.round(target * 100)} %).`;
+  if (r === null) return t('{label}: sin datos (objetivo ≥ {target} %).', { label, target: Math.round(target * 100) });
   const pct = Math.round(r * 100);
-  if (r >= target) return `${label}: ${pct} %. Objetivo cumplido (≥ ${Math.round(target * 100)} %).`;
-  return `${label}: ${pct} %. Faltan ${Math.round((target - r) * 100)} puntos para ${Math.round(target * 100)} %.`;
+  if (r >= target) return t('{label}: {pct} %. Objetivo cumplido (≥ {target} %).', { label, pct, target: Math.round(target * 100) });
+  return t('{label}: {pct} %. Faltan {points} puntos para {target} %.', { label, pct, points: Math.round((target - r) * 100), target: Math.round(target * 100) });
 }
 
 /** Summary panel: success rates vs Phase-1 targets, confusion counts, export and clear. */
 export function mountResults(root: HTMLElement): ResultsPanel {
   const body = el('div');
-  root.replaceChildren(el('h2', { text: 'Resultados' }), body);
+  root.replaceChildren(el('h2', { text: t('Resultados') }), body);
 
   function render(): void {
     const all: TrialResult[] = loadResults();
@@ -65,46 +66,54 @@ export function mountResults(root: HTMLElement): ResultsPanel {
     body.replaceChildren(
       el('div', { className: 'stat-grid' }, [
         el('div', {}, [
-          el('span', { className: 'label', text: 'Notas' }),
+          el('span', { className: 'label', text: t('Notas') }),
           el('strong', { text: `${noteOk} / ${notes.length} (${percentText(noteOk, notes.length)})` }),
         ]),
         el('div', {}, [
-          el('span', { className: 'label', text: 'Acordes' }),
+          el('span', { className: 'label', text: t('Acordes') }),
           el('strong', { text: `${chordOk} / ${chords.length} (${percentText(chordOk, chords.length)})` }),
         ]),
       ]),
       el('ul', { className: 'objectives' }, [
-        el('li', { text: objectiveText(rate(noteOk, notes.length), NOTE_TARGET, 'Notas') }),
-        el('li', { text: objectiveText(rate(chordOk, chords.length), CHORD_TARGET, 'Acordes') }),
-        el('li', { text: objectiveText(rate(noteRejected, noteTraps.length), TRAP_TARGET, 'Rechazo de trampas (notas)') }),
-        el('li', { text: objectiveText(rate(chordRejected, chordTraps.length), TRAP_TARGET, 'Rechazo de trampas (acordes)') }),
+        el('li', { text: objectiveText(rate(noteOk, notes.length), NOTE_TARGET, t('Notas')) }),
+        el('li', { text: objectiveText(rate(chordOk, chords.length), CHORD_TARGET, t('Acordes')) }),
+        el('li', { text: objectiveText(rate(noteRejected, noteTraps.length), TRAP_TARGET, t('Rechazo de trampas (notas)')) }),
+        el('li', { text: objectiveText(rate(chordRejected, chordTraps.length), TRAP_TARGET, t('Rechazo de trampas (acordes)')) }),
       ]),
       el('p', {
         className: 'muted small',
-        text: `Latencia calibrada: ${hasCalibratedLatency() ? `${getLatencyMs().toFixed(0)} ms` : 'sin calibrar'}. A4 = ${s.a4} Hz, tolerancia ±${s.toleranceCents} cent, umbral ${s.gateMode === 'auto' ? 'automático' : `manual ${s.rmsThreshold}`}, claridad mínima ${s.clarityThreshold}, zumbido ${s.humHz === 'off' ? 'desactivado' : `${s.humHz} Hz`}, margen de acorde ${s.chordMargin}.`,
+        text: t('Latencia calibrada: {latency}. A4 = {a4} Hz, tolerancia ±{cents} cent, umbral {gate}, claridad mínima {clarity}, zumbido {hum}, margen de acorde {margin}.', {
+          latency: hasCalibratedLatency() ? `${getLatencyMs().toFixed(0)} ms` : t('sin calibrar'),
+          a4: s.a4,
+          cents: s.toleranceCents,
+          gate: s.gateMode === 'auto' ? t('automático') : t('manual {v}', { v: s.rmsThreshold }),
+          clarity: s.clarityThreshold,
+          hum: s.humHz === 'off' ? t('desactivado') : `${s.humHz} Hz`,
+          margin: s.chordMargin,
+        }),
       }),
-      el('h3', { text: 'Acordes (protocolo: 5 pruebas por acorde)' }),
+      el('h3', { text: t('Acordes (protocolo: 5 pruebas por acorde)') }),
       el('table', { className: 'table' }, [
         el('thead', {}, [
           el('tr', {}, [
-            el('th', { text: 'Acorde' }),
-            el('th', { text: 'Pruebas' }),
-            el('th', { text: 'Aciertos' }),
-            el('th', { text: 'Confusiones' }),
+            el('th', { text: t('Acorde') }),
+            el('th', { text: t('Pruebas') }),
+            el('th', { text: t('Aciertos') }),
+            el('th', { text: t('Confusiones') }),
           ]),
         ]),
         el('tbody', {}, rows),
       ]),
       el('div', { className: 'row' }, [
-        el('button', { text: 'Exportar JSON', attrs: { type: 'button' } }),
-        el('button', { className: 'danger', text: 'Borrar', attrs: { type: 'button' } }),
+        el('button', { text: t('Exportar JSON'), attrs: { type: 'button' } }),
+        el('button', { className: 'danger', text: t('Borrar'), attrs: { type: 'button' } }),
       ]),
     );
 
     const [exportBtn, clearBtn] = body.querySelectorAll('button');
     exportBtn.addEventListener('click', () => exportJson(all));
     clearBtn.addEventListener('click', () => {
-      if (!window.confirm('¿Borrar todos los resultados guardados? Esta acción no se puede deshacer.')) return;
+      if (!window.confirm(t('¿Borrar todos los resultados guardados? Esta acción no se puede deshacer.'))) return;
       clearResults();
       render();
     });

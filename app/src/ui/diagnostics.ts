@@ -17,6 +17,7 @@ import { midiToName, nearestNote, OPEN_STRING_MIDI, type StringNumber } from '..
 import { verifyNote } from '../music/verify';
 import { getSettings, onSettingsChange, updateSettings } from '../settings';
 import { loadDiagnostic, saveDiagnostic, type DiagnosticResult } from '../storage';
+import { t } from '../i18n';
 import { chooseDevice, el, type AppContext } from './shared';
 
 /** Readings kept for the open-string check (about half a second of frames). */
@@ -28,12 +29,12 @@ const METER_MIN_DB = -80;
 
 const STRINGS: StringNumber[] = [6, 5, 4, 3, 2, 1];
 const STRING_NICK: Record<StringNumber, string> = {
-  6: 'Mi grave',
-  5: 'La',
-  4: 'Re',
-  3: 'Sol',
-  2: 'Si',
-  1: 'Mi agudo',
+  6: t('Mi grave'),
+  5: t('La'),
+  4: t('Re'),
+  3: t('Sol'),
+  2: t('Si'),
+  1: t('Mi agudo'),
 };
 const VERDICT_ICON = { bad: '❌', warn: '⚠', good: '✅' } as const;
 
@@ -116,19 +117,19 @@ export function mountDiagnostics(root: HTMLElement, app: AppContext): void {
   const meters = { raw: null as Meter | null, filt: null as Meter | null };
 
   // ---- DOM ----
-  const deviceSel = el('select', { attrs: { id: 'diag-device', 'aria-label': 'Micrófono' } });
-  const refreshBtn = el('button', { text: 'Actualizar lista', attrs: { type: 'button' } });
+  const deviceSel = el('select', { attrs: { id: 'diag-device', 'aria-label': t('Micrófono') } });
+  const refreshBtn = el('button', { text: t('Actualizar lista'), attrs: { type: 'button' } });
   const deviceMsg = el('p', { className: 'muted small', attrs: { 'aria-live': 'polite' } });
 
-  const rawMeter = makeMeter('Nivel total');
-  const filtMeter = makeMeter('Nivel útil (filtrado)');
+  const rawMeter = makeMeter(t('Nivel total'));
+  const filtMeter = makeMeter(t('Nivel útil (filtrado)'));
   meters.raw = rawMeter.meter;
   meters.filt = filtMeter.meter;
 
-  const silenceBtn = el('button', { text: 'Medir silencio (3 s)', attrs: { type: 'button' } });
+  const silenceBtn = el('button', { text: t('Medir silencio (3 s)'), attrs: { type: 'button' } });
   const guitarBtn = el('button', {
     className: 'primary',
-    text: 'Medir guitarra (toca la 6.ª cuerda al aire, fuerte, una vez)',
+    text: t('Medir guitarra (toca la 6.ª cuerda al aire, fuerte, una vez)'),
     attrs: { type: 'button' },
   });
   silenceBtn.disabled = true;
@@ -142,29 +143,29 @@ export function mountDiagnostics(root: HTMLElement, app: AppContext): void {
 
   const boxes = new Map<StringNumber, HTMLElement>();
   const boxEls = STRINGS.map((s) => {
-    const state = el('span', { className: 'string-state', text: 'pendiente' });
+    const state = el('span', { className: 'string-state', text: t('pendiente') });
     const box = el('div', { className: 'string-box', attrs: { 'data-string': String(s) } }, [
-      el('div', { className: 'string-name', text: `Cuerda ${s} (${STRING_NICK[s]}) — ${midiToName(OPEN_STRING_MIDI[s])}` }),
+      el('div', { className: 'string-name', text: t('Cuerda {s} ({nick}) — {note}', { s, nick: STRING_NICK[s], note: midiToName(OPEN_STRING_MIDI[s]) }) }),
       state,
     ]);
     boxes.set(s, box);
     return box;
   });
   const rawLine = el('p', { className: 'raw-line small', attrs: { 'aria-live': 'off' } });
-  const traceCanvas = el('canvas', { className: 'trace', attrs: { 'aria-label': 'Traza de altura de los últimos 5 segundos' } });
+  const traceCanvas = el('canvas', { className: 'trace', attrs: { 'aria-label': t('Traza de altura de los últimos 5 segundos') } });
   const doneMsg = el('p', { className: 'feedback good' });
-  const resetBtn = el('button', { text: 'Reiniciar cuerdas', attrs: { type: 'button' } });
+  const resetBtn = el('button', { text: t('Reiniciar cuerdas'), attrs: { type: 'button' } });
 
   root.replaceChildren(
-    el('h2', { text: 'Diagnóstico' }),
+    el('h2', { text: t('Diagnóstico') }),
     el('p', {
       className: 'muted',
-      text: 'Antes de practicar, comprueba que la app oye tu guitarra. Primero el paso 1; después el paso 2.',
+      text: t('Antes de practicar, comprueba que la app oye tu guitarra. Primero el paso 1; después el paso 2.'),
     }),
     el('section', { className: 'diag-step' }, [
-      el('h3', { text: 'Paso 1 — ¿Llega sonido?' }),
+      el('h3', { text: t('Paso 1 — ¿Llega sonido?') }),
       el('div', { className: 'row' }, [
-        el('label', { className: 'field-inline' }, [el('span', { className: 'label', text: 'Micrófono' }), deviceSel]),
+        el('label', { className: 'field-inline' }, [el('span', { className: 'label', text: t('Micrófono') }), deviceSel]),
         refreshBtn,
       ]),
       deviceMsg,
@@ -179,8 +180,8 @@ export function mountDiagnostics(root: HTMLElement, app: AppContext): void {
       measures,
     ]),
     el('section', { className: 'diag-step' }, [
-      el('h3', { text: 'Paso 2 — ¿Reconoce las notas?' }),
-      el('p', { className: 'muted small', text: 'Toca cada cuerda al aire, una a una. Se pone verde cuando la app la reconoce.' }),
+      el('h3', { text: t('Paso 2 — ¿Reconoce las notas?') }),
+      el('p', { className: 'muted small', text: t('Toca cada cuerda al aire, una a una. Se pone verde cuando la app la reconoce.') }),
       el('div', { className: 'string-grid' }, boxEls),
       rawLine,
       traceCanvas,
@@ -193,19 +194,19 @@ export function mountDiagnostics(root: HTMLElement, app: AppContext): void {
   async function refreshDevices(): Promise<void> {
     try {
       const list = await MicCapture.listInputs();
-      const options = [el('option', { text: 'Predeterminado del sistema', attrs: { value: '' } })];
+      const options = [el('option', { text: t('Predeterminado del sistema'), attrs: { value: '' } })];
       for (const d of list) options.push(el('option', { text: d.label, attrs: { value: d.deviceId } }));
       deviceSel.replaceChildren(...options);
       deviceSel.value = getSettings().deviceId;
-      deviceMsg.textContent = list.length ? '' : 'No se encontraron micrófonos.';
+      deviceMsg.textContent = list.length ? '' : t('No se encontraron micrófonos.');
     } catch {
-      deviceMsg.textContent = 'No se pudo leer la lista de micrófonos.';
+      deviceMsg.textContent = t('No se pudo leer la lista de micrófonos.');
     }
   }
   refreshBtn.addEventListener('click', () => void refreshDevices());
   deviceSel.addEventListener('change', async () => {
     const err = await chooseDevice(app, deviceSel.value);
-    deviceMsg.textContent = err ?? (mic ? 'Micrófono cambiado.' : 'Se usará al activar el micrófono.');
+    deviceMsg.textContent = err ?? (mic ? t('Micrófono cambiado.') : t('Se usará al activar el micrófono.'));
     void refreshDevices();
   });
   onSettingsChange((s) => {
@@ -219,7 +220,7 @@ export function mountDiagnostics(root: HTMLElement, app: AppContext): void {
     mic = m;
     silenceBtn.disabled = false;
     guitarBtn.disabled = false;
-    step1Msg.textContent = 'Listo. Primero mide el silencio, después toca la guitarra.';
+    step1Msg.textContent = t('Listo. Primero mide el silencio, después toca la guitarra.');
     void refreshDevices();
     m.rawChunks.on((c: ChunkEvent) => feedMeter(rawMeter.meter, dbfs(rmsOf(c.samples))));
     m.chunks.on((c: ChunkEvent) => feedMeter(filtMeter.meter, dbfs(rmsOf(c.samples))));
@@ -241,7 +242,7 @@ export function mountDiagnostics(root: HTMLElement, app: AppContext): void {
     silence = { end: start + SILENCE_S, rms: [], raw: [] };
     silenceBtn.disabled = true;
     guitarBtn.disabled = true;
-    step1Msg.textContent = 'Midiendo silencio… no toques la guitarra.';
+    step1Msg.textContent = t('Midiendo silencio… no toques la guitarra.');
   });
 
   guitarBtn.addEventListener('click', () => {
@@ -249,7 +250,7 @@ export function mountDiagnostics(root: HTMLElement, app: AppContext): void {
     guitar = { start: mic.context.currentTime, rms: [], reasons: [], times: [] };
     silenceBtn.disabled = true;
     guitarBtn.disabled = true;
-    step1Msg.textContent = 'Ahora toca la 6.ª cuerda al aire, fuerte, una vez…';
+    step1Msg.textContent = t('Ahora toca la 6.ª cuerda al aire, fuerte, una vez…');
   });
 
   function finishSilence(run: SilenceRun): void {
@@ -267,14 +268,14 @@ export function mountDiagnostics(root: HTMLElement, app: AppContext): void {
     diag.humDetected = hum.humHz;
     if (hum.humHz !== null) {
       updateSettings({ humHz: hum.humHz });
-      silenceOut.textContent = `Zumbido eléctrico de ${hum.humHz} Hz detectado: se filtra automáticamente.`;
+      silenceOut.textContent = t('Zumbido eléctrico de {hz} Hz detectado: se filtra automáticamente.', { hz: hum.humHz });
     } else {
-      silenceOut.textContent = `Ruido de fondo: ${dbfs(floor).toFixed(1)} dBFS. No se detectó zumbido de red.`;
+      silenceOut.textContent = t('Ruido de fondo: {db} dBFS. No se detectó zumbido de red.', { db: dbfs(floor).toFixed(1) });
     }
     diag.humHz = getSettings().humHz;
-    if (floor <= 0) silenceOut.textContent = 'No llegan datos del micrófono. Revisa el micrófono seleccionado.';
+    if (floor <= 0) silenceOut.textContent = t('No llegan datos del micrófono. Revisa el micrófono seleccionado.');
     persist();
-    step1Msg.textContent = 'Silencio medido. Ahora toca la guitarra.';
+    step1Msg.textContent = t('Silencio medido. Ahora toca la guitarra.');
     if (mic) guitarBtn.disabled = false;
     silenceBtn.disabled = false;
   }
@@ -287,7 +288,7 @@ export function mountDiagnostics(root: HTMLElement, app: AppContext): void {
     const floor = diag.floor ?? quantile(run.rms, 0.1);
     const m = measureGuitar(run.rms, run.reasons, hop, floor);
     if (!m) {
-      step1Msg.textContent = 'No llegaron datos del micrófono. Prueba de nuevo.';
+      step1Msg.textContent = t('No llegaron datos del micrófono. Prueba de nuevo.');
       return;
     }
     const v = verdictOf(m);
@@ -304,10 +305,16 @@ export function mountDiagnostics(root: HTMLElement, app: AppContext): void {
     verdictBox.textContent = `${VERDICT_ICON[v.level]} ${v.title}`;
     verdictNotes.replaceChildren(...v.notes.map((n) => el('li', { text: n })));
     verdictHints.replaceChildren(
-      ...(v.level === 'good' ? [] : [el('li', { className: 'hints-title', text: 'Qué probar:' }), ...DIAGNOSTIC_HINTS.map((h) => el('li', { text: h }))]),
+      ...(v.level === 'good' ? [] : [el('li', { className: 'hints-title', text: t('Qué probar:') }), ...DIAGNOSTIC_HINTS.map((h) => el('li', { text: h }))]),
     );
-    measures.textContent = `Pico ${dbfs(m.peakRms).toFixed(1)} dBFS · SNR ${m.snrDb.toFixed(1)} dB · sustain ${m.sustainS.toFixed(2)} s · con altura ${Math.round(m.pitchedPct * 100)} % (1,5 s tras el golpe)${diag.floor === null ? ' · sin silencio medido: suelo estimado' : ''}.`;
-    step1Msg.textContent = 'Medición de guitarra lista.';
+    measures.textContent = t('Pico {peak} dBFS · SNR {snr} dB · sustain {sustain} s · con altura {pitched} % (1,5 s tras el golpe){noFloor}.', {
+      peak: dbfs(m.peakRms).toFixed(1),
+      snr: m.snrDb.toFixed(1),
+      sustain: m.sustainS.toFixed(2),
+      pitched: Math.round(m.pitchedPct * 100),
+      noFloor: diag.floor === null ? ' · ' + t('sin silencio medido: suelo estimado') : '',
+    });
+    step1Msg.textContent = t('Medición de guitarra lista.');
   }
 
   // ---- Strings ----
@@ -326,10 +333,10 @@ export function mountDiagnostics(root: HTMLElement, app: AppContext): void {
       const ok = diag.stringsDetected.includes(s);
       box.classList.toggle('ok', ok);
       const state = box.querySelector('.string-state');
-      if (state) state.textContent = ok ? 'reconocida' : 'pendiente';
+      if (state) state.textContent = ok ? t('reconocida') : t('pendiente');
     }
     const all = STRINGS.every((s) => diag.stringsDetected.includes(s));
-    doneMsg.textContent = all ? 'Listo: ya puedes pasar a Prueba de notas.' : '';
+    doneMsg.textContent = all ? t('Listo: ya puedes pasar a Prueba de notas.') : '';
   }
 
   resetBtn.addEventListener('click', () => {
@@ -351,9 +358,17 @@ export function mountDiagnostics(root: HTMLElement, app: AppContext): void {
     if (a.raw.freq > 0) {
       const near = nearestNote(a.raw.freq, a4);
       const c = `${near.cents >= 0 ? '+' : ''}${near.cents.toFixed(0)}`;
-      rawLine.textContent = `${a.raw.freq.toFixed(1)} Hz · ${near.name} (${c} cent) · claridad ${a.raw.clarity.toFixed(2)} · RMS ${a.raw.rms.toFixed(4)} · umbral ${gateText} · ${status}`;
+      rawLine.textContent = t('{freq} Hz · {note} ({cents} cent) · claridad {clarity} · RMS {rms} · umbral {gate} · {status}', {
+        freq: a.raw.freq.toFixed(1),
+        note: near.name,
+        cents: c,
+        clarity: a.raw.clarity.toFixed(2),
+        rms: a.raw.rms.toFixed(4),
+        gate: gateText,
+        status,
+      });
     } else {
-      rawLine.textContent = `sin altura · RMS ${a.raw.rms.toFixed(4)} · umbral ${gateText} · ${status}`;
+      rawLine.textContent = t('sin altura · RMS {rms} · umbral {gate} · {status}', { rms: a.raw.rms.toFixed(4), gate: gateText, status });
     }
   }
 
@@ -380,7 +395,7 @@ export function mountDiagnostics(root: HTMLElement, app: AppContext): void {
     }
 
     if (silence) {
-      silenceOut.textContent = `Midiendo silencio… ${Math.max(0, Math.ceil(silence.end - ev.time))} s`;
+      silenceOut.textContent = t('Midiendo silencio… {s} s', { s: Math.max(0, Math.ceil(silence.end - ev.time)) });
       silence.rms.push(a.raw.rms);
       if (ev.time >= silence.end) finishSilence(silence);
     }
@@ -396,7 +411,7 @@ export function mountDiagnostics(root: HTMLElement, app: AppContext): void {
       const enough = ev.time >= g.start + GUITAR_S && ev.time >= peakTime + PITCHED_WINDOW_S;
       const timeout = ev.time >= g.start + GUITAR_S + PITCHED_WINDOW_S;
       if (enough || timeout) finishGuitar(g);
-      else step1Msg.textContent = `Midiendo guitarra… ${Math.max(0, Math.ceil(g.start + GUITAR_S - ev.time))} s`;
+      else step1Msg.textContent = t('Midiendo guitarra… {s} s', { s: Math.max(0, Math.ceil(g.start + GUITAR_S - ev.time)) });
     }
   });
 
@@ -485,6 +500,11 @@ export function mountDiagnostics(root: HTMLElement, app: AppContext): void {
     const v = verdictOf({ snrDb: diag.snrDb, sustainS: diag.sustainS, pitchedPct: diag.pitchedPct });
     verdictBox.className = `verdict verdict-${v.level}`;
     verdictBox.textContent = `${VERDICT_ICON[v.level]} ${v.title}`;
-    measures.textContent = `Última medición (${diag.timestamp.slice(0, 16).replace('T', ' ')}): SNR ${diag.snrDb.toFixed(1)} dB · sustain ${diag.sustainS.toFixed(2)} s · con altura ${Math.round(diag.pitchedPct * 100)} %.`;
+    measures.textContent = t('Última medición ({ts}): SNR {snr} dB · sustain {sustain} s · con altura {pitched} %.', {
+      ts: diag.timestamp.slice(0, 16).replace('T', ' '),
+      snr: diag.snrDb.toFixed(1),
+      sustain: diag.sustainS.toFixed(2),
+      pitched: Math.round(diag.pitchedPct * 100),
+    });
   }
 }

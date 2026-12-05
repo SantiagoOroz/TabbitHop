@@ -3,22 +3,23 @@ import { listAttempts } from '../../db';
 import { readJSON, writeJSON } from '../../storage';
 import { generateWarmup, type WarmupKind, type WarmupResult } from '../../practice/warmup';
 import { gradeLabel } from '../../practice/scoring';
+import { locale, t } from '../../i18n';
 
 const STORAGE_KEY = 'ag.warmup';
 
 const KIND_LABELS: Record<WarmupKind, string> = {
-  escala: 'Escala',
-  arpegios: 'Arpegios',
-  cambios: 'Cambios de acordes',
-  cromatico: 'Cromático 1-2-3-4',
-  mixto: 'Mixto',
+  escala: t('Escala'),
+  arpegios: t('Arpegios'),
+  cambios: t('Cambios de acordes'),
+  cromatico: t('Cromático 1-2-3-4'),
+  mixto: t('Mixto'),
 };
 const KINDS = Object.keys(KIND_LABELS) as WarmupKind[];
 
 const LEVEL_LABELS: Record<1 | 2 | 3, string> = {
-  1: '1 Fácil',
-  2: '2 Medio',
-  3: '3 Difícil',
+  1: t('1 Fácil'),
+  2: t('2 Medio'),
+  3: t('3 Difícil'),
 };
 
 const BPM_MIN = 40;
@@ -98,14 +99,14 @@ export function mountWarmup(root: HTMLElement, app: AppContext): ViewHandle {
 
   const intro = el('p', {
     className: 'warmup-intro',
-    text: 'Calienta 2 a 5 minutos antes de practicar: así se sueltan los dedos sin cansarlos. Toca despacio y sin forzar la mano.',
+    text: t('Calienta 2 a 5 minutos antes de practicar: así se sueltan los dedos sin cansarlos. Toca despacio y sin forzar la mano.'),
   });
 
   // ---- Form
 
   const kindSel = el(
     'select',
-    { attrs: { 'aria-label': 'Tipo de calentamiento' } },
+    { attrs: { 'aria-label': t('Tipo de calentamiento') } },
     KINDS.map((k) => el('option', { text: KIND_LABELS[k], attrs: { value: k } })),
   );
   kindSel.value = form.kind;
@@ -116,7 +117,7 @@ export function mountWarmup(root: HTMLElement, app: AppContext): ViewHandle {
 
   const levelSel = el(
     'select',
-    { attrs: { 'aria-label': 'Nivel' } },
+    { attrs: { 'aria-label': t('Nivel') } },
     ([1, 2, 3] as const).map((l) => el('option', { text: LEVEL_LABELS[l], attrs: { value: String(l) } })),
   );
   levelSel.value = String(form.level);
@@ -136,7 +137,7 @@ export function mountWarmup(root: HTMLElement, app: AppContext): ViewHandle {
   });
 
   const barsIn = el('input', {
-    attrs: { type: 'number', min: String(BARS_MIN), max: String(BARS_MAX), step: '1', 'aria-label': 'Compases' },
+    attrs: { type: 'number', min: String(BARS_MIN), max: String(BARS_MAX), step: '1', 'aria-label': t('Compases') },
   });
   barsIn.value = String(form.bars);
   barsIn.addEventListener('change', () => {
@@ -156,11 +157,11 @@ export function mountWarmup(root: HTMLElement, app: AppContext): ViewHandle {
       el('h3', { text: result.title }),
       el('p', { text: result.description }),
       el('details', { className: 'warmup-text' }, [
-        el('summary', { text: 'Ver texto' }),
+        el('summary', { text: t('Ver texto') }),
         el('pre', { text: result.alphaTex }),
       ]),
       el('div', { className: 'row' }, [
-        button('Tocar con verificación', playCurrent, 'primary'),
+        button(t('Tocar con verificación'), playCurrent, 'primary'),
       ]),
     );
     resultBox.hidden = false;
@@ -173,14 +174,14 @@ export function mountWarmup(root: HTMLElement, app: AppContext): ViewHandle {
   }
 
   const generateBtn = button(
-    'Generar',
+    t('Generar'),
     () => {
       showResult(generate(form.kind, form.bars));
     },
     'primary',
   );
 
-  const quickBtn = button('Rutina rápida (5 min)', () => {
+  const quickBtn = button(t('Rutina rápida (5 min)'), () => {
     openInPractice(generate('mixto', QUICK_BARS));
   });
 
@@ -196,14 +197,14 @@ export function mountWarmup(root: HTMLElement, app: AppContext): ViewHandle {
         .sort((a, b) => b.date - a.date)
         .slice(0, HISTORY_SIZE);
 
-      const body: HTMLElement[] = [el('h3', { text: 'Tus últimos calentamientos' })];
+      const body: HTMLElement[] = [el('h3', { text: t('Tus últimos calentamientos') })];
       if (warmups.length === 0) {
-        body.push(el('p', { className: 'muted', text: 'Todavía no hay calentamientos registrados.' }));
+        body.push(el('p', { className: 'muted', text: t('Todavía no hay calentamientos registrados.') }));
       } else {
         const rows = warmups.map((a) =>
           el('tr', {}, [
-            el('td', { text: new Date(a.date).toLocaleString('es', { dateStyle: 'short', timeStyle: 'short' }) }),
-            el('td', { text: `${a.score.total} · ${gradeLabel(a.score.total)}` }),
+            el('td', { text: new Date(a.date).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' }) }),
+            el('td', { text: `${a.score.total} · ${t(gradeLabel(a.score.total))}` }),
             el('td', { text: `${Math.round(a.speed * 100)} %` }),
           ]),
         );
@@ -211,9 +212,9 @@ export function mountWarmup(root: HTMLElement, app: AppContext): ViewHandle {
           el('table', { className: 'table' }, [
             el('thead', {}, [
               el('tr', {}, [
-                el('th', { text: 'Fecha' }),
-                el('th', { text: 'Puntuación' }),
-                el('th', { text: 'Velocidad' }),
+                el('th', { text: t('Fecha') }),
+                el('th', { text: t('Puntuación') }),
+                el('th', { text: t('Velocidad') }),
               ]),
             ]),
             el('tbody', {}, rows),
@@ -225,7 +226,7 @@ export function mountWarmup(root: HTMLElement, app: AppContext): ViewHandle {
       historyBox.replaceChildren(
         el('p', {
           className: 'error',
-          text: `No se pudo leer el historial: ${err instanceof Error ? err.message : String(err)}`,
+          text: t('No se pudo leer el historial: {error}', { error: err instanceof Error ? err.message : String(err) }),
         }),
       );
     }
@@ -235,10 +236,10 @@ export function mountWarmup(root: HTMLElement, app: AppContext): ViewHandle {
     intro,
     el('div', { className: 'panel' }, [
       el('div', { className: 'warmup-form' }, [
-        field('Tipo', kindSel),
-        field('Nivel', levelSel),
+        field(t('Tipo'), kindSel),
+        field(t('Nivel'), levelSel),
         field('BPM', bpmIn),
-        field('Compases', barsIn),
+        field(t('Compases'), barsIn),
       ]),
       el('div', { className: 'row' }, [generateBtn, quickBtn]),
     ]),

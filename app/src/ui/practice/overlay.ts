@@ -5,6 +5,7 @@
  */
 import type * as alphaTab from '@coderline/alphatab';
 import { heatColor, type BarHeat } from '../../practice/heatmap';
+import { t } from '../../i18n';
 import { el } from '../shared';
 
 export type MarkKind = 'good' | 'warn' | 'bad';
@@ -157,7 +158,11 @@ export class TabOverlay {
       const box = el('div', {
         className: 'pr-heat',
         attrs: {
-          title: `Compás ${i + 1}: ${Math.round(h.rate * 100)} % de fallos (${h.attempts} intentos). Clic para practicarlo.`,
+          title: t('Compás {n}: {pct} % de fallos ({attempts} intentos). Clic para practicarlo.', {
+            n: i + 1,
+            pct: Math.round(h.rate * 100),
+            attempts: h.attempts,
+          }),
         },
       });
       box.style.left = `${r.x}px`;

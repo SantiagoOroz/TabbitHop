@@ -1,5 +1,6 @@
 import type * as alphaTab from '@coderline/alphatab';
 import type { Technique } from '../core/contracts';
+import { t } from '../i18n';
 
 export interface SongProfile {
   /** Number of sounding notes (tied continuations excluded). */
@@ -26,16 +27,16 @@ const TICKS_PER_QUARTER = 960;
 const DENSITY_WINDOW_SEC = 2;
 
 const TECHNIQUE_LABELS: Record<Technique, string> = {
-  hammer: 'hammer-on',
-  pull: 'pull-off',
-  slide: 'slides',
-  bend: 'bends',
-  vibrato: 'vibrato',
-  palmMute: 'palm mute',
-  deadNote: 'notas muertas',
-  harmonic: 'armónicos',
-  tap: 'tapping',
-  letRing: 'let ring',
+  hammer: t('hammer-on'),
+  pull: t('pull-off'),
+  slide: t('slides'),
+  bend: t('bends'),
+  vibrato: t('vibrato'),
+  palmMute: t('palm mute'),
+  deadNote: t('notas muertas'),
+  harmonic: t('armónicos'),
+  tap: t('tapping'),
+  letRing: t('let ring'),
 };
 
 const TECHNIQUE_KEYS = Object.keys(TECHNIQUE_LABELS) as Technique[];
@@ -197,10 +198,10 @@ function summaryLines(p: {
   const used = TECHNIQUE_KEYS.filter((k) => p.techniques[k] > 0).map(
     (k) => `${TECHNIQUE_LABELS[k]} (${p.techniques[k]})`,
   );
-  if (used.length > 0) lines.push(`Usa: ${used.join(', ')}`);
-  lines.push(`Hasta ${p.maxNotesPerSecond.toFixed(1)} notas por segundo`);
-  if (p.usesBarre) lines.push('Tiene cejillas');
-  lines.push(`Tempo ${p.tempoBpm} BPM`);
-  lines.push(`Dificultad ${p.difficulty}/10`);
+  if (used.length > 0) lines.push(t('Usa: {list}', { list: used.join(', ') }));
+  lines.push(t('Hasta {n} notas por segundo', { n: p.maxNotesPerSecond.toFixed(1) }));
+  if (p.usesBarre) lines.push(t('Tiene cejillas'));
+  lines.push(t('Tempo {bpm} BPM', { bpm: p.tempoBpm }));
+  lines.push(t('Dificultad {n}/10', { n: p.difficulty }));
   return lines;
 }

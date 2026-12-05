@@ -1,4 +1,5 @@
 import type { ScoreBreakdown } from '../core/contracts';
+import { t } from '../i18n';
 
 export interface SpeedTrainerOptions {
   /** Speed (percent of song tempo) where the exercise starts. Default 60. */
@@ -86,7 +87,7 @@ export class SpeedTrainer {
           passed,
           newSpeed: this.speed,
           finished: true,
-          message: `¡Objetivo cumplido al ${this.targetPct} %!`,
+          message: t('¡Objetivo cumplido al {pct} %!', { pct: this.targetPct }),
         };
       }
       this.pct = Math.min(this.targetPct, playedPct + this.stepPct);
@@ -94,7 +95,7 @@ export class SpeedTrainer {
         passed,
         newSpeed: this.speed,
         finished: false,
-        message: `¡Limpio! Subo a ${this.pct} %`,
+        message: t('¡Limpio! Subo a {pct} %', { pct: this.pct }),
       };
     }
 
@@ -106,14 +107,14 @@ export class SpeedTrainer {
         passed,
         newSpeed: this.speed,
         finished: false,
-        message: `Bajo a ${this.pct} % para consolidar`,
+        message: t('Bajo a {pct} % para consolidar', { pct: this.pct }),
       };
     }
     return {
       passed,
       newSpeed: this.speed,
       finished: false,
-      message: `Casi: repite a ${playedPct} %`,
+      message: t('Casi: repite a {pct} %', { pct: playedPct }),
     };
   }
 }

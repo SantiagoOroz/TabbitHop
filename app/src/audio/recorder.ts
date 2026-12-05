@@ -2,6 +2,8 @@
  * Take recording (MediaRecorder on a MediaStream) and playback of a recorded take.
  */
 
+import { t } from '../i18n';
+
 /** Container types in order of preference. An empty string means "browser default". */
 const MIME_CANDIDATES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/ogg', 'audio/mp4'];
 
@@ -31,9 +33,9 @@ export class TakeRecorder {
 
   /** Starts recording the stream. Throws if a recording is already running. */
   start(stream: MediaStream): void {
-    if (this.isRecording) throw new Error('Ya hay una grabación en curso.');
+    if (this.isRecording) throw new Error(t('Ya hay una grabación en curso.'));
     if (typeof MediaRecorder === 'undefined') {
-      throw new Error('Este navegador no permite grabar audio.');
+      throw new Error(t('Este navegador no permite grabar audio.'));
     }
     this.mimeType = pickMimeType();
     const recorder = new MediaRecorder(stream, this.mimeType ? { mimeType: this.mimeType } : undefined);
@@ -50,13 +52,13 @@ export class TakeRecorder {
   stop(): Promise<TakeResult> {
     const recorder = this.recorder;
     if (!recorder || recorder.state === 'inactive') {
-      return Promise.reject(new Error('No hay ninguna grabación en curso.'));
+      return Promise.reject(new Error(t('No hay ninguna grabación en curso.')));
     }
     return new Promise<TakeResult>((resolve, reject) => {
       recorder.onerror = (e: Event) => {
         this.recorder = null;
         const detail = (e as Event & { error?: Error }).error?.message;
-        reject(new Error(`Error al grabar${detail ? `: ${detail}` : '.'}`));
+        reject(new Error(detail ? t('Error al grabar: {detail}', { detail }) : t('Error al grabar.')));
       };
       recorder.onstop = () => {
         const mimeType = recorder.mimeType || this.mimeType;
@@ -107,7 +109,7 @@ function playWithContext(blob: Blob, ctx: AudioContext): BlobPlayback {
       source = node;
       node.start();
     } catch {
-      fail(new Error('No se pudo reproducir la grabación.'));
+      fail(new Error(t('No se pudo reproducir la grabación.')));
     }
   })();
   return {
@@ -140,11 +142,11 @@ function playWithElement(blob: Blob): BlobPlayback {
   };
   audio.onerror = () => {
     cleanup();
-    fail(new Error('No se pudo reproducir la grabación.'));
+    fail(new Error(t('No se pudo reproducir la grabación.')));
   };
   void audio.play().catch(() => {
     cleanup();
-    fail(new Error('No se pudo reproducir la grabación.'));
+    fail(new Error(t('No se pudo reproducir la grabación.')));
   });
   return {
     stop() {

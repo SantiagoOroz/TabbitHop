@@ -7,6 +7,7 @@ import { verifyChord, weakDistinctHint } from '../../music/verify';
 import { getSettings } from '../../settings';
 import { getLatencyMs, readJSON, writeJSON } from '../../storage';
 import { el, type AppContext } from '../shared';
+import { t } from '../../i18n';
 import { formatSeconds, requireMic, type TrainerHandle } from './common';
 
 const KEY = 'ag.chordChanges';
@@ -20,7 +21,7 @@ const WINDOW_END_S = 0.4;
 const PRE_FRAMES = 4;
 const PRE_MARGIN_S = 0.05;
 const HISTORY_MAX = 200;
-const HINT = 'Objetivo típico: 30+ cambios por minuto';
+const HINT = t('Objetivo típico: 30+ cambios por minuto');
 
 interface HistoryEntry {
   date: string;
@@ -80,12 +81,12 @@ export function mountChordChanges(root: HTMLElement, app: AppContext): TrainerHa
   let windowRms: number[] = [];
   let frames: Float64Array[] = [];
 
-  const selA = el('select', { attrs: { 'aria-label': 'Acorde A' } });
-  const selB = el('select', { attrs: { 'aria-label': 'Acorde B' } });
+  const selA = el('select', { attrs: { 'aria-label': t('Acorde A') } });
+  const selB = el('select', { attrs: { 'aria-label': t('Acorde B') } });
   for (const sel of [selA, selB]) {
-    const g1 = el('optgroup', { attrs: { label: 'Fase 1' } });
+    const g1 = el('optgroup', { attrs: { label: t('Fase 1') } });
     for (const c of PHASE1_CHORDS) g1.append(el('option', { text: c, attrs: { value: c } }));
-    const g2 = el('optgroup', { attrs: { label: 'Otros' } });
+    const g2 = el('optgroup', { attrs: { label: t('Otros') } });
     for (const c of OTHER_CHORDS) g2.append(el('option', { text: c, attrs: { value: c } }));
     sel.append(g1, g2);
   }
@@ -93,21 +94,26 @@ export function mountChordChanges(root: HTMLElement, app: AppContext): TrainerHa
   selB.value = chordB;
 
   const nowText = el('div', { className: 'target-note', attrs: { 'aria-live': 'polite' } });
-  const nowLabel = el('div', { className: 'target-label', text: 'Toca ahora' });
-  const counter = el('div', { className: 'stats', text: 'Cambios: 0' });
-  const timeLeft = el('div', { className: 'stats', text: `Tiempo: ${formatSeconds(SESSION_S)}` });
+  const nowLabel = el('div', { className: 'target-label', text: t('Toca ahora') });
+  const counter = el('div', { className: 'stats', text: t('Cambios: {n}', { n: 0 }) });
+  const timeLeft = el('div', { className: 'stats', text: t('Tiempo: {time}', { time: formatSeconds(SESSION_S) }) });
   const status = el('div', { className: 'feedback', attrs: { 'aria-live': 'polite' } });
   const result = el('div', { className: 'stats' });
-  const startBtn = el('button', { className: 'primary big-button', text: 'Empezar', attrs: { type: 'button' } });
-  const notice = el('p', { className: 'muted', text: 'Necesita el micrófono: se activará al empezar.' });
+  const startBtn = el('button', { className: 'primary big-button', text: t('Empezar'), attrs: { type: 'button' } });
+  const notice = el('p', { className: 'muted', text: t('Necesita el micrófono: se activará al empezar.') });
 
   root.replaceChildren(
-    el('h2', { text: 'Cambios de acordes (60 s)' }),
+    el('h2', { text: t('Cambios de acordes (60 s)') }),
     el('p', {
       className: 'muted',
-      text: 'Rasguea cada vez que cambie el acorde indicado. Cuenta solo los cambios que la app reconoce.',
+      text: t('Rasguea cada vez que cambie el acorde indicado. Cuenta solo los cambios que la app reconoce.'),
     }),
-    el('div', { className: 'row' }, [el('label', { text: 'Acorde A ' }), selA, el('label', { text: 'Acorde B ' }), selB]),
+    el('div', { className: 'row' }, [
+      el('label', { text: `${t('Acorde A')} ` }),
+      selA,
+      el('label', { text: `${t('Acorde B')} ` }),
+      selB,
+    ]),
     el('div', { className: 'target-card' }, [nowLabel, nowText]),
     el('div', { className: 'row' }, [startBtn]),
     counter,
@@ -130,10 +136,10 @@ export function mountChordChanges(root: HTMLElement, app: AppContext): TrainerHa
   }
 
   function renderIdle(): void {
-    startBtn.textContent = 'Empezar';
-    timeLeft.textContent = `Tiempo: ${formatSeconds(SESSION_S)}`;
+    startBtn.textContent = t('Empezar');
+    timeLeft.textContent = t('Tiempo: {time}', { time: formatSeconds(SESSION_S) });
     showNow(`${chordA} / ${chordB}`);
-    result.textContent = `Mejor para ${pair()}: ${bestFor(loadStore(), pair())} cambios.`;
+    result.textContent = t('Mejor para {pair}: {best} cambios.', { pair: pair(), best: bestFor(loadStore(), pair()) });
   }
 
   function subscribe(m: MicCapture): void {
@@ -182,7 +188,7 @@ export function mountChordChanges(root: HTMLElement, app: AppContext): TrainerHa
     const strum = isRealStrum(windowRms, preRms, currentGate);
     if (!strum.ok) {
       status.className = 'feedback';
-      status.textContent = 'Eso no pareció un rasgueo. Rasguea con fuerza.';
+      status.textContent = t('Eso no pareció un rasgueo. Rasguea con fuerza.');
       return;
     }
     const want = expected();
@@ -191,12 +197,14 @@ export function mountChordChanges(root: HTMLElement, app: AppContext): TrainerHa
       count++;
       expectIdx ^= 1;
       status.className = 'feedback good';
-      status.textContent = `Bien: ${want}`;
-      counter.textContent = `Cambios: ${count}`;
+      status.textContent = t('Bien: {chord}', { chord: want });
+      counter.textContent = t('Cambios: {n}', { n: count });
       showNow(expected());
     } else {
       status.className = 'feedback bad';
-      status.textContent = v.weakDistinct ? weakDistinctHint(want, v.weakDistinct) : `Sonó ${v.scores[0].chord} (toca ${want})`;
+      status.textContent = v.weakDistinct
+        ? weakDistinctHint(want, v.weakDistinct)
+        : t('Sonó {heard} (toca {want})', { heard: v.scores[0].chord, want });
     }
   }
 
@@ -220,36 +228,36 @@ export function mountChordChanges(root: HTMLElement, app: AppContext): TrainerHa
       store.history = [...store.history, { date: new Date().toISOString(), pair: pair(), count }].slice(-HISTORY_MAX);
       writeJSON(KEY, store);
       status.className = 'feedback';
-      status.textContent = `Fin. ${count} cambios por minuto.`;
+      status.textContent = t('Fin. {n} cambios por minuto.', { n: count });
       result.textContent =
         count > prev
-          ? `¡Nuevo récord para ${pair()}! Mejor: ${best} cambios. ${HINT}.`
-          : `Mejor para ${pair()}: ${best} cambios. ${HINT}.`;
+          ? t('¡Nuevo récord para {pair}! Mejor: {best} cambios. {hint}.', { pair: pair(), best, hint: HINT })
+          : t('Mejor para {pair}: {best} cambios. {hint}.', { pair: pair(), best, hint: HINT });
     } else {
       status.className = 'feedback';
-      status.textContent = 'Sesión cancelada.';
+      status.textContent = t('Sesión cancelada.');
       renderIdle();
     }
-    timeLeft.textContent = `Tiempo: ${formatSeconds(0)}`;
+    timeLeft.textContent = t('Tiempo: {time}', { time: formatSeconds(0) });
     showNow('—');
-    startBtn.textContent = 'Empezar';
+    startBtn.textContent = t('Empezar');
   }
 
   async function start(): Promise<void> {
     if (busy || phase !== 'idle') return;
     if (chordA === chordB) {
       status.className = 'feedback bad';
-      status.textContent = 'Elige dos acordes distintos.';
+      status.textContent = t('Elige dos acordes distintos.');
       return;
     }
     status.className = 'feedback';
-    status.textContent = 'Activando el micrófono…';
+    status.textContent = t('Activando el micrófono…');
     busy = true;
     const m = await requireMic(app);
     busy = false;
     if (!m) {
       status.className = 'feedback bad';
-      status.textContent = 'No se pudo activar el micrófono.';
+      status.textContent = t('No se pudo activar el micrófono.');
       return;
     }
     notice.remove();
@@ -257,14 +265,14 @@ export function mountChordChanges(root: HTMLElement, app: AppContext): TrainerHa
     expectIdx = 0;
     capturing = false;
     recentRms = [];
-    counter.textContent = 'Cambios: 0';
+    counter.textContent = t('Cambios: {n}', { n: 0 });
     result.textContent = '';
     subscribe(m);
     phase = 'countdown';
     countdownStart = performance.now();
-    startBtn.textContent = 'Parar';
+    startBtn.textContent = t('Parar');
     showNow(String(COUNTDOWN_S));
-    status.textContent = 'Prepárate…';
+    status.textContent = t('Prepárate…');
     ticker = window.setInterval(tick, TICK_MS);
   }
 
@@ -288,7 +296,7 @@ export function mountChordChanges(root: HTMLElement, app: AppContext): TrainerHa
         end(true);
         return;
       }
-      timeLeft.textContent = `Tiempo: ${formatSeconds(remaining)}`;
+      timeLeft.textContent = t('Tiempo: {time}', { time: formatSeconds(remaining) });
     }
   }
 

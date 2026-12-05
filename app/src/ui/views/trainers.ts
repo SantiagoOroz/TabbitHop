@@ -4,6 +4,7 @@ import { mountMetronome } from '../trainers/metronome';
 import { mountChordChanges } from '../trainers/chordChanges';
 import { mountNoteGame } from '../trainers/noteGame';
 import { mountRhythm } from '../trainers/rhythm';
+import { t } from '../../i18n';
 
 interface TrainerEntry {
   label: string;
@@ -11,10 +12,10 @@ interface TrainerEntry {
 }
 
 const TRAINERS: TrainerEntry[] = [
-  { label: 'Metrónomo', mount: (root) => mountMetronome(root) },
-  { label: 'Cambios de acordes (60 s)', mount: (root, app) => mountChordChanges(root, app) },
-  { label: 'Notas en las cuerdas 6 y 5', mount: (root, app) => mountNoteGame(root, app) },
-  { label: 'Ritmo', mount: (root, app) => mountRhythm(root, app) },
+  { label: t('Metrónomo'), mount: (root) => mountMetronome(root) },
+  { label: t('Cambios de acordes (60 s)'), mount: (root, app) => mountChordChanges(root, app) },
+  { label: t('Notas en las cuerdas 6 y 5'), mount: (root, app) => mountNoteGame(root, app) },
+  { label: t('Ritmo'), mount: (root, app) => mountRhythm(root, app) },
 ];
 
 export function mountTrainers(root: HTMLElement, app: AppContext): ViewHandle {

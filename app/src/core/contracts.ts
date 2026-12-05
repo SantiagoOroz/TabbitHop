@@ -61,6 +61,8 @@ export interface SongRecord {
   semitones: number;
   /** Set for songs imported from a chord sheet (Cifra Club or the built-in list). */
   cifra?: CifraInfo;
+  /** Bookmarked by the user: listed first in Canciones. */
+  favorite?: boolean;
 }
 
 /** Chord sheet data kept with a song: shown next to the tab in Práctica. */

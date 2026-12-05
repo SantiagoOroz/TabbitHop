@@ -10,6 +10,7 @@ import { dueItems, saveReviews, syncReviews, type ReviewItem } from '../../pract
 import { readJSON } from '../../storage';
 import { hopElement, type HopMood } from '../brand';
 import { el, type AppContext, type ViewHandle } from '../shared';
+import { locale, t } from '../../i18n';
 
 interface Step {
   title: string;
@@ -39,7 +40,9 @@ function startOfDay(t: number): number {
 }
 
 function bars(from: number, to: number): string {
-  return from === to ? `compás ${from + 1}` : `compases ${from + 1}–${to + 1}`;
+  return from === to
+    ? t('compás {n}', { n: from + 1 })
+    : t('compases {from}–{to}', { from: from + 1, to: to + 1 });
 }
 
 /** Dates (epoch ms) of chord-change sessions, from the trainer's own storage. */
@@ -78,47 +81,53 @@ export function mountToday(root: HTMLElement, app: AppContext): ViewHandle {
 
     const steps: Step[] = [
       {
-        title: 'Calentamiento',
-        detail: 'escalas o arpegios',
+        title: t('Calentamiento'),
+        detail: t('escalas o arpegios'),
         done: todays.some((a) => a.songId === null),
-        say: 'Primero calentamos los dedos: elige una rutina corta y tócala con verificación.',
+        say: t('Primero calentamos los dedos: elige una rutina corta y tócala con verificación.'),
         go: go('calentamiento'),
       },
       {
-        title: 'Cambios en 60 s',
-        detail: 'dos acordes, un minuto',
+        title: t('Cambios en 60 s'),
+        detail: t('dos acordes, un minuto'),
         done: chordToday,
-        say: 'Ahora un minuto de cambios entre dos acordes. Cuento cada cambio que oigo completo.',
+        say: t('Ahora un minuto de cambios entre dos acordes. Cuento cada cambio que oigo completo.'),
         go: go('entrenadores', { trainer: 1 }),
       },
       review
         ? {
-            title: 'Repaso',
+            title: t('Repaso'),
             detail: `${review.title} · ${bars(review.fromBar, review.toBar)}`,
             done: false,
-            say: `Toca repasar ${review.title} (${bars(review.fromBar, review.toBar)}). Si sale bien, el próximo repaso se aleja.`,
+            say: t('Toca repasar {title} ({bars}). Si sale bien, el próximo repaso se aleja.', {
+              title: review.title,
+              bars: bars(review.fromBar, review.toBar),
+            }),
             go: go('practica', { songId: review.songId, fromBar: review.fromBar, toBar: review.toBar }),
           }
         : {
-            title: 'Repaso',
-            detail: 'nada pendiente hoy',
+            title: t('Repaso'),
+            detail: t('nada pendiente hoy'),
             done: true,
-            say: 'No hay repasos pendientes.',
+            say: t('No hay repasos pendientes.'),
             go: go('progreso'),
           },
       recent?.id !== undefined
         ? {
-            title: 'Tu canción',
+            title: t('Tu canción'),
             detail: recent.title,
             done: todays.some((a) => a.songId === recent.id),
-            say: `Y ahora, tu canción: ${recent.title}. Si cuesta, empieza en "Espera la nota" y baja la velocidad.`,
+            say: t('Y ahora, tu canción: {title}. Si cuesta, empieza en "{mode}" y baja la velocidad.', {
+              title: recent.title,
+              mode: t('Espera la nota'),
+            }),
             go: go('practica', { songId: recent.id }),
           }
         : {
-            title: 'Tu canción',
-            detail: 'agrega una en Canciones',
+            title: t('Tu canción'),
+            detail: t('agrega una en Canciones'),
             done: false,
-            say: 'Todavía no hay canciones. Arrastra una tab o un audio a Canciones, o agrega una de Cifra Club.',
+            say: t('Todavía no hay canciones. Arrastra una tab o un audio a Canciones, o agrega una de Cifra Club.'),
             go: go('biblioteca'),
           },
     ];
@@ -154,11 +163,12 @@ export function mountToday(root: HTMLElement, app: AppContext): ViewHandle {
     steps.forEach((s, i) => {
       const [x, y] = NODES[i];
       const state = s.done ? 'done' : i === current ? 'now' : 'next';
+      const suffix = s.done ? ` (${t('hecho')})` : i === current ? ` (${t('ahora')})` : '';
       const btn = el('button', {
         className: `route-node ${state}`,
         attrs: {
           type: 'button',
-          'aria-label': `${s.title}: ${s.detail}${s.done ? ' (hecho)' : i === current ? ' (ahora)' : ''}`,
+          'aria-label': `${s.title}: ${s.detail}${suffix}`,
         },
       });
       btn.innerHTML =
@@ -182,7 +192,7 @@ export function mountToday(root: HTMLElement, app: AppContext): ViewHandle {
     const allDone = current === -1;
     const at = allDone ? NODES.length - 1 : current;
     const mood: HopMood = allDone ? 'joy' : 'idle';
-    const hop = hopElement(mood, 84, 'Hop, la mascota');
+    const hop = hopElement(mood, 84, t('Hop, la mascota'));
     hop.node.classList.add('route-hop');
     hop.node.style.left = pct(NODES[at][0], VIEW_W);
     hop.node.style.top = pct(NODES[at][1], VIEW_H);
@@ -190,13 +200,13 @@ export function mountToday(root: HTMLElement, app: AppContext): ViewHandle {
 
     const step = steps[at];
     const say = el('div', { className: `say route-say ${at >= 2 ? 'at-left' : 'at-right'}` }, [
-      el('strong', { text: allDone ? '¡Ruta completa!' : `Ahora: ${step.title}` }),
+      el('strong', { text: allDone ? t('¡Ruta completa!') : t('Ahora: {title}', { title: step.title }) }),
       el('p', {
-        text: allDone ? 'Hoy hiciste todos los saltos. Mañana seguimos, saltito a saltito.' : step.say,
+        text: allDone ? t('Hoy hiciste todos los saltos. Mañana seguimos, saltito a saltito.') : step.say,
       }),
     ]);
     if (!allDone) {
-      const start = el('button', { className: 'primary', text: 'Empezar', attrs: { type: 'button' } });
+      const start = el('button', { className: 'primary', text: t('Empezar'), attrs: { type: 'button' } });
       start.addEventListener('click', step.go);
       say.append(start);
     }
@@ -215,18 +225,23 @@ export function mountToday(root: HTMLElement, app: AppContext): ViewHandle {
 
     const dow = (new Date(today).getDay() + 6) % 7; // Monday = 0
     const monday = today - dow * DAY_MS;
-    const names = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    // Single-letter weekday initials, Monday first.
+    const names = [t('L'), t('M'), t('X'), t('J'), t('V'), t('S'), t('D')];
     const days = names.map((n, i) => {
       const d = monday + i * DAY_MS;
       const cls = active.has(d) ? 'on' : d === today ? 'today' : '';
       return el('div', {}, [el('i', { className: cls }), n]);
     });
     return el('div', { className: 'box' }, [
-      el('p', { className: 'k', text: 'Esta semana' }),
+      el('p', { className: 'k', text: t('Esta semana') }),
       el('div', { className: 'week' }, days),
       el('p', {
         className: 'small muted',
-        text: streak > 0 ? `${streak} ${streak === 1 ? 'día seguido' : 'días seguidos'} practicando.` : 'Empieza hoy tu racha.',
+        text: streak > 0
+          ? (streak === 1
+              ? t('{n} día seguido practicando.', { n: streak })
+              : t('{n} días seguidos practicando.', { n: streak }))
+          : t('Empieza hoy tu racha.'),
       }),
     ]);
   }
@@ -234,17 +249,17 @@ export function mountToday(root: HTMLElement, app: AppContext): ViewHandle {
   function reviewBox(due: ReviewItem[]): HTMLElement {
     const list = el('div', { className: 'rev' });
     if (due.length === 0) {
-      list.append(el('p', { className: 'small muted', text: 'Nada que repasar hoy.' }));
+      list.append(el('p', { className: 'small muted', text: t('Nada que repasar hoy.') }));
     }
     for (const item of due.slice(0, 4)) {
       const b = el('button', { className: 'rev-item', attrs: { type: 'button' } }, [
-        el('strong', { text: item.title || 'Canción' }),
-        el('span', { text: `${bars(item.fromBar, item.toBar)} · cada ${item.interval} d` }),
+        el('strong', { text: item.title || t('Canción') }),
+        el('span', { text: t('{bars} · cada {days} d', { bars: bars(item.fromBar, item.toBar), days: item.interval }) }),
       ]);
       b.addEventListener('click', go('practica', { songId: item.songId, fromBar: item.fromBar, toBar: item.toBar }));
       list.append(b);
     }
-    return el('div', { className: 'box' }, [el('p', { className: 'k', text: 'Para repasar' }), list]);
+    return el('div', { className: 'box' }, [el('p', { className: 'k', text: t('Para repasar') }), list]);
   }
 
   function songsBox(songs: SongRecord[], attempts: AttemptRecord[]): HTMLElement {
@@ -258,9 +273,9 @@ export function mountToday(root: HTMLElement, app: AppContext): ViewHandle {
       .slice(0, 3);
     const grid = el('div', { className: 'songs' });
     if (recent.length === 0) {
-      const add = el('button', { className: 'primary', text: 'Ir a Canciones', attrs: { type: 'button' } });
+      const add = el('button', { className: 'primary', text: t('Ir a Canciones'), attrs: { type: 'button' } });
       add.addEventListener('click', go('biblioteca'));
-      grid.append(el('div', { className: 'song-card empty' }, [el('p', { text: 'Aún no hay canciones.' }), add]));
+      grid.append(el('div', { className: 'song-card empty' }, [el('p', { text: t('Aún no hay canciones.') }), add]));
     }
     const tones = ['navy', 'mint', 'sun'];
     recent.forEach((s, i) => {
@@ -268,15 +283,18 @@ export function mountToday(root: HTMLElement, app: AppContext): ViewHandle {
       const bar = el('div', { className: 'bar' }, [el('i')]);
       (bar.firstChild as HTMLElement).style.width = `${score ?? 0}%`;
       const card = el('button', { className: 'song-card', attrs: { type: 'button' } }, [
-        el('span', { className: `cover ${tones[i]}`, text: s.artist || s.folder || 'Canción' }),
+        el('span', { className: `cover ${tones[i]}`, text: s.artist || s.folder || t('Canción') }),
         el('strong', { text: s.title }),
         bar,
-        el('span', { className: 'small muted', text: score === null ? 'sin intentos todavía' : `mejor resultado: ${score}` }),
+        el('span', {
+          className: 'small muted',
+          text: score === null ? t('sin intentos todavía') : t('mejor resultado: {score}', { score }),
+        }),
       ]);
       card.addEventListener('click', go('practica', { songId: s.id }));
       grid.append(card);
     });
-    return el('div', {}, [el('p', { className: 'k', text: 'Tus canciones' }), grid]);
+    return el('div', {}, [el('p', { className: 'k', text: t('Tus canciones') }), grid]);
   }
 
   async function render(): Promise<void> {
@@ -290,10 +308,10 @@ export function mountToday(root: HTMLElement, app: AppContext): ViewHandle {
     const steps = buildSteps(songs, attempts, due);
     const doneCount = steps.filter((s) => s.done).length;
 
-    const date = new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+    const date = new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
     const head = el('div', { className: 'today-head' }, [
-      el('div', {}, [el('p', { className: 'muted', text: date }), el('h2', { text: 'Tu ruta de hoy' })]),
-      el('span', { className: 'chip', text: `${doneCount} de ${steps.length} saltos` }),
+      el('div', {}, [el('p', { className: 'muted', text: date }), el('h2', { text: t('Tu ruta de hoy') })]),
+      el('span', { className: 'chip', text: t('{done} de {total} saltos', { done: doneCount, total: steps.length }) }),
     ]);
 
     const mainCol = el('div', { className: 'today-main' }, [head, routeBox(steps), songsBox(songs, attempts)]);
@@ -305,7 +323,7 @@ export function mountToday(root: HTMLElement, app: AppContext): ViewHandle {
     onShow(): void {
       void render().catch((err: unknown) => {
         root.replaceChildren(
-          el('p', { className: 'error', text: `No se pudo cargar la ruta: ${err instanceof Error ? err.message : String(err)}` }),
+          el('p', { className: 'error', text: t('No se pudo cargar la ruta: {error}', { error: err instanceof Error ? err.message : String(err) }) }),
         );
       });
     },

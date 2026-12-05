@@ -4,6 +4,7 @@
  * so the ribbon, the sync points and the metronome follow the video's clock.
  */
 import { Emitter } from './emitter';
+import { t } from '../i18n';
 
 interface YTPlayer {
   playVideo(): void;
@@ -40,7 +41,7 @@ function loadApi(): Promise<YTApi> {
     s.src = 'https://www.youtube.com/iframe_api';
     s.onerror = () => {
       apiPromise = null;
-      reject(new Error('No se pudo cargar el reproductor de YouTube (¿sin internet?).'));
+      reject(new Error(t('No se pudo cargar el reproductor de YouTube (¿sin internet?).')));
     };
     document.head.append(s);
   });
@@ -86,7 +87,7 @@ export class YouTubeStem {
     const mount = document.createElement('div');
     host.replaceChildren(mount);
     await new Promise<void>((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error('El video de YouTube no respondió.')), 15000);
+      const timeout = setTimeout(() => reject(new Error(t('El video de YouTube no respondió.'))), 15000);
       me.player = new yt.Player(mount, {
         videoId,
         width: '100%',
@@ -100,7 +101,7 @@ export class YouTubeStem {
           },
           onError: () => {
             clearTimeout(timeout);
-            reject(new Error('YouTube no permite reproducir este video aquí. Prueba con otro link.'));
+            reject(new Error(t('YouTube no permite reproducir este video aquí. Prueba con otro link.')));
           },
           onStateChange: (e: { data: number }) => {
             if (e.data === 0) {

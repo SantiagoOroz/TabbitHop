@@ -6,6 +6,7 @@ import { isRealStrum } from '../music/strum';
 import { verifyChord, weakDistinctHint } from '../music/verify';
 import { getSettings } from '../settings';
 import { appendResult, getLatencyMs, loadResults, type ChordTrialResult } from '../storage';
+import { t } from '../i18n';
 import { el, percentText, randomItem, type AppContext } from './shared';
 
 /** Chroma is averaged over frames whose centre lies 150-400 ms after the (corrected) onset. */
@@ -68,7 +69,7 @@ export function mountChordTest(root: HTMLElement, app: AppContext): void {
 
   const results = loadResults().filter((r): r is ChordTrialResult => r.kind === 'chord');
 
-  const label = el('div', { className: 'target-label', text: 'Acorde objetivo' });
+  const label = el('div', { className: 'target-label', text: t('Acorde objetivo') });
   const chordName = el('div', { className: 'target-note' });
   const trapHint = el('div', { className: 'muted' });
   const diagram = el('pre', { className: 'diagram' });
@@ -77,27 +78,27 @@ export function mountChordTest(root: HTMLElement, app: AppContext): void {
   const stats = el('div', { className: 'stats' });
   const trapStats = el('div', { className: 'stats' });
   const perChord = el('div', { className: 'per-chord muted' });
-  const skip = el('button', { text: 'Siguiente', attrs: { type: 'button' } });
+  const skip = el('button', { text: t('Siguiente'), attrs: { type: 'button' } });
   skip.disabled = true;
   const trap = el('input', { attrs: { type: 'checkbox', id: 'trap-chords' } });
   trap.addEventListener('change', () => {
     trapMode = trap.checked;
     next();
   });
-  const notice = el('p', { className: 'muted', text: 'Activa el micrófono para empezar.' });
+  const notice = el('p', { className: 'muted', text: t('Activa el micrófono para empezar.') });
 
   root.replaceChildren(
-    el('h2', { text: 'Prueba de acordes' }),
+    el('h2', { text: t('Prueba de acordes') }),
     el('p', {
       className: 'muted',
-      text: 'Toca el acorde con rasgueo limpio cuando aparezca "Esperando el golpe…". Se ignora el primer segundo (para no oír el clic del botón) y los golpes débiles o el ruido.',
+      text: t('Toca el acorde con rasgueo limpio cuando aparezca "Esperando el golpe…". Se ignora el primer segundo (para no oír el clic del botón) y los golpes débiles o el ruido.'),
     }),
     el('div', { className: 'target-card' }, [label, chordName, trapHint, diagram]),
     status,
     ranking,
     el('div', { className: 'row' }, [
       skip,
-      el('label', { className: 'check' }, [trap, ' Modo trampa: tocaré otra cosa a propósito']),
+      el('label', { className: 'check' }, [trap, ' ' + t('Modo trampa: tocaré otra cosa a propósito')]),
     ]),
     stats,
     trapStats,
@@ -109,17 +110,22 @@ export function mountChordTest(root: HTMLElement, app: AppContext): void {
     const plain = results.filter((r) => !r.trap);
     const okCount = plain.filter((r) => r.ok).length;
     const total = plain.length;
-    stats.textContent = `Aciertos: ${okCount} de ${total} (${percentText(okCount, total)}). Objetivo ≥ 80 %.`;
+    stats.textContent = t('Aciertos: {ok} de {total} ({pct}). Objetivo ≥ 80 %.', { ok: okCount, total, pct: percentText(okCount, total) });
     const counts = PHASE1_CHORDS.map((c) => {
       const mine = plain.filter((r) => r.target === c);
       const ok = mine.filter((r) => r.ok).length;
       return `${c} ${ok}/${Math.min(mine.length, PROTOCOL_TRIALS_PER_CHORD)}`;
     });
-    perChord.textContent = `Protocolo (5 por acorde): ${counts.join(' · ')}`;
+    perChord.textContent = t('Protocolo (5 por acorde): {counts}', { counts: counts.join(' · ') });
 
     const traps = results.filter((r) => r.trap);
     const rejected = traps.filter((r) => !r.ok).length;
-    trapStats.textContent = `Rechazo de trampas: ${rejected} de ${traps.length} (${percentText(rejected, traps.length)}). Objetivo ≥ ${Math.round(TRAP_TARGET * 100)} %.`;
+    trapStats.textContent = t('Rechazo de trampas: {rejected} de {total} ({pct}). Objetivo ≥ {target} %.', {
+      rejected,
+      total: traps.length,
+      pct: percentText(rejected, traps.length),
+      target: Math.round(TRAP_TARGET * 100),
+    });
   }
 
   /** (Re)starts the 8 s hint shown while nothing is detected. */
@@ -127,7 +133,7 @@ export function mountChordTest(root: HTMLElement, app: AppContext): void {
     clearTimeout(hintTimer);
     hintTimer = window.setTimeout(() => {
       if (phase === 'waiting') {
-        status.textContent = 'No detecto golpes. Revisa el micrófono, sube el volumen y toca más fuerte.';
+        status.textContent = t('No detecto golpes. Revisa el micrófono, sube el volumen y toca más fuerte.');
       }
     }, 8000);
   }
@@ -138,19 +144,19 @@ export function mountChordTest(root: HTMLElement, app: AppContext): void {
     trapTrial = trapMode;
     chordName.textContent = c;
     trapHint.textContent = trapTrial
-      ? `Trampa: toca a propósito ${mostSimilarChord(c)}. La app debe rechazarlo.`
+      ? t('Trampa: toca a propósito {chord}. La app debe rechazarlo.', { chord: mostSimilarChord(c) })
       : '';
     diagram.textContent = chordDiagram(c);
     ranking.replaceChildren();
     status.className = 'feedback';
-    status.textContent = 'Preparando…';
+    status.textContent = t('Preparando…');
     skip.disabled = true;
     phase = 'waiting';
     recentRms = [];
     armedAt = (mic ? mic.context.currentTime : 0) + ARM_DELAY_S;
     clearTimeout(armTextTimer);
     armTextTimer = window.setTimeout(() => {
-      if (phase === 'waiting') status.textContent = 'Esperando el golpe…';
+      if (phase === 'waiting') status.textContent = t('Esperando el golpe…');
     }, ARM_DELAY_S * 1000);
     armHintTimer();
   }
@@ -164,7 +170,7 @@ export function mountChordTest(root: HTMLElement, app: AppContext): void {
     clearTimeout(hintTimer);
     const { chordMargin } = getSettings();
     if (frames.length === 0) {
-      status.textContent = 'No se capturó audio suficiente. Repite el golpe.';
+      status.textContent = t('No se capturó audio suficiente. Repite el golpe.');
       phase = 'waiting';
       armedAt = (mic ? mic.context.currentTime : 0) + ARM_DELAY_S;
       return;
@@ -177,8 +183,8 @@ export function mountChordTest(root: HTMLElement, app: AppContext): void {
       status.className = 'feedback';
       status.textContent =
         strum.reason === 'no-attack'
-          ? 'No detecté un golpe nuevo. Apaga las cuerdas y rasguea de nuevo.'
-          : 'Eso no pareció un rasgueo (muy débil o ruido). Toca el acorde con fuerza.';
+          ? t('No detecté un golpe nuevo. Apaga las cuerdas y rasguea de nuevo.')
+          : t('Eso no pareció un rasgueo (muy débil o ruido). Toca el acorde con fuerza.');
       armHintTimer();
       return;
     }
@@ -197,19 +203,19 @@ export function mountChordTest(root: HTMLElement, app: AppContext): void {
       trap: trapTrial,
     };
     results.push(record);
-    if (!appendResult(record)) notice.textContent = 'No se pudo guardar el resultado (almacenamiento bloqueado).';
+    if (!appendResult(record)) notice.textContent = t('No se pudo guardar el resultado (almacenamiento bloqueado).');
 
     if (trapTrial) {
       // In a trap trial the correct outcome is rejection.
       status.className = `feedback ${v.ok ? 'bad' : 'good'}`;
       status.textContent = v.ok
-        ? `Falso positivo: la app lo aceptó. Esperado ${target} (puesto ${v.rank}), tocaste la trampa`
-        : `Bien: la app lo rechazó. Esperado ${target}, mejor candidato ${top.chord}`;
+        ? t('Falso positivo: la app lo aceptó. Esperado {target} (puesto {rank}), tocaste la trampa', { target, rank: v.rank })
+        : t('Bien: la app lo rechazó. Esperado {target}, mejor candidato {top}', { target, top: top.chord });
     } else {
       status.className = `feedback ${v.ok ? 'good' : 'bad'}`;
       status.textContent = v.ok
-        ? `Correcto: ${target} (puesto ${v.rank}, margen aceptado ${chordMargin})`
-        : `Fallo: esperado ${target}, mejor candidato ${top.chord}${v.weakDistinct ? `. ${weakDistinctHint(target, v.weakDistinct)}` : ''}`;
+        ? t('Correcto: {target} (puesto {rank}, margen aceptado {margin})', { target, rank: v.rank, margin: chordMargin })
+        : t('Fallo: esperado {target}, mejor candidato {top}', { target, top: top.chord }) + (v.weakDistinct ? `. ${weakDistinctHint(target, v.weakDistinct)}` : '');
     }
     ranking.replaceChildren(
       ...v.scores.slice(0, 3).map((s) =>
@@ -229,10 +235,10 @@ export function mountChordTest(root: HTMLElement, app: AppContext): void {
     mic = m;
     notice.remove();
     skip.disabled = false;
-    m.onsets.on((t) => {
-      if (phase !== 'waiting' || t < armedAt) return;
+    m.onsets.on((time) => {
+      if (phase !== 'waiting' || time < armedAt) return;
       // Calibrated input latency: the onset happened earlier than it was detected.
-      onsetCorrected = t - getLatencyMs() / 1000;
+      onsetCorrected = time - getLatencyMs() / 1000;
       preRms = recentRms
         .filter((f) => f.centre < onsetCorrected - PRE_MARGIN_S)
         .map((f) => f.rms);
@@ -240,7 +246,7 @@ export function mountChordTest(root: HTMLElement, app: AppContext): void {
       windowRms = [];
       phase = 'capturing';
       status.className = 'feedback';
-      status.textContent = 'Analizando…';
+      status.textContent = t('Analizando…');
     });
     m.frames.on((frame) => {
       const centre = frame.time - (FRAME_SIZE - 1) / 2 / m.sampleRate;

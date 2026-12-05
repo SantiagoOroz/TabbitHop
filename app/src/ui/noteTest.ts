@@ -4,6 +4,7 @@ import { fretToMidi, midiToName, openStringName, type StringNumber } from '../mu
 import { verifyNote } from '../music/verify';
 import { getSettings, onSettingsChange, updateSettings } from '../settings';
 import { appendResult, getLatencyMs, loadResults, type NoteTrialResult } from '../storage';
+import { t } from '../i18n';
 import { el, percentText, randomInt, signed, type AppContext } from './shared';
 
 const TIMEOUT_S = 10;
@@ -47,7 +48,7 @@ export function mountNoteTest(root: HTMLElement, app: AppContext): void {
   const feedback = el('div', { className: 'feedback', attrs: { 'aria-live': 'polite' } });
   const stats = el('div', { className: 'stats' });
   const trapStats = el('div', { className: 'stats' });
-  const nextBtn = el('button', { text: 'Siguiente', attrs: { type: 'button' } });
+  const nextBtn = el('button', { text: t('Siguiente'), attrs: { type: 'button' } });
   nextBtn.disabled = true;
   const auto = el('input', { attrs: { type: 'checkbox', id: 'auto-notes' } });
   auto.checked = getSettings().autoAdvance;
@@ -64,28 +65,28 @@ export function mountNoteTest(root: HTMLElement, app: AppContext): void {
       showTarget();
     }
   });
-  const notice = el('p', { className: 'muted', text: 'Activa el micrófono para empezar.' });
+  const notice = el('p', { className: 'muted', text: t('Activa el micrófono para empezar.') });
 
   root.replaceChildren(
-    el('h2', { text: 'Prueba de notas' }),
+    el('h2', { text: t('Prueba de notas') }),
     el('p', {
       className: 'muted',
-      text: `Toca la cuerda y el traste indicados. Acierto = 3 lecturas seguidas dentro de la tolerancia de Ajustes. Límite ${TIMEOUT_S} s.`,
+      text: t('Toca la cuerda y el traste indicados. Acierto = 3 lecturas seguidas dentro de la tolerancia de Ajustes. Límite {s} s.', { s: TIMEOUT_S }),
     }),
     el('div', { className: 'target-card' }, [targetLabel, targetNote, trapHint]),
     feedback,
     el('div', { className: 'row' }, [
       nextBtn,
-      el('label', { className: 'check' }, [auto, ' Avanzar automáticamente']),
-      el('label', { className: 'check' }, [trap, ' Modo trampa: tocaré otra cosa a propósito']),
+      el('label', { className: 'check' }, [auto, ' ' + t('Avanzar automáticamente')]),
+      el('label', { className: 'check' }, [trap, ' ' + t('Modo trampa: tocaré otra cosa a propósito')]),
     ]),
     stats,
     trapStats,
     notice,
   );
 
-  function describe(t: Target): string {
-    return `Cuerda ${t.string} (${openStringName(t.string)}), traste ${t.fret}`;
+  function describe(tg: Target): string {
+    return t('Cuerda {string} ({name}), traste {fret}', { string: tg.string, name: openStringName(tg.string), fret: tg.fret });
   }
 
   /** The wrong note to play in trap mode: one semitone above, same string. */
@@ -97,11 +98,22 @@ export function mountNoteTest(root: HTMLElement, app: AppContext): void {
     const plain = results.filter((r) => !r.trap);
     const okCount = plain.filter((r) => r.ok).length;
     const total = plain.length;
-    stats.textContent = `Aciertos: ${okCount} de ${total} (${percentText(okCount, total)}). Protocolo: ${Math.min(total, PROTOCOL_TRIALS)} / ${PROTOCOL_TRIALS} pruebas, objetivo ≥ 90 %.`;
+    stats.textContent = t('Aciertos: {ok} de {total} ({pct}). Protocolo: {done} / {protocol} pruebas, objetivo ≥ 90 %.', {
+      ok: okCount,
+      total,
+      pct: percentText(okCount, total),
+      done: Math.min(total, PROTOCOL_TRIALS),
+      protocol: PROTOCOL_TRIALS,
+    });
 
     const traps = results.filter((r) => r.trap);
     const rejected = traps.filter((r) => !r.ok).length;
-    trapStats.textContent = `Rechazo de trampas: ${rejected} de ${traps.length} (${percentText(rejected, traps.length)}). Objetivo ≥ ${Math.round(TRAP_TARGET * 100)} %.`;
+    trapStats.textContent = t('Rechazo de trampas: {rejected} de {total} ({pct}). Objetivo ≥ {target} %.', {
+      rejected,
+      total: traps.length,
+      pct: percentText(rejected, traps.length),
+      target: Math.round(TRAP_TARGET * 100),
+    });
   }
 
   function showTarget(): void {
@@ -109,12 +121,12 @@ export function mountNoteTest(root: HTMLElement, app: AppContext): void {
     targetNote.textContent = target.name;
     if (trapTrial) {
       const w = trapNote(target);
-      trapHint.textContent = `Trampa: toca a propósito cuerda ${w.string}, traste ${w.fret} (${w.name}). La app debe rechazarla.`;
+      trapHint.textContent = t('Trampa: toca a propósito cuerda {string}, traste {fret} ({name}). La app debe rechazarla.', { string: w.string, fret: w.fret, name: w.name });
     } else {
       trapHint.textContent = '';
     }
     feedback.className = 'feedback';
-    feedback.textContent = 'Toca la nota…';
+    feedback.textContent = t('Toca la nota…');
     nextBtn.disabled = !mic;
   }
 
@@ -153,26 +165,26 @@ export function mountNoteTest(root: HTMLElement, app: AppContext): void {
       trap: trapTrial,
     };
     results.push(record);
-    if (!appendResult(record)) notice.textContent = 'No se pudo guardar el resultado (almacenamiento bloqueado).';
+    if (!appendResult(record)) notice.textContent = t('No se pudo guardar el resultado (almacenamiento bloqueado).');
 
     if (trapTrial) {
       // In a trap trial the correct outcome is rejection.
       feedback.className = `feedback ${ok ? 'bad' : 'good'}`;
       if (ok) {
-        feedback.textContent = `Falso positivo: la app lo aceptó. Esperada ${target.name}, tocaste la trampa (${signed(v.cents ?? 0)} cent)`;
+        feedback.textContent = t('Falso positivo: la app lo aceptó. Esperada {name}, tocaste la trampa ({cents} cent)', { name: target.name, cents: signed(v.cents ?? 0) });
       } else {
         feedback.textContent = detectedName === null
-          ? `Bien: la app lo rechazó (sin detección en ${TIMEOUT_S} s). Esperada ${target.name}`
-          : `Bien: la app lo rechazó. Esperada ${target.name}, detectada ${detectedName}`;
+          ? t('Bien: la app lo rechazó (sin detección en {s} s). Esperada {name}', { s: TIMEOUT_S, name: target.name })
+          : t('Bien: la app lo rechazó. Esperada {name}, detectada {detected}', { name: target.name, detected: detectedName });
       }
     } else {
       feedback.className = `feedback ${ok ? 'good' : 'bad'}`;
       if (ok) {
-        feedback.textContent = `Correcto: ${target.name} (${signed(v.cents ?? 0)} cent), ${Math.round(reactionMs ?? 0)} ms`;
+        feedback.textContent = t('Correcto: {name} ({cents} cent), {ms} ms', { name: target.name, cents: signed(v.cents ?? 0), ms: Math.round(reactionMs ?? 0) });
       } else if (detectedName === null) {
-        feedback.textContent = `Sin detección en ${TIMEOUT_S} s. Esperada: ${target.name}`;
+        feedback.textContent = t('Sin detección en {s} s. Esperada: {name}', { s: TIMEOUT_S, name: target.name });
       } else {
-        feedback.textContent = `Incorrecto. Esperada ${target.name}, detectada ${detectedName} (${signed(v.cents ?? 0)} cent)`;
+        feedback.textContent = t('Incorrecto. Esperada {name}, detectada {detected} ({cents} cent)', { name: target.name, detected: detectedName, cents: signed(v.cents ?? 0) });
       }
     }
     renderStats();

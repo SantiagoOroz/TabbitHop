@@ -5,6 +5,7 @@ import { averageChroma } from '../dsp/chroma';
 import { ALL_CHORDS, rankChords } from '../music/chords';
 import { nearestNote } from '../music/notes';
 import { getSettings } from '../settings';
+import { t } from '../i18n';
 import { el } from './shared';
 
 const SMOOTHING = 5;
@@ -19,10 +20,10 @@ const CHORD_MIN_SCORE = 0.75;
 
 /** Muted text shown instead of a note when there is no valid reading. */
 const REASON_HINT: Record<PitchReason, string> = {
-  ok: 'Toca una cuerda',
-  quiet: 'nivel muy bajo',
-  unclear: 'lectura poco clara',
-  range: 'fuera de rango',
+  ok: t('Toca una cuerda'),
+  quiet: t('nivel muy bajo'),
+  unclear: t('lectura poco clara'),
+  range: t('fuera de rango'),
 };
 
 /** Fixed top bar: note name, cents needle (-50..+50), green when within +-5 cents. */
@@ -44,11 +45,11 @@ export class TunerBar {
 
   constructor(root: HTMLElement) {
     this.root = root;
-    this.chordEl = el('div', { className: 'tuner-chord', text: 'Acorde: —' });
+    this.chordEl = el('div', { className: 'tuner-chord', text: t('Acorde: —') });
     this.noteEl = el('div', { className: 'tuner-note', text: '—' });
     this.freqEl = el('div', { className: 'tuner-freq', text: '' });
     this.centsEl = el('div', { className: 'tuner-cents', text: '' });
-    this.statusEl = el('div', { className: 'tuner-status', text: 'Micrófono inactivo' });
+    this.statusEl = el('div', { className: 'tuner-status', text: t('Micrófono inactivo') });
     this.needleEl = el('div', { className: 'tuner-needle' });
     this.levelFill = el('div', { className: 'tuner-level-fill' });
     const track = el('div', { className: 'tuner-track', attrs: { 'aria-hidden': 'true' } }, [
@@ -57,7 +58,7 @@ export class TunerBar {
     ]);
     const level = el('div', {
       className: 'tuner-level',
-      attrs: { 'aria-hidden': 'true', title: 'Nivel de entrada (filtrado)' },
+      attrs: { 'aria-hidden': 'true', title: t('Nivel de entrada (filtrado)') },
     }, [this.levelFill]);
     root.replaceChildren(
       el('div', { className: 'tuner-info' }, [this.noteEl, this.freqEl, this.centsEl, this.chordEl]),
@@ -100,7 +101,7 @@ export class TunerBar {
     if (chroma === null) {
       if (++this.quietFrames >= CHORD_HOLD_FRAMES) {
         this.chromaHistory.length = 0;
-        this.chordEl.textContent = 'Acorde: —';
+        this.chordEl.textContent = t('Acorde: —');
         this.chordEl.classList.remove('active');
       }
       return;
@@ -110,8 +111,8 @@ export class TunerBar {
     if (this.chromaHistory.length > CHORD_SMOOTHING) this.chromaHistory.shift();
     const [best] = rankChords(averageChroma(this.chromaHistory), ALL_CHORDS);
     const sure = best.score >= CHORD_MIN_SCORE;
-    this.chordEl.textContent = sure ? `Acorde: ${best.chord}` : 'Acorde: ?';
-    this.chordEl.title = `Mejor coincidencia ${best.chord} (${best.score.toFixed(2)})`;
+    this.chordEl.textContent = sure ? t('Acorde: {chord}', { chord: best.chord }) : t('Acorde: ?');
+    this.chordEl.title = t('Mejor coincidencia {chord} ({score})', { chord: best.chord, score: best.score.toFixed(2) });
     this.chordEl.classList.toggle('active', sure);
   }
 
@@ -128,7 +129,7 @@ export class TunerBar {
     const clamped = Math.max(-50, Math.min(50, note.cents));
     this.noteEl.textContent = note.name;
     this.freqEl.textContent = `${freq.toFixed(1)} Hz`;
-    this.centsEl.textContent = `${note.cents >= 0 ? '+' : ''}${note.cents.toFixed(0)} cent`;
+    this.centsEl.textContent = t('{cents} cent', { cents: `${note.cents >= 0 ? '+' : ''}${note.cents.toFixed(0)}` });
     this.needleEl.style.left = `${50 + clamped}%`;
     this.needleEl.classList.remove('idle');
   }
