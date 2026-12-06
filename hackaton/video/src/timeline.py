@@ -9,7 +9,7 @@ _vd = json.loads((B / 'voice_durations.json').read_text()) if (B / 'voice_durati
 # moves scene: the Under the Bridge recording plays from its start at this scene time, so its real hammer-ons (7.6, 14.6 and
 # 21.6 s into the recording) sound exactly when the scene marks them (mix.py and mg.html use the same offset).
 MOVES_BED_AT = 0.3
-MOVES_SRC0 = 6.31   # second of the recording heard at that moment: its hammer-on at 21.61 s lands at scene time 15.6
+MOVES_SRC0 = 8.41   # second of the recording heard at that moment: its hammer-on at 21.61 s lands at scene time 13.5
 
 VOICE_AT = {'logo': 1.75}   # the voice says "Tabbit Hop" as the letters pop in
 

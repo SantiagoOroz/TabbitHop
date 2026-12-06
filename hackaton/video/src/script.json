@@ -17,7 +17,7 @@
  },
  {
   "id": "n_practice",
-  "text": "In Practice, the chords scroll across the stage with the lyrics right under them, in case you want to sing along. Slow a song down to a quarter of its speed without chipmunk voices, shift the pitch, loop the bars you struggle with, and choose a mode: play along with the track, a speed trainer that speeds up as you get cleaner, or listen and follow."
+  "text": "In Practice, the chords scroll across the stage with the lyrics right under them, so you can sing along. Slow a song down to a quarter of its speed without chipmunk voices, shift the pitch, loop the bars you struggle with, and choose a mode: play along with the track, a speed trainer that speeds up as you get cleaner, or listen and follow."
  },
  {
   "id": "n_wait",
@@ -29,7 +29,7 @@
  },
  {
   "id": "n_moves",
-  "text": "Tabs ask for more than notes. Hammer-ons, pull-offs, slides, bends and vibrato appear as little pictures, and each one turns green when TabbitHop hears the move. It follows one note at a time, not strummed chords, and in a real recording it found the same hammer-on in every phrase."
+  "text": "Tabs ask for more than notes. Hammer-ons, pull-offs, slides, bends and vibrato show up as pictures, and each one turns green when TabbitHop hears the move. It follows single-note lines, and finds them phrase after phrase."
  },
  {
   "id": "n_warm",
@@ -53,7 +53,7 @@
  },
  {
   "id": "n_why",
-  "text": "Why TabbitHop? The apps that listen to you play, like Rocksmith Plus and Yousician, are paid subscriptions built around their own catalogs. Guitar Pro and Moises are paid too. TabbitHop is free and open source. It runs in your browser, with no account. It works with the songs you choose, from a simple chord sheet to Guitar Pro files. It waits for you, shows the exact bars where you stumble, and plans your practice every day. And it is honest about its limits: on real acoustic guitar recordings, it recognized eighty-two percent of the chords. That is our honest number."
+  "text": "Why TabbitHop? The apps that listen to you play, like Rocksmith Plus and Yousician, are paid subscriptions built around their own catalogs. Guitar Pro and Moises are paid too. TabbitHop is free and open source. It runs in your browser, with no account. It works with the songs you choose, from chord sheets to Guitar Pro files. It waits for you, shows the exact bars where you stumble, and plans your practice every day. And its accuracy is measured: on acoustic guitar recordings it recognizes eighty-two percent of the chords."
  },
  {
   "id": "n_outro",

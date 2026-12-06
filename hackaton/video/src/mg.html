@@ -266,7 +266,7 @@ const scenes={};
   {const k=eb(seg(t,9.7,10.4));const e=$('te_priv');e.style.opacity=C(k*2);e.style.transform=`translateY(${(1-k)*30}px) scale(${.96+.04*k})`}
   // offline helper
   {const k=eo(seg(t,13.0,13.8));const e=$('te_off');e.style.opacity=k;e.style.transform=`translateY(${(1-k)*40}px)`;
-   const sh=$('te_c1'),sh2=$('te_c2'),sh3=$('te_c3');const dim=seg(t,13.0,14.0);[sh,sh2,sh3].forEach(c=>{c.style.filter=`saturate(${1-.25*dim}) opacity(${1-.0*dim})`});
+   const sh=$('te_c1'),sh2=$('te_c2'),sh3=$('te_c3');const dim=seg(t,11.8,12.8);[sh,sh2,sh3].forEach(c=>{c.style.filter=`saturate(${1-.25*dim}) opacity(${1-.0*dim})`});
    let s='';stems.forEach((nm,i)=>{const x=i*150;const sp=eo(seg(t,15.2+i*.18,15.9+i*.18));let d='';for(let j=0;j<=120;j+=4){d+=(j?'L':'M')+(x+j)+' '+(30+Math.sin(j/5+i*2+t*5)*(i==0?15:9)*Math.sin(j/40))}
     s+=`<rect x="${x}" y="2" width="132" height="56" rx="12" fill="${i==0?'#FFE9D8':'#F6EFE6'}" stroke="${i==0?'#FF7A2F':'#E4D3BD'}" stroke-width="2" opacity="${sp}"/><path d="${d}" stroke="${i==0?'#FF7A2F':'#9AA2BD'}" stroke-width="2.6" fill="none" opacity="${sp}"/><text x="${x+66}" y="72" text-anchor="middle" font-family="IN" font-weight="700" font-size="16" fill="#7A8099" opacity="${sp}">${nm}</text>`});$('tf_svg').innerHTML=s;
    let b='';for(let i=0;i<22;i++){const ph=seg(t,17.3+i*.04,17.9+i*.04);const strong=i%4==0;b+=`<rect x="${i*30}" y="${strong?8:26}" width="8" height="${strong?54:36}" rx="4" fill="${strong?'#3CCB8D':'#CFC4B4'}" opacity="${ph}"/>`}
@@ -278,7 +278,7 @@ const scenes={};
 {
  const BED=0.3;   // timeline.py MOVES_BED_AT: the recording plays from this scene time
  const MS=window.MOVES_STRIP;   // real analysis of the Under the Bridge recording (app/tests/dumpMoves.test.ts)
- const SRC0=6.31;             // timeline.py MOVES_SRC0: second of the recording that plays at scene time BED
+ const SRC0=8.41;             // timeline.py MOVES_SRC0: second of the recording that plays at scene time BED
  // The same pictures as the app's ribbon (app/src/ui/practice/techIcons.ts), drawn big. Unit box -1..1.
  const head=(x,y,deg)=>{const a=deg*Math.PI/180;const p=(da,l)=>`${(x-Math.cos(a+da)*l).toFixed(3)},${(y-Math.sin(a+da)*l).toFixed(3)}`;return `<polygon class="gf" points="${x},${y} ${p(.6,.8)} ${p(-.6,.8)}"/>`};
  const GL={
@@ -311,7 +311,7 @@ const scenes={};
     <path id="mp${i}" pathLength="1" d="${T.path}" fill="none" stroke="${TANG}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="1"/></g>
    </svg>
    <div class="abs bg" style="left:0;width:${CW}px;top:${CH-62}px;text-align:center;font-size:34px;font-weight:800;letter-spacing:-.5px">${T.n}</div></div>`).join('');
- const ST=[2.9,3.9,4.9,5.8,6.7], GT=9.9;
+ const ST=[2.9,3.9,4.9,5.8,6.7], GT=9.2;
  // real-recording banner
  const BX=40, BY=96, PW=900, PH=225;
  const WIN=2.2; let win0=0;   // seconds of recording shown in the scrolling contour
@@ -319,9 +319,9 @@ const scenes={};
  const pxY=m=>BY+PH-((m-43.5)/(53.5-43.5))*PH;
  const SX=1000, SW=640, SY=210;
  const stX=t=>SX+(t/25)*SW;
- $('mv_real').innerHTML=`<div class="abs" style="left:40px;top:26px;font:800 22px 'IN';letter-spacing:3px;color:#FFB38A">REAL RECORDING · UNDER THE BRIDGE · ACOUSTIC GUITAR</div>
+ $('mv_real').innerHTML=`<div class="abs" style="left:40px;top:26px;font:800 22px 'IN';letter-spacing:3px;color:#FFB38A">DETECTED FROM THE AUDIO</div>
   <svg id="mr_svg" class="abs" style="left:0;top:0" width="1700" height="390"></svg>
-  <div class="abs" id="mr_note" style="left:1000px;top:296px;width:660px;font:600 24px 'IN';line-height:1.35;color:#C9CEE0;opacity:0">One note at a time. A strummed chord has no single pitch to follow, so it stays quiet there.</div>`;
+  <div class="abs" id="mr_note" style="left:1000px;top:296px;width:660px;font:600 24px 'IN';line-height:1.35;color:#C9CEE0;opacity:0">It follows single-note lines.</div>`;
  const evs=MS.events.filter(e=>e.technique==='hammer'||e.technique==='pull');
  let built=false;
  const buildReal=()=>{ if(built) return; built=true;
@@ -329,10 +329,10 @@ const scenes={};
   let b='';evs.forEach((e,i)=>{b+=badge('rb'+i,e.technique,stX(e.start),SY-38,20)});
   $('mr_ev').innerHTML=b;
  };
- scenes.moves={dur:18.9,u(t){
+ scenes.moves={dur:15.8,u(t){
   buildReal();
   const hk=eo(seg(t,.3,1.1));$('mv_h').style.opacity=hk;$('mv_h').style.transform=`translateY(${(1-hk)*24}px)`;
-  const dim=seg(t,10.8,11.8);
+  const dim=seg(t,10.6,11.6);
   TECH.forEach((T,i)=>{
    const k=eb(seg(t,ST[i],ST[i]+.6));const c=$('mc'+i);c.style.opacity=C(k*2)*(1-.55*dim);c.style.transform=`translateY(${(1-k)*60}px)`;
    const gk=seg(t,GT+i*.35,GT+i*.35+.25);
@@ -341,7 +341,7 @@ const scenes={};
    const pop=gk>0&&gk<1?1+.35*Math.sin(gk*Math.PI):1;$('mb'+i).style.transform=`scale(${pop})`;
   });
   // ---- real data banner
-  const q=eb(seg(t,10.8,11.5));const R=$('mv_real');R.style.opacity=C(q*2);R.style.transform=`translateY(${(1-q)*70}px)`;
+  const q=eb(seg(t,10.6,11.3));const R=$('mv_real');R.style.opacity=C(q*2);R.style.transform=`translateY(${(1-q)*70}px)`;
   const ps=t-BED+SRC0;                  // second of the recording, in sync with what you hear
   win0=ps-WIN*0.72;
   let s='';
@@ -362,11 +362,11 @@ const scenes={};
   s+=`<text x="${SX}" y="${SY+66}" font-family="IN" font-weight="700" font-size="22" fill="#9AA3C0">0 s</text><text x="${SX+SW}" y="${SY+66}" text-anchor="end" font-family="IN" font-weight="700" font-size="22" fill="#9AA3C0">25 s</text>`;
   const keep=$('mr_ev');const evHtml=keep?keep.outerHTML:'';
   $('mr_svg').innerHTML=s+evHtml;
-  evs.forEach((e,i)=>{const lit=ps>=e.end?1:0;const k=seg(t,10.9,11.7);setBadge('rb'+i,k,lit);const b=$('rb'+i);if(b){const sinceHit=ps-e.end;const pop=lit&&sinceHit<.35?1+.5*Math.sin(sinceHit/.35*Math.PI):1;b.style.transform=`scale(${pop})`;b.style.opacity=lit?1:.55}});
+  evs.forEach((e,i)=>{const lit=ps>=e.end?1:0;const k=seg(t,10.7,11.5);setBadge('rb'+i,k,lit);const b=$('rb'+i);if(b){const sinceHit=ps-e.end;const pop=lit&&sinceHit<.35?1+.5*Math.sin(sinceHit/.35*Math.PI):1;b.style.transform=`scale(${pop})`;b.style.opacity=lit?1:.55}});
   shown.forEach(i=>{const e=evs[i];const ph=ps-e.end;setBadge('wb'+i,1,1);const pop=ph<.35?1+.45*Math.sin(ph/.35*Math.PI):1;const w=$('wb'+i);if(w)w.style.transform=`scale(${pop})`;});
   const last=shown.length?evs[shown[shown.length-1]]:null;
   if(last){const ph=ps-last.end;const hx=pxX(last.start);$('mr_svg').insertAdjacentHTML('beforeend',`<text x="${BX+18}" y="${BY+36}" font-family="BG" font-weight="800" font-size="30" fill="#fff" opacity="${C(ph/.3)*(1-seg(ps,last.end+1.4,last.end+1.9))}">${last.technique==='hammer'?'hammer-on':'pull-off'}, no new pick</text>`)}
-  $('mr_note').style.opacity=eo(seg(t,13.0,14.0));
+  $('mr_note').style.opacity=eo(seg(t,11.8,12.8));
  }};
 }
 
