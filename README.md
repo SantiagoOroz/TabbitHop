@@ -67,6 +67,7 @@ The key idea that keeps this tractable: transcribing arbitrary audio is hard, bu
 | Pitch detection | Single notes, within a few cents | [`app/src/dsp/pitch.ts`](app/src/dsp/pitch.ts) |
 | Chromagram chords | Scores each candidate chord against the pitch-class energy | [`app/src/dsp/chroma.ts`](app/src/dsp/chroma.ts) |
 | Onset detection | Detects strums and note attacks | [`app/src/dsp/onset.ts`](app/src/dsp/onset.ts) |
+| Technique detection | Hammer-on, pull-off, slide, bend and vibrato from the audio of a single-note line (not on strummed chords) | [`app/src/dsp/technique.ts`](app/src/dsp/technique.ts) |
 | Noise gate and hum filter | Opens on real playing, rejects room noise and mains hum | [`app/src/dsp/gate.ts`](app/src/dsp/gate.ts), [`filters.ts`](app/src/dsp/filters.ts) |
 | Matcher and scoring | Compares what you played with what was expected | [`app/src/practice/`](app/src/practice) |
 | Error heat map | Weighted per-bar error rate, recent attempts count more | [`app/src/practice/heatmap.ts`](app/src/practice/heatmap.ts) |
@@ -130,7 +131,7 @@ Full usage guide, every section of the app, and the Cifra Club import flow: [app
 
 ```
 app/                the web app (TypeScript + Vite)
-  src/dsp/          pitch, chroma, onset, gate, filters, diagnostics
+  src/dsp/          pitch, chroma, onset, technique, gate, filters, diagnostics
   src/practice/     matcher, scoring, heat map, trainers, spaced repetition
   src/music/        notes, chords, strumming patterns
   src/library/      tab, audio and Cifra Club import, song difficulty

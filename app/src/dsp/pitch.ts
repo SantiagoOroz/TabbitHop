@@ -40,6 +40,8 @@ export interface PitchTrackerOptions {
   clarityThreshold: number;
   minFreq: number;
   maxFreq: number;
+  /** Analysis window in samples. 4096 for live use; shorter for fast pitch contours. */
+  windowSize: number;
 }
 
 const DEFAULTS: PitchTrackerOptions = {
@@ -47,13 +49,15 @@ const DEFAULTS: PitchTrackerOptions = {
   clarityThreshold: 0.9,
   minFreq: 60,
   maxFreq: 1500,
+  windowSize: PITCH_INPUT_LENGTH,
 };
 
 /** Wraps pitchy's PitchDetector for fixed 4096-sample windows. */
 export class PitchTracker {
   // pitchy keeps its own clarity threshold (MPM peak picking). We gate clarity here instead.
-  private readonly detector = PitchDetector.forFloat32Array(PITCH_INPUT_LENGTH);
-  private readonly input = new Float32Array(PITCH_INPUT_LENGTH);
+  private readonly detector: PitchDetector<Float32Array>;
+  private readonly input: Float32Array;
+  private readonly windowSize: number;
   readonly sampleRate: number;
   rmsThreshold: number;
   clarityThreshold: number;
@@ -62,6 +66,9 @@ export class PitchTracker {
 
   constructor(sampleRate: number, options: Partial<PitchTrackerOptions> = {}) {
     const o = { ...DEFAULTS, ...options };
+    this.windowSize = o.windowSize;
+    this.detector = PitchDetector.forFloat32Array(o.windowSize);
+    this.input = new Float32Array(o.windowSize);
     this.sampleRate = sampleRate;
     this.rmsThreshold = o.rmsThreshold;
     this.clarityThreshold = o.clarityThreshold;
@@ -70,11 +77,11 @@ export class PitchTracker {
   }
 
   /**
-   * Analyses the last PITCH_INPUT_LENGTH samples of `samples` and says why there is no
+   * Analyses the last `windowSize` samples of `samples` and says why there is no
    * reading when there is none.
    */
   analyze(samples: ArrayLike<number>): PitchAnalysis {
-    const n = PITCH_INPUT_LENGTH;
+    const n = this.windowSize;
     const len = Math.min(samples.length, n);
     const offsetIn = samples.length - len; // take the newest samples
     const offsetOut = n - len; // zero-pad at the start if short
