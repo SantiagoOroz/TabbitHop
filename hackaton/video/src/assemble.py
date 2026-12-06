@@ -6,9 +6,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 import timeline as TL
 
-H = Path(__file__).parent; B = H.parent / 'build'; OUT = H.parent / 'TabbitHop-SlayHacks.mp4'
+H = Path(__file__).parent; B = H.parent / 'build'; OUT = H.parent / os.environ.get('OUT_NAME', 'TabbitHop-SlayHacks.mp4')
 FF = os.environ.get('FFMPEG') or next(iter(glob.glob(os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Microsoft', 'WinGet', 'Packages', 'Gyan.FFmpeg*', '*', 'bin', 'ffmpeg.exe'))), None) or shutil.which('ffmpeg')
-APP = {'meet', 'songs', 'practice', 'wait', 'warm', 'mic', 'progress', 'settings'}
+APP = {'meet', 'songs', 'practice', 'wait', 'wait2', 'warm', 'mic', 'progress', 'settings'}
 atl = json.loads((B / 'app_timeline.json').read_text())
 CL = B / 'clips'; CL.mkdir(exist_ok=True)
 

@@ -6,7 +6,7 @@ function song(artist: string, slug: string, title: string, name: string, text: s
 }
 
 export const FAMOUS_CIFRAS: readonly BuiltinCifra[] = [
-  song('oasis', 'wonderwall', 'Wonderwall', 'Oasis', 'Tom: Em\n\n[Verse]\nEm G D A7sus4\n\n[Chorus]\nC D Em Em'),
+  song('oasis', 'wonderwall', 'Wonderwall', 'Oasis', 'Tom: Em\nCapo: 1\n\n[Verse]\nEm7 G Dsus4 A7sus4\n\n[Chorus]\nCadd9 Dsus4 A7sus4 A7sus4'),
   song('the-beatles', 'let-it-be', 'Let It Be', 'The Beatles', 'Tom: C\n\n[Verse]\nC G Am F\n\n[Chorus]\nAm G F C\n\n[Chorus 2]\nC G F C'),
   song('eagles', 'hotel-california', 'Hotel California', 'Eagles', 'Tom: Bm\n\n[Verse]\nBm F# A E\n\n[Verse 2]\nG D Em F#\n\n[Chorus]\nG D F# Bm'),
   song('the-beatles', 'yesterday', 'Yesterday', 'The Beatles', 'Tom: F\n\n[Verse]\nF Em A7 Dm\n\n[Verse 2]\nBb C F'),

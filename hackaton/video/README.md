@@ -1,19 +1,19 @@
-# Demo video (3:33, English)
+# Demo video (3:50, English)
 
 `TabbitHop-SlayHacks.mp4` is generated and not committed (see `.gitignore`). Everything that makes it lives in `src/`.
 
 **What is real and what is not**
 - The app footage is the real app driven by Playwright, with an on-screen cursor and captions. The Progress screen shows a made-up but plausible practice history for an invented player (`src/seed_progress.py`), not anybody's real data.
-- Wait Mode and the Chord Test run on **real guitar audio**: `fake_guitar.js` plays an acoustic "guitar only" recording into the page as its microphone, so the detection you see ("Heard: G#", "Correct: Em") is the app's own DSP on a real guitar. What you hear is the same recording, in sync. It is a recording played into a virtual microphone, not a live player, and the closing card says so.
-- Soundtrack: the guitar-only recordings (Stairway, Riptide and 505 acoustic karaoke tracks) from `mp3-onlyguitar/`, which are not committed. Narration: Microsoft Edge TTS (`en-US-AndrewNeural`).
-- The "why TabbitHop" scene compares it with paid alternatives and shows the app's measured accuracy on those recordings (89 of 109 chords, see the README), from `app/tests/realGuitarChords.test.ts`.
+- Wait Mode (Wonderwall, every chord right; then 505, where the first chord it hears is wrong and the app says what it heard) and the Chord Test run on **real guitar audio**: `fake_guitar.js` plays an acoustic "guitar only" recording into the page as its microphone, so the detection you see ("Heard: G#", "Correct: Em") is the app's own DSP on a real guitar. What you hear is the same recording, in sync. It is a recording played into a virtual microphone, not a live player, and the closing card says so.
+- Soundtrack: the guitar-only recordings (Stairway, Riptide, 505 and Wonderwall acoustic karaoke tracks) from `mp3-onlyguitar/`, which are not committed. Narration: Microsoft Edge TTS (`en-US-AndrewNeural`).
+- The "why TabbitHop" scene compares it with paid alternatives and shows the app's measured accuracy on the first three recordings (89 of 109 chords; the README also reports the harder Wonderwall one), from `app/tests/realGuitarChords.test.ts`.
 - The Practice scene uses the public-domain hymn Amazing Grace, which ships with its lyrics, to show the lyric line under the chords.
 - The "under the hood" scene draws real data (waveform, chromagram, onsets, pitch track) computed from those recordings by `src/analysis/tech_data.py`.
 
 ## Rebuild
 
 Needs Python 3.11+ with `playwright`, `edge-tts`, `numpy`, `scipy`, `soundfile`, `pillow`; Chrome; and an ffmpeg with libx264 (`winget install Gyan.FFmpeg`).
-Put the three recordings in `mp3-onlyguitar/` and decode them to `build/audio/{stairway,riptide,505}.wav` (mono, 44.1 kHz, 16-bit; `ffmpeg -i in.mp3 -ac 1 -ar 44100 out.wav`).
+Put the recordings in `mp3-onlyguitar/` and decode them to `build/audio/{stairway,riptide,505,wonderwall}.wav` (mono, 44.1 kHz, 16-bit; `ffmpeg -i in.mp3 -ac 1 -ar 44100 out.wav`).
 The Slay Hacks logo is not stored in the repo: download the event thumbnail from the Devpost page to `assets/slayhacks-logo.png`.
 
 ```powershell

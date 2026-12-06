@@ -37,7 +37,7 @@ function template(pcs: number[]): Float64Array {
   return t;
 }
 
-interface Seg { onset: number; end: number; chord: string }
+interface Seg { onset: number; end: number; chord: string; pcs?: number[] }
 interface Truth { [name: string]: { sampleRate: number; segments: Seg[] } }
 
 describe.skipIf(!HAS)('chords on real guitar recordings', () => {
@@ -49,6 +49,8 @@ describe.skipIf(!HAS)('chords on real guitar recordings', () => {
     for (const [name, info] of Object.entries(truth)) {
       const { samples, sampleRate } = readWav16(fixturePath(`${DIR}/${name}.wav`));
       const piece = [...new Set(info.segments.map((s) => s.chord))];
+      // Chords that are not plain triads (7ths, sus) carry their own pitch classes in the ground truth.
+      const pcsOf = (chord: string): number[] => info.segments.find((s) => s.chord === chord)?.pcs ?? triad(chord);
       const per = { segments: 0, hit: 0, rejected: 0, wrongTests: 0, openN: 0, openTop1: 0, openOk: 0, byChord: {} as Record<string, [number, number]> };
       for (const seg of info.segments) {
         const frames: Float64Array[] = [];
@@ -59,7 +61,7 @@ describe.skipIf(!HAS)('chords on real guitar recordings', () => {
         if (frames.length === 0) continue;
         const chroma = averageChroma(frames);
         per.segments++;
-        const hit = cosineSimilarity(chroma, template(triad(seg.chord))) >= THRESHOLD;
+        const hit = cosineSimilarity(chroma, template(pcsOf(seg.chord))) >= THRESHOLD;
         if (hit) per.hit++;
         per.byChord[seg.chord] = per.byChord[seg.chord] ?? [0, 0];
         per.byChord[seg.chord][1]++;
@@ -67,7 +69,7 @@ describe.skipIf(!HAS)('chords on real guitar recordings', () => {
         for (const other of piece) {
           if (other === seg.chord) continue;
           per.wrongTests++;
-          if (cosineSimilarity(chroma, template(triad(other))) < THRESHOLD) per.rejected++;
+          if (cosineSimilarity(chroma, template(pcsOf(other))) < THRESHOLD) per.rejected++;
         }
         if ((ALL_CHORDS as readonly string[]).includes(seg.chord)) {
           const v = verifyChord(seg.chord as ChordName, frames);

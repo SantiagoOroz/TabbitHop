@@ -196,6 +196,7 @@ const OPEN_SHAPES: Readonly<Record<string, readonly (number | null)[]>> = {
   A: [null, 0, 2, 2, 2, 0],
   Am: [null, 0, 2, 2, 1, 0],
   A7: [null, 0, 2, 0, 2, 0],
+  A7sus4: [null, 0, 2, 0, 3, 0],
   Am7: [null, 0, 2, 0, 1, 0],
   Asus4: [null, 0, 2, 2, 3, 0],
   Asus2: [null, 0, 2, 2, 0, 0],

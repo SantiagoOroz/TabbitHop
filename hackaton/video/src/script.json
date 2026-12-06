@@ -21,7 +21,11 @@
  },
  {
   "id": "n_wait",
-  "text": "Then there is Wait Mode. TabbitHop shows you a chord and listens to your guitar. Play the wrong chord, and it tells you what it heard. It will not move on until you play it right."
+  "text": "Then there is Wait Mode. TabbitHop shows the next chord of Wonderwall and listens to a guitar. Play it right, and it lights up and moves on. It never rushes you: it waits until you get it."
+ },
+ {
+  "id": "n_wait2",
+  "text": "And if you play the wrong chord? It tells you what it heard, and what to play instead. Then you play it right, it recognizes it, and the song goes on."
  },
  {
   "id": "n_warm",

@@ -10,7 +10,7 @@ export type ChordLevel = 1 | 2 | 3;
 /** Chords a beginner can play without barre: level 1 (checked before the generic shape rule). */
 const LEVEL_ONE = new Set([
   'C', 'D', 'Dm', 'E', 'Em', 'G', 'A', 'Am', 'E7', 'A7', 'D7', 'G7', 'Am7', 'Em7',
-  'Dsus2', 'Dsus4', 'Asus2', 'Asus4', 'Esus4', 'D2', 'D4', 'A2', 'A4', 'Cadd9',
+  'Dsus2', 'Dsus4', 'Asus2', 'Asus4', 'A7sus4', 'Esus4', 'D2', 'D4', 'A2', 'A4', 'Cadd9',
 ]);
 
 const NOTE_RE = /^([A-G])(#|b)?$/;

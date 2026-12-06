@@ -85,6 +85,8 @@ Chord recognition is the part of the app with the most room to improve, so here 
 | Fingerpicked arpeggios (Am, D, C, F) | 17 chords | **7 of 17** (41 %) | **48 of 51** (94 %) |
 | **All three together** | **109 chords** | **89 of 109** (82 %) | **215 of 223** (96 %) |
 
+A fourth recording, a slow strummed Wonderwall (Em7, G, Dsus4, A7sus4 with a capo on the 1st fret), is harder because its chords are 7ths and suspended chords that overlap each other: **15 of 22** accepted (68 %), and 46 of 66 wrong chords rejected. Counting it too, the total drops to **104 of 131** (79 %) accepted and **261 of 289** (90 %) rejected, so the three-recording table above is the flattering version. The video keeps the 82 % figure for that reason; the full results are in `app/tests/fixtures/real-chords/results.json` when you run the test.
+
 On the open chords the Chord Test knows (Dm, Em, Am, D, C...), it ranks the right chord first in **58 of 69** strums (84 %). Dm is its weakest chord (20 of 26 accepted): its notes overlap with F and Bb chords.
 
 What these numbers are, and are not:

@@ -15,7 +15,7 @@ import timeline as TL
 H = Path(__file__).parent; VID = H.parent; B = VID / 'build'; APPDIR = B / 'app'
 SEED = Path(sys.argv[1])
 URL = sys.argv[2] if len(sys.argv) > 2 else 'http://localhost:5173/'
-ALL = ['meet', 'songs', 'practice', 'wait', 'warm', 'mic', 'progress', 'settings']
+ALL = ['meet', 'songs', 'practice', 'wait', 'wait2', 'warm', 'mic', 'progress', 'settings']
 only = sys.argv[3].split(',') if len(sys.argv) > 3 else ALL
 TLF = B / 'app_timeline.json'
 prev = json.loads(TLF.read_text()) if (len(sys.argv) > 3 and TLF.exists()) else {'frames': [], 'tl': {}, 'feeds': {}}
@@ -24,10 +24,14 @@ shutil.rmtree(RUN, ignore_errors=True); shutil.copytree(SEED, RUN)
 APPDIR.mkdir(parents=True, exist_ok=True)
 for sc in only: shutil.rmtree(APPDIR / sc, ignore_errors=True)
 
-# Riptide recording: chord onsets A#m 6.9 + 4.8k, G# 8.0 + 4.8k, C# 9.3 + 4.8k (capo 1: Am G C shapes sound a semitone up)
-TRACK = '/__track/riptide.wav'
-WRONG_START = 7.95     # the recording at the G# onset: the app waits for Am, so this is the "wrong chord" moment
-WAIT_FEED_T = 4.9   # in-scene second of the wait scene at which the recording starts feeding the app
+# Wonderwall recording (Em7 G Dsus4 A7sus4 / Cadd9 Dsus4 A7sus4, capo 1 -> sounds Fm7 G# D#sus4 A#7sus4 / C#add9 D#sus4 A#7sus4):
+# from 41.0 s the verse's last cycle plays and goes straight into the chorus, the 8 chords of the chord sheet, one after another
+TRACKWW = '/__track/wonderwall.wav'
+WW_POS = 41.0
+WAIT_FEED_T = 4.6   # in-scene second of the wait scene at which the recording starts feeding the app
+# 505 (Dm Em Dm Em...): the app waits for Dm and the recording starts on Em (8.3 s), so the first thing it hears is the WRONG chord; Dm comes at 11.6 s, right
+WRONG_POS = 8.25
+WAIT2_FEED_T = 4.0
 TRACK505 = '/__track/505.wav'   # the mic scene uses a different recording: its Dm / Em are unshifted open chords the Chord test can verify
 MIC_FEED_T = 2.8
 MIC_POS = 4.5   # 505 plays Em at 8.0 s: 2.5 s after the feed starts, once the Chord test is armed on Em
@@ -38,7 +42,7 @@ with sync_playwright() as p:
                                                viewport={'width': 1152, 'height': 648}, device_scale_factor=1.5)
     ctx.add_init_script(path=str(VID / 'fake_guitar.js')); ctx.add_init_script(path=str(H / 'overlay.js'))
     page = ctx.new_page()
-    page.route('**/__track/riptide.wav', lambda r: r.fulfill(path=str(B / 'audio/riptide.wav'), content_type='audio/wav'))
+    page.route('**/__track/wonderwall.wav', lambda r: r.fulfill(path=str(B / 'audio/wonderwall.wav'), content_type='audio/wav'))
     page.route('**/__track/505.wav', lambda r: r.fulfill(path=str(B / 'audio/505.wav'), content_type='audio/wav'))
     cdp = ctx.new_cdp_session(page)
     cur = {'dir': None}
@@ -160,20 +164,31 @@ with sync_playwright() as p:
             at(21.0); sel.select_option(index=1)
             end_scene(sid, t0, D)
 
-        # ---------------------------------------------------------------- Wait mode (real guitar into the app)
-        elif sid == 'wait':
-            fresh(); open_song('Riptide'); page.evaluate("__trackLoad('/__track/riptide.wav')")
-            sel = page.locator('#view-practica select[aria-label="Practice mode"]'); sel.select_option(index=1); page.wait_for_timeout(500)
+        # ---------------------------------------------------------------- Wait mode (real guitar into the app): Wonderwall, every chord right
+        elif sid in ('wait', 'wait2'):
+            fresh()
+            if sid == 'wait': open_song('Wonderwall'); page.evaluate(f"__trackLoad('{TRACKWW}')")
+            else: open_song('505', '505'); page.evaluate(f"__trackLoad('{TRACK505}')")
+            sel = page.locator('#view-practica select[aria-label="Practice mode"]'); sel.select_option(label='Wait for the note'); page.wait_for_timeout(500)
             page.locator('#view-practica select[aria-label="Strumming"]').select_option(index=1); page.wait_for_timeout(1300)
             page.evaluate('__d.cur(640,300)')
             t0 = start_scene(sid); at = lambda t: wait_until(t0 + t)
-            at(.4); cap('Wait Mode: it shows a chord, then it listens')
-            at(1.4); mv(page.locator('#view-practica button').filter(has_text='▶').first)
-            at(WAIT_FEED_T)
-            page.evaluate(f"__track('{TRACK}', {WRONG_START})"); ts = time.time() - t0
-            feeds['wait'] = {'scene': 'wait', 't': ts, 'pos': WRONG_START}
-            at(5.6); cap('Wrong chord? It tells you what it heard')
-            at(9.0); cap('Play it right → it moves on')
+            if sid == 'wait':
+                at(.4); cap('Wait Mode: it shows a chord, then it listens')
+                at(1.8); mv(page.locator('#view-practica button').filter(has_text='▶').first)
+                at(WAIT_FEED_T)
+                page.evaluate(f"__track('{TRACKWW}', {WW_POS})"); ts = time.time() - t0
+                feeds['wait'] = {'scene': 'wait', 't': ts, 'pos': WW_POS, 'src': 'wonderwall'}
+                at(WAIT_FEED_T + 1.0); cap('Right chord → it lights up and moves on')
+                at(WAIT_FEED_T + 9.0); cap('The whole run, scored from real guitar audio')
+            else:
+                at(.4); cap('Play the wrong chord…')
+                at(1.4); mv(page.locator('#view-practica button').filter(has_text='▶').first)
+                at(WAIT2_FEED_T)
+                page.evaluate(f"__track('{TRACK505}', {WRONG_POS})"); ts = time.time() - t0
+                feeds['wait2'] = {'scene': 'wait2', 't': ts, 'pos': WRONG_POS, 'src': '505'}
+                at(WAIT2_FEED_T + 1.0); cap('It tells you what it heard, and what to play')
+                at(WAIT2_FEED_T + 4.6); cap('Play it right → it recognizes it')
             end_scene(sid, t0, D)
             page.evaluate('__trackStop()')
 

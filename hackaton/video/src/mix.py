@@ -1,7 +1,7 @@
 """Mixes the soundtrack: narration (edge-tts) over real acoustic-guitar recordings (mp3-onlyguitar/, decoded to build/audio/*.wav).
 
  - logo: silence + the voice; problem: the Stairway recording (sad, fingerpicked); meet / songs / practice: Riptide (the song changes once the app is presented)
- - wait + mic scenes: the Riptide (wait) and 505 (mic) recordings, positioned so that what you HEAR is exactly what the app "hears"
+ - wait (Wonderwall), wait2 (505, wrong chord first) and mic (505) scenes: the recordings, positioned so that what you HEAR is exactly what the app "hears"
    (record.py feeds the same recording to the app's microphone; build/app_timeline.json says when and from where)
  - warm / tech / progress / settings / outro: the 505 recording
 usage: python mix.py -> build/mix.wav"""
@@ -40,7 +40,7 @@ for scene, dur, vid in TL.ORDER:
 ve = env(vo, 0.12); duck = smooth((ve > 0.02).astype(np.float32), 0.12, 0.7)       # 1 while someone speaks
 
 # ---- music beds
-srcs = {n: sf.read(B / 'audio' / f'{n}.wav')[0].astype(np.float32) for n in ('stairway', 'riptide', '505')}
+srcs = {n: sf.read(B / 'audio' / f'{n}.wav')[0].astype(np.float32) for n in ('stairway', 'riptide', '505', 'wonderwall')}
 def bed(src, pos0, t0, t1, gain, fin=1.0, fout=1.5, duck_amt=0.7):
     """src audio from `pos0` placed at global time t0 until t1, with fades; the voice ducks it by duck_amt."""
     x = srcs[src]; n = int((t1 - t0) * SR); a = int(pos0 * SR); seg = x[a:a + n]
@@ -62,8 +62,8 @@ mus += bed('stairway', 0.0, 3.2, S['meet'] + 1.6, 1.0, fin=1.6, fout=2.4, duck_a
 # When the app is presented the song changes to something brighter and strummed: Riptide, through the first three app scenes
 mus += bed('riptide', 30.0, S['meet'] - 0.2, E['practice'], 0.95, fin=2.2, fout=0.9, duck_amt=0.72)
 # Riptide, in the wait scene and in the mic scene: exactly what the app is hearing (mic scene: 505)
-for sc in ('wait', 'mic'):
-    f = atl['feeds'][sc]; t0 = S[sc] + f['t']; mus += bed(f.get('src', 'riptide'), f['pos'], t0, E[sc] - 0.2, 1.35, fin=0.15, fout=0.9, duck_amt=0.45)
+for sc in ('wait', 'wait2', 'mic'):
+    f = atl['feeds'][sc]; t0 = S[sc] + f['t']; mus += bed(f['src'], f['pos'], t0, E[sc] - 0.2, 1.35, fin=0.15, fout=0.9, duck_amt=0.45)
 # 505: warm-up / trainers / tech, and the closing scenes
 mus += bed('505', 20.0, S['warm'] - 0.1, E['tech'] + 0.2, 1.0, fin=1.2, fout=1.2, duck_amt=0.75)
 mus += bed('505', 52.0, S['progress'] - 0.1, E['settings'] + 0.3, 1.0, fin=1.2, fout=1.6, duck_amt=0.75)
