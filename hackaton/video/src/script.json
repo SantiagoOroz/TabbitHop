@@ -1,5 +1,9 @@
 [
  {
+  "id": "n_logo",
+  "text": "Tabbit Hop."
+ },
+ {
   "id": "n_problem",
   "text": "Learning guitar alone means practicing blind. You repeat the song, again and again, but you never know which bar trips you up, which note rang false, or whether you are really getting better. A teacher would tell you. Most of us don't have one."
  },
@@ -13,7 +17,7 @@
  },
  {
   "id": "n_practice",
-  "text": "In Practice, the chords scroll across the stage. Slow a song down to a quarter of its speed without chipmunk voices, shift the pitch, loop the bars you struggle with, and choose a mode: play along with the track, a speed trainer that speeds up as you get cleaner, or listen and follow."
+  "text": "In Practice, the chords scroll across the stage with the lyrics right under them, in case you want to sing along. Slow a song down to a quarter of its speed without chipmunk voices, shift the pitch, loop the bars you struggle with, and choose a mode: play along with the track, a speed trainer that speeds up as you get cleaner, or listen and follow."
  },
  {
   "id": "n_wait",
@@ -38,6 +42,10 @@
  {
   "id": "n_settings",
   "text": "And in Settings, choose your microphone, filter electrical hum, tune the detection to your room, and switch the whole app between English and Spanish."
+ },
+ {
+  "id": "n_why",
+  "text": "Why TabbitHop? The apps that listen to you play, like Rocksmith Plus and Yousician, are paid subscriptions built around their own catalogs. Guitar Pro and Moises are paid too. TabbitHop is free and open source. It runs in your browser, with no account. It works with the songs you choose, from a simple chord sheet to Guitar Pro files. It waits for you, shows the exact bars where you stumble, and plans your practice every day. And it is honest about its limits: on real acoustic guitar recordings, it recognized eighty-two percent of the chords. That is our honest number."
  },
  {
   "id": "n_outro",

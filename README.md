@@ -83,6 +83,7 @@ Chord recognition is the part of the app with the most room to improve, so here 
 | Strummed pop song, capo 1 (A#m, G#, C#, F#) | 40 strums | **37 of 40** (93 %) | **118 of 120** (98 %) |
 | Strummed song with Dm and Em | 52 strums | **45 of 52** (87 %) | **49 of 52** (94 %) |
 | Fingerpicked arpeggios (Am, D, C, F) | 17 chords | **7 of 17** (41 %) | **48 of 51** (94 %) |
+| **All three together** | **109 chords** | **89 of 109** (82 %) | **215 of 223** (96 %) |
 
 On the open chords the Chord Test knows (Dm, Em, Am, D, C...), it ranks the right chord first in **58 of 69** strums (84 %). Dm is its weakest chord (20 of 26 accepted): its notes overlap with F and Bb chords.
 

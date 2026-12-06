@@ -1,6 +1,6 @@
 """Mixes the soundtrack: narration (edge-tts) over real acoustic-guitar recordings (mp3-onlyguitar/, decoded to build/audio/*.wav).
 
- - logo / problem / meet / songs / practice: the Stairway recording, sparse fingerpicking, ducked under the voice
+ - logo: silence + the voice; problem: the Stairway recording (sad, fingerpicked); meet / songs / practice: Riptide (the song changes once the app is presented)
  - wait + mic scenes: the Riptide (wait) and 505 (mic) recordings, positioned so that what you HEAR is exactly what the app "hears"
    (record.py feeds the same recording to the app's microphone; build/app_timeline.json says when and from where)
  - warm / tech / progress / settings / outro: the 505 recording
@@ -36,7 +36,7 @@ vo = np.zeros(N, dtype=np.float32)
 for scene, dur, vid in TL.ORDER:
     if not vid: continue
     v = voice(vid); v = v / (np.percentile(np.abs(v), 99.5) + 1e-9) * 0.9
-    s = int((TL.START[scene] + TL.LEAD) * SR); vo[s:s + len(v)] += v[:N - s]
+    s = int((TL.START[scene] + TL.VOICE_AT.get(scene, TL.LEAD)) * SR); vo[s:s + len(v)] += v[:N - s]
 ve = env(vo, 0.12); duck = smooth((ve > 0.02).astype(np.float32), 0.12, 0.7)       # 1 while someone speaks
 
 # ---- music beds
@@ -57,14 +57,17 @@ def bed(src, pos0, t0, t1, gain, fin=1.0, fout=1.5, duck_amt=0.7):
 
 S = TL.START; E = {k: S[k] + TL.DUR[k] for k in S}
 mus = np.zeros(N, dtype=np.float32)
-# Stairway: the "lonely" opening, quiet and sparse; carries through the intro scenes
-mus += bed('stairway', 0.0, 0.0, E['practice'] - 0.4, 1.0, fin=0.4, fout=2.2, duck_amt=0.78)
-# Riptide, in the wait scene and in the mic scene: exactly what the app is hearing
+# Opening: the voice says the name over silence; right after it the sad song starts (Stairway, sparse fingerpicking) and carries the problem.
+mus += bed('stairway', 0.0, 3.2, S['meet'] + 1.6, 1.0, fin=1.6, fout=2.4, duck_amt=0.78)
+# When the app is presented the song changes to something brighter and strummed: Riptide, through the first three app scenes
+mus += bed('riptide', 30.0, S['meet'] - 0.2, E['practice'], 0.95, fin=2.2, fout=0.9, duck_amt=0.72)
+# Riptide, in the wait scene and in the mic scene: exactly what the app is hearing (mic scene: 505)
 for sc in ('wait', 'mic'):
     f = atl['feeds'][sc]; t0 = S[sc] + f['t']; mus += bed(f.get('src', 'riptide'), f['pos'], t0, E[sc] - 0.2, 1.35, fin=0.15, fout=0.9, duck_amt=0.45)
 # 505: warm-up / trainers / tech, and the closing scenes
 mus += bed('505', 20.0, S['warm'] - 0.1, E['tech'] + 0.2, 1.0, fin=1.2, fout=1.2, duck_amt=0.75)
-mus += bed('505', 52.0, S['progress'] - 0.1, TL.TOTAL, 1.0, fin=1.2, fout=3.0, duck_amt=0.75)
+mus += bed('505', 52.0, S['progress'] - 0.1, E['settings'] + 0.3, 1.0, fin=1.2, fout=1.6, duck_amt=0.75)
+mus += bed('riptide', 90.0, S['why'] - 0.3, TL.TOTAL, 0.95, fin=1.8, fout=3.0, duck_amt=0.75)
 
 # a touch of low-cut on the music so the voice sits clean, then mix
 sos = butter(2, 90, 'hp', fs=SR, output='sos'); mus = sosfilt(sos, mus).astype(np.float32)

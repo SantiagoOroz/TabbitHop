@@ -52,6 +52,28 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#FFF7EC}
   <div class="card" id="te_off" style="left:110px;top:840px;width:1700px;height:200px;opacity:0"></div>
 </div>
 
+<!-- ===================================================== WHY (vs the alternatives) -->
+<div class="scene cream" id="why">
+  <div class="abs bg" id="wy_title" style="left:110px;top:64px;font-size:92px;font-weight:800;letter-spacing:-3px;opacity:0">Why <span class="o">TabbitHop</span>?</div>
+  <div class="card" id="wy_l" style="left:110px;top:214px;width:800px;height:520px;opacity:0">
+    <div class="abs" style="left:44px;top:34px;font:800 24px 'IN';letter-spacing:3px;color:#7A8099;text-transform:uppercase">Apps that listen to you play</div>
+    <div class="abs" id="wy_rows" style="left:44px;top:96px;width:712px"></div>
+    <div class="abs" id="wy_cat" style="left:44px;top:430px;width:712px;font:600 26px 'IN';color:#7A8099;opacity:0">Built around their own song catalogs.</div>
+  </div>
+  <div class="card" id="wy_r" style="left:1010px;top:214px;width:800px;height:520px;opacity:0;border:4px solid #FF7A2F;box-shadow:0 24px 60px rgba(255,122,47,.22)">
+    <div class="abs" id="wy_bun" style="left:40px;top:26px;width:92px;height:92px"></div>
+    <div class="abs bg" style="left:150px;top:34px;font-size:60px;font-weight:800;letter-spacing:-2px">tabbit<span class="o">hop</span></div>
+    <div class="abs" id="wy_free" style="left:150px;top:112px;opacity:0"><span class="chip" style="padding:6px 18px;font-size:24px;background:#FFE9D8;border-color:#FF7A2F;color:#C24A0C">Free</span> <span class="chip" style="padding:6px 18px;font-size:24px;background:#FFE9D8;border-color:#FF7A2F;color:#C24A0C">Open source</span></div>
+    <div class="abs" id="wy_pts" style="left:44px;top:176px;width:720px"></div>
+  </div>
+  <div class="card" id="wy_stat" style="left:110px;top:780px;width:1700px;height:236px;opacity:0;background:#1E2A4A;border-color:#1E2A4A">
+    <div class="abs bg" id="wy_num" style="left:56px;top:26px;font-size:176px;font-weight:800;letter-spacing:-6px;color:#FF7A2F;line-height:1">0%</div>
+    <div class="abs" style="left:430px;top:30px;font:800 22px 'IN';letter-spacing:3px;color:#FFB38A;text-transform:uppercase">Our honest number</div>
+    <div class="abs bg" style="left:430px;top:64px;font-size:50px;font-weight:700;letter-spacing:-1px;color:#fff;line-height:1.1">of the chords it heard on real acoustic guitar,<br>recognized: 89 of 109.</div>
+    <div class="abs" id="wy_sub" style="left:430px;top:178px;font:600 24px 'IN';color:#C9CEE0;opacity:0">3 acoustic recordings · strummed 89% · fingerpicked 41% · clean audio, not a room</div>
+  </div>
+</div>
+
 <!-- ===================================================== OUTRO -->
 <div class="scene cream" id="outro">
   <div class="abs" id="ou_shadow" style="width:260px;height:30px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,30,0,.26),transparent);"></div>
@@ -241,6 +263,30 @@ const scenes={};
     s+=`<rect x="${x}" y="2" width="132" height="56" rx="12" fill="${i==0?'#FFE9D8':'#F6EFE6'}" stroke="${i==0?'#FF7A2F':'#E4D3BD'}" stroke-width="2" opacity="${sp}"/><path d="${d}" stroke="${i==0?'#FF7A2F':'#9AA2BD'}" stroke-width="2.6" fill="none" opacity="${sp}"/><text x="${x+66}" y="72" text-anchor="middle" font-family="IN" font-weight="700" font-size="16" fill="#7A8099" opacity="${sp}">${nm}</text>`});$('tf_svg').innerHTML=s;
    let b='';for(let i=0;i<22;i++){const ph=seg(t,17.3+i*.04,17.9+i*.04);const strong=i%4==0;b+=`<rect x="${i*30}" y="${strong?8:26}" width="8" height="${strong?54:36}" rx="4" fill="${strong?'#3CCB8D':'#CFC4B4'}" opacity="${ph}"/>`}
    const cur=Math.floor((t-18)*4);if(t>18)b+=`<rect x="${(cur%22)*30-4}" y="2" width="16" height="66" rx="6" fill="none" stroke="#FF7A2F" stroke-width="3"/>`;$('tf_bsvg').innerHTML=b}
+ }};
+}
+
+/* ===================================================== WHY */
+{
+ $('wy_bun').innerHTML=bunny('wy');
+ const rivals=[['Rocksmith+','Subscription',2.0],['Yousician','Subscription',4.6],['Guitar Pro','Paid license',8.9],['Moises','Paid plans',10.0]];
+ $('wy_rows').innerHTML=rivals.map((r,i)=>`<div id="wr${i}" style="display:flex;align-items:center;justify-content:space-between;height:78px;border-bottom:2px dashed #F1DFC8;opacity:0"><span class="bg" style="font-size:46px;font-weight:700;letter-spacing:-1px">${r[0]}</span><span class="chip" style="font-size:24px;padding:6px 20px;background:#FFF1E8;border-color:#F3C9AE;color:#9A3F12">${r[1]}</span></div>`).join('');
+ const pts=[['Runs in your browser, no account',14.0],['Your songs: chord sheets, tabs, Guitar Pro, audio',16.6],['Wait Mode: it waits until you play it right',21.1],['Heat map of the bars where you stumble',22.5],['A daily route planned by Hop',24.0]];
+ $('wy_pts').innerHTML=pts.map((p,i)=>`<div id="wp${i}" style="display:flex;align-items:center;gap:16px;height:64px;font:700 30px 'IN';opacity:0"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#3CCB8D"/><path d="M9 17.5l6 6 11-12" stroke="#fff" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${p[0]}</span></div>`).join('');
+ scenes.why={dur:35.8,u(t){
+  let q=eb(seg(t,.6,1.3));const ti=$('wy_title');ti.style.opacity=C(q*2);ti.style.transform=`translateY(${(1-q)*40}px)`;
+  q=eo(seg(t,1.6,2.4));let e=$('wy_l');e.style.opacity=q;e.style.transform=`translateY(${(1-q)*40}px)`;
+  rivals.forEach((r,i)=>{const k=eo(seg(t,r[2],r[2]+.6));const x=$('wr'+i);x.style.opacity=k;x.style.transform=`translateX(${(1-k)*-40}px)`});
+  $('wy_cat').style.opacity=eo(seg(t,5.6,6.4));
+  // the left card fades back once TabbitHop takes over
+  const back=seg(t,11.0,12.0);$('wy_l').style.filter=`saturate(${1-.7*back})`;$('wy_l').style.opacity=eo(seg(t,1.6,2.4))*(1-.35*back);
+  q=eb(seg(t,11.0,11.9));e=$('wy_r');e.style.opacity=C(q*2);e.style.transform=`translateY(${(1-q)*50}px) scale(${.95+.05*q})`;
+  e=$('wy_free');e.style.opacity=eo(seg(t,11.4,12.1));
+  pts.forEach((p,i)=>{const k=eo(seg(t,p[1],p[1]+.5));const x=$('wp'+i);x.style.opacity=k;x.style.transform=`translateX(${(1-k)*40}px)`});
+  const wob=Math.sin(t*3)*3;wig('wy',t>11.2&&t<12?6*Math.sin((t-11.2)*22)*(1-(t-11.2)/.8):0);
+  q=eb(seg(t,25.9,26.7));e=$('wy_stat');e.style.opacity=C(q*2);e.style.transform=`translateY(${(1-q)*60}px)`;
+  const n=io(seg(t,28.8,31.4))*82;$('wy_num').textContent=Math.round(n)+'%';
+  $('wy_sub').style.opacity=eo(seg(t,31.6,32.6));
  }};
 }
 

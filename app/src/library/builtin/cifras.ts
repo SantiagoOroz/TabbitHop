@@ -807,6 +807,31 @@ B7  Em
   // Added 2026-12-03 for a beginner: standard tuning, no capo, open chords only, strummed.
   // Progressions written from memory (simplified, no lyrics): check them against the song.
 
+  // Public-domain hymn (words 1779), with its lyrics so the lyric line under the chords can be shown.
+  song('/tradicional/amazing-grace/', 'Amazing Grace', 'Tradicional', String.raw`
+Tom: G
+
+[Estrofa 1]
+G       G7         C         G
+Amazing grace, how sweet the sound
+G          Em        D
+That saved a wretch like me
+G      G7        C          G
+I once was lost, but now am found
+G          D         G
+Was blind, but now I see
+
+[Estrofa 2]
+G    G7         C                  G
+Twas grace that taught my heart to fear
+G         Em       D
+And grace my fears relieved
+G   G7           C          G
+How precious did that grace appear
+G        D       G
+The hour I first believed
+`),
+
   song('/tradicional/bella-ciao/', 'Bella Ciao', 'Tradicional', String.raw`
 Tom: Am
 

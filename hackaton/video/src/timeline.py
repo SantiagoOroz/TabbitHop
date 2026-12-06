@@ -6,11 +6,13 @@ XF = 0.4   # cross-fade between scenes
 LEAD = 0.7  # narration starts this long after a scene starts
 _vd = json.loads((B / 'voice_durations.json').read_text()) if (B / 'voice_durations.json').exists() else {}
 
+VOICE_AT = {'logo': 1.75}   # the voice says "Tabbit Hop" as the letters pop in
+
 def scene_len(voice_id, minimum=0.0, tail=1.1):
     return max(minimum, round(_vd.get(voice_id, 10) + LEAD + tail, 1))
 
 ORDER = [  # (scene, seconds, narration id)
-    ('logo', 7.0, None),
+    ('logo', 7.0, 'n_logo'),
     ('problem', scene_len('n_problem'), 'n_problem'),
     ('meet', scene_len('n_meet'), 'n_meet'),
     ('songs', scene_len('n_songs'), 'n_songs'),
@@ -21,6 +23,7 @@ ORDER = [  # (scene, seconds, narration id)
     ('mic', scene_len('n_mic', 10.4), 'n_mic'),
     ('progress', scene_len('n_progress', 14.0), 'n_progress'),
     ('settings', scene_len('n_settings', 13.0), 'n_settings'),
+    ('why', scene_len('n_why'), 'n_why'),
     ('outro', 15.0, 'n_outro'),
 ]
 DUR = {n: d for n, d, _ in ORDER}

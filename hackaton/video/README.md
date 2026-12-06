@@ -1,4 +1,4 @@
-# Demo video (2:55, English)
+# Demo video (3:33, English)
 
 `TabbitHop-SlayHacks.mp4` is generated and not committed (see `.gitignore`). Everything that makes it lives in `src/`.
 
@@ -6,6 +6,8 @@
 - The app footage is the real app driven by Playwright, with an on-screen cursor and captions. The Progress screen shows a made-up but plausible practice history for an invented player (`src/seed_progress.py`), not anybody's real data.
 - Wait Mode and the Chord Test run on **real guitar audio**: `fake_guitar.js` plays an acoustic "guitar only" recording into the page as its microphone, so the detection you see ("Heard: G#", "Correct: Em") is the app's own DSP on a real guitar. What you hear is the same recording, in sync. It is a recording played into a virtual microphone, not a live player, and the closing card says so.
 - Soundtrack: the guitar-only recordings (Stairway, Riptide and 505 acoustic karaoke tracks) from `mp3-onlyguitar/`, which are not committed. Narration: Microsoft Edge TTS (`en-US-AndrewNeural`).
+- The "why TabbitHop" scene compares it with paid alternatives and shows the app's measured accuracy on those recordings (89 of 109 chords, see the README), from `app/tests/realGuitarChords.test.ts`.
+- The Practice scene uses the public-domain hymn Amazing Grace, which ships with its lyrics, to show the lyric line under the chords.
 - The "under the hood" scene draws real data (waveform, chromagram, onsets, pitch track) computed from those recordings by `src/analysis/tech_data.py`.
 
 ## Rebuild
@@ -22,7 +24,7 @@ python seed_progress.py $p http://localhost:5173/              # invented practi
 python tts.py                                                  # narration -> build/*.mp3 (+ durations)
 python analysis/tech_data.py                                   # real analysis data for the tech scene
 python record.py $p http://localhost:5173/                     # app in use -> build/app  (close other heavy programs while it runs)
-python render_mg.py logo ; python render_mg.py problem ; python render_mg.py tech ; python render_mg.py outro
+python render_mg.py logo ; python render_mg.py problem ; python render_mg.py tech ; python render_mg.py why ; python render_mg.py outro
 python mix.py                                                  # narration + guitar recordings -> build/mix.wav
 python assemble.py                                             # -> ../TabbitHop-SlayHacks.mp4
 ```

@@ -204,7 +204,7 @@ export function mountWarmup(root: HTMLElement, app: AppContext): ViewHandle {
         const rows = warmups.map((a) =>
           el('tr', {}, [
             el('td', { text: new Date(a.date).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' }) }),
-            el('td', { text: `${a.score.total} · ${t(gradeLabel(a.score.total))}` }),
+            el('td', {}, [el('span', { className: `score-pill ${a.score.total >= 85 ? 'hi' : a.score.total >= 70 ? 'mid' : 'lo'}`, text: String(a.score.total) }), t(gradeLabel(a.score.total))]),
             el('td', { text: `${Math.round(a.speed * 100)} %` }),
           ]),
         );
