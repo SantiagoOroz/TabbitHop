@@ -627,7 +627,7 @@ details.folder > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .today-head h2 { margin: 2px 0 0; font-size: 2.3rem; }
 .today-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 92px; }
 
-.route { position: relative; aspect-ratio: 680 / 420; background: var(--peach); border-radius: 28px; overflow: hidden; min-height: 300px; }
+.route { position: relative; aspect-ratio: 680 / 470; background: var(--peach); border-radius: 28px; overflow: hidden; min-height: 300px; }
 .route-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 .route-node {
   position: absolute;

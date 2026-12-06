@@ -49,7 +49,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#FFF7EC}
   <div class="card" id="te_c2" style="left:690px;top:250px;width:540px;height:450px;opacity:0"></div>
   <div class="card" id="te_c3" style="left:1270px;top:250px;width:540px;height:450px;opacity:0"></div>
   <div class="abs" id="te_priv" style="left:110px;top:730px;width:1700px;height:84px;border-radius:42px;background:#1E2A4A;opacity:0"></div>
-  <div class="card" id="te_off" style="left:110px;top:840px;width:1700px;height:200px;opacity:0"></div>
+  <div class="card" id="te_off" style="left:110px;top:824px;width:1700px;height:216px;opacity:0"></div>
 </div>
 
 <!-- ===================================================== WHY (vs the alternatives) -->
@@ -229,10 +229,10 @@ const scenes={};
   <div class="abs bg" style="left:104px;top:12px;font-size:46px;font-weight:700;color:#FFF7EC;letter-spacing:-.5px">Your audio never leaves your computer.</div>`;
  const stems=['Guitar','Vocals','Drums','Bass','Piano','Other'];
  $('te_off').innerHTML=`<div class="abs" style="left:34px;top:22px;font:700 22px 'IN';letter-spacing:2.5px;color:#7A8099">OPTIONAL OFFLINE HELPER · FOR YOUR OWN RECORDINGS</div>
-  <div class="abs bg" id="tf_d" style="left:34px;top:62px;font-size:50px;font-weight:800;letter-spacing:-1px">Demucs <span class="o">stem split</span></div>
-  <svg class="abs" id="tf_svg" style="left:34px;top:122px" width="900" height="70"></svg>
-  <div class="abs bg" id="tf_b" style="left:1010px;top:62px;font-size:50px;font-weight:800;letter-spacing:-1px">Beat This <span class="o">beats &amp; bars</span></div>
-  <svg class="abs" id="tf_bsvg" style="left:1010px;top:122px" width="660" height="70"></svg>`;
+  <div class="abs bg" id="tf_d" style="left:34px;top:56px;font-size:50px;font-weight:800;letter-spacing:-1px">Demucs <span class="o">stem split</span></div>
+  <svg class="abs" id="tf_svg" style="left:34px;top:116px" width="900" height="92"></svg>
+  <div class="abs bg" id="tf_b" style="left:1010px;top:56px;font-size:50px;font-weight:800;letter-spacing:-1px">Beat This <span class="o">beats &amp; bars</span></div>
+  <svg class="abs" id="tf_bsvg" style="left:1010px;top:116px" width="660" height="92"></svg>`;
  const SVGN='http://www.w3.org/2000/svg';
  scenes.tech={dur:19.4,u(t){
   const hk=eo(seg(t,.3,1.1));$('te_h').style.opacity=hk;$('te_h').style.transform=`translateY(${(1-hk)*24}px)`;

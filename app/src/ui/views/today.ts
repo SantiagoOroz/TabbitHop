@@ -29,7 +29,7 @@ const NODES: readonly [number, number][] = [
   [600, 260],
 ];
 const VIEW_W = 680;
-const VIEW_H = 420;
+const VIEW_H = 470; // room below the lowest node for its two-line label
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
