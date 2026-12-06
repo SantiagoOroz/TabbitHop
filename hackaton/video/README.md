@@ -1,4 +1,4 @@
-# Demo video (3:50, English)
+# Demo video (about 4:10, English)
 
 `TabbitHop-SlayHacks.mp4` is generated and not committed (see `.gitignore`). Everything that makes it lives in `src/`.
 
@@ -8,12 +8,13 @@
 - Soundtrack: the guitar-only recordings (Stairway, Riptide, 505 and Wonderwall acoustic karaoke tracks) from `mp3-onlyguitar/`, which are not committed. Narration: Microsoft Edge TTS (`en-US-AndrewNeural`).
 - The "why TabbitHop" scene compares it with paid alternatives and shows the app's measured accuracy on the first three recordings (89 of 109 chords; the README also reports the harder Wonderwall one), from `app/tests/realGuitarChords.test.ts`.
 - The Practice scene uses the public-domain hymn Amazing Grace, which ships with its lyrics, to show the lyric line under the chords.
+- The "moves" scene (techniques) shows the five pictures the app draws on its ribbon (hammer-on, pull-off, slide, bend, vibrato) and then a real result: the app's own technique detector (`app/src/dsp/technique.ts`) run on the Under the Bridge guitar recording. The orange pitch line, the green pick ticks and the hammer-on / pull-off badges are its real output, scrolling in sync with the audio you hear. The small curves on the five cards are schematic: they show the shape of pitch the detector looks for. It only follows one note at a time, and the scene says so.
 - The "under the hood" scene draws real data (waveform, chromagram, onsets, pitch track) computed from those recordings by `src/analysis/tech_data.py`.
 
 ## Rebuild
 
 Needs Python 3.11+ with `playwright`, `edge-tts`, `numpy`, `scipy`, `soundfile`, `pillow`; Chrome; and an ffmpeg with libx264 (`winget install Gyan.FFmpeg`).
-Put the recordings in `mp3-onlyguitar/` and decode them to `build/audio/{stairway,riptide,505,wonderwall}.wav` (mono, 44.1 kHz, 16-bit; `ffmpeg -i in.mp3 -ac 1 -ar 44100 out.wav`).
+Put the recordings in `mp3-onlyguitar/` and decode them to `build/audio/{stairway,riptide,505,wonderwall,bridge}.wav` (mono, 44.1 kHz, 16-bit; `ffmpeg -i in.mp3 -ac 1 -ar 44100 out.wav`).
 The Slay Hacks logo is not stored in the repo: download the event thumbnail from the Devpost page to `assets/slayhacks-logo.png`.
 
 ```powershell
@@ -23,6 +24,8 @@ $p = "..\build\profile"
 python seed_progress.py $p http://localhost:5173/              # invented practice history
 python tts.py                                                  # narration -> build/*.mp3 (+ durations)
 python analysis/tech_data.py                                   # real analysis data for the tech scene
+# real technique data for the moves scene (decode mp3-onlyguitar/Under the bridge... to build/audio/bridge.wav first):
+cd ..\..\..\app; $env:MOVES_IN="..\hackaton\video\build\audio\bridge.wav"; $env:MOVES_OUT="..\hackaton\video\build\moves_strip.js"; $env:MOVES_VAR="MOVES_STRIP"; $env:MOVES_FROM="0"; $env:MOVES_TO="26"; npx vitest run tests/dumpMoves.test.ts; cd ..\hackaton\video\src
 python record.py $p http://localhost:5173/                     # app in use -> build/app  (close other heavy programs while it runs)
 python render_mg.py logo ; python render_mg.py problem ; python render_mg.py tech ; python render_mg.py why ; python render_mg.py outro
 python mix.py                                                  # narration + guitar recordings -> build/mix.wav

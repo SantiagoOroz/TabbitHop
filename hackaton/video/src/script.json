@@ -28,6 +28,10 @@
   "text": "And if you play the wrong chord? It tells you what it heard, and what to play instead. Then you play it right, it recognizes it, and the song goes on."
  },
  {
+  "id": "n_moves",
+  "text": "Tabs ask for more than notes. Hammer-ons, pull-offs, slides, bends and vibrato appear as little pictures, and each one turns green when TabbitHop hears the move. It follows one note at a time, not strummed chords, and in a real recording it found the same hammer-on in every phrase."
+ },
+ {
   "id": "n_warm",
   "text": "Warm up with scales, arpeggios and chord changes, all checked by your microphone. Or train one skill at a time: a metronome with tap tempo, chord changes in sixty seconds, notes on the low strings, and timing."
  },

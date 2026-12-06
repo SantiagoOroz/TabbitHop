@@ -40,7 +40,7 @@ for scene, dur, vid in TL.ORDER:
 ve = env(vo, 0.12); duck = smooth((ve > 0.02).astype(np.float32), 0.12, 0.7)       # 1 while someone speaks
 
 # ---- music beds
-srcs = {n: sf.read(B / 'audio' / f'{n}.wav')[0].astype(np.float32) for n in ('stairway', 'riptide', '505', 'wonderwall')}
+srcs = {n: sf.read(B / 'audio' / f'{n}.wav')[0].astype(np.float32) for n in ('stairway', 'riptide', '505', 'wonderwall', 'bridge')}
 def bed(src, pos0, t0, t1, gain, fin=1.0, fout=1.5, duck_amt=0.7):
     """src audio from `pos0` placed at global time t0 until t1, with fades; the voice ducks it by duck_amt."""
     x = srcs[src]; n = int((t1 - t0) * SR); a = int(pos0 * SR); seg = x[a:a + n]
@@ -64,6 +64,8 @@ mus += bed('riptide', 30.0, S['meet'] - 0.2, E['practice'], 0.95, fin=2.2, fout=
 # Riptide, in the wait scene and in the mic scene: exactly what the app is hearing (mic scene: 505)
 for sc in ('wait', 'wait2', 'mic'):
     f = atl['feeds'][sc]; t0 = S[sc] + f['t']; mus += bed(f['src'], f['pos'], t0, E[sc] - 0.2, 1.35, fin=0.15, fout=0.9, duck_amt=0.45)
+# Techniques scene: the Under the Bridge recording from its start, so its real hammer-ons sound exactly when the scene marks them
+mus += bed('bridge', TL.MOVES_SRC0, S['moves'] + TL.MOVES_BED_AT, E['moves'] - 0.2, 1.1, fin=0.8, fout=1.0, duck_amt=0.6)
 # 505: warm-up / trainers / tech, and the closing scenes
 mus += bed('505', 20.0, S['warm'] - 0.1, E['tech'] + 0.2, 1.0, fin=1.2, fout=1.2, duck_amt=0.75)
 mus += bed('505', 52.0, S['progress'] - 0.1, E['settings'] + 0.3, 1.0, fin=1.2, fout=1.6, duck_amt=0.75)

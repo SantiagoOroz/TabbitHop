@@ -6,6 +6,11 @@ XF = 0.4   # cross-fade between scenes
 LEAD = 0.7  # narration starts this long after a scene starts
 _vd = json.loads((B / 'voice_durations.json').read_text()) if (B / 'voice_durations.json').exists() else {}
 
+# moves scene: the Under the Bridge recording plays from its start at this scene time, so its real hammer-ons (7.6, 14.6 and
+# 21.6 s into the recording) sound exactly when the scene marks them (mix.py and mg.html use the same offset).
+MOVES_BED_AT = 0.3
+MOVES_SRC0 = 6.31   # second of the recording heard at that moment: its hammer-on at 21.61 s lands at scene time 15.6
+
 VOICE_AT = {'logo': 1.75}   # the voice says "Tabbit Hop" as the letters pop in
 
 def scene_len(voice_id, minimum=0.0, tail=1.1):
@@ -19,6 +24,7 @@ ORDER = [  # (scene, seconds, narration id)
     ('practice', scene_len('n_practice'), 'n_practice'),
     ('wait', scene_len('n_wait', 17.0), 'n_wait'),
     ('wait2', scene_len('n_wait2', 15.0), 'n_wait2'),
+    ('moves', scene_len('n_moves'), 'n_moves'),
     ('warm', scene_len('n_warm'), 'n_warm'),
     ('tech', scene_len('n_tech'), 'n_tech'),
     ('mic', scene_len('n_mic', 10.4), 'n_mic'),

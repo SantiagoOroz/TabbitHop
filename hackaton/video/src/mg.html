@@ -52,6 +52,13 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#FFF7EC}
   <div class="card" id="te_off" style="left:110px;top:824px;width:1700px;height:216px;opacity:0"></div>
 </div>
 
+<!-- ===================================================== MOVES (techniques: pictures on the stage, heard from the audio) -->
+<div class="scene cream" id="moves">
+  <div class="abs bg" id="mv_h" style="left:110px;top:56px;font-size:92px;font-weight:800;letter-spacing:-2.5px;opacity:0">It hears <span class="o">the moves</span>, too.</div>
+  <div id="mv_cards"></div>
+  <div class="card" id="mv_real" style="left:110px;top:640px;width:1700px;height:390px;background:#1E2A4A;border-color:#1E2A4A;opacity:0"></div>
+</div>
+
 <!-- ===================================================== WHY (vs the alternatives) -->
 <div class="scene cream" id="why">
   <div class="abs bg" id="wy_title" style="left:110px;top:64px;font-size:92px;font-weight:800;letter-spacing:-3px;opacity:0">Why <span class="o">TabbitHop</span>?</div>
@@ -92,6 +99,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#FFF7EC}
 
 </div>
 <script src="../build/tech_data.js"></script>
+<script src="../build/moves_strip.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const C=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
@@ -263,6 +271,102 @@ const scenes={};
     s+=`<rect x="${x}" y="2" width="132" height="56" rx="12" fill="${i==0?'#FFE9D8':'#F6EFE6'}" stroke="${i==0?'#FF7A2F':'#E4D3BD'}" stroke-width="2" opacity="${sp}"/><path d="${d}" stroke="${i==0?'#FF7A2F':'#9AA2BD'}" stroke-width="2.6" fill="none" opacity="${sp}"/><text x="${x+66}" y="72" text-anchor="middle" font-family="IN" font-weight="700" font-size="16" fill="#7A8099" opacity="${sp}">${nm}</text>`});$('tf_svg').innerHTML=s;
    let b='';for(let i=0;i<22;i++){const ph=seg(t,17.3+i*.04,17.9+i*.04);const strong=i%4==0;b+=`<rect x="${i*30}" y="${strong?8:26}" width="8" height="${strong?54:36}" rx="4" fill="${strong?'#3CCB8D':'#CFC4B4'}" opacity="${ph}"/>`}
    const cur=Math.floor((t-18)*4);if(t>18)b+=`<rect x="${(cur%22)*30-4}" y="2" width="16" height="66" rx="6" fill="none" stroke="#FF7A2F" stroke-width="3"/>`;$('tf_bsvg').innerHTML=b}
+ }};
+}
+
+/* ===================================================== MOVES */
+{
+ const BED=0.3;   // timeline.py MOVES_BED_AT: the recording plays from this scene time
+ const MS=window.MOVES_STRIP;   // real analysis of the Under the Bridge recording (app/tests/dumpMoves.test.ts)
+ const SRC0=6.31;             // timeline.py MOVES_SRC0: second of the recording that plays at scene time BED
+ // The same pictures as the app's ribbon (app/src/ui/practice/techIcons.ts), drawn big. Unit box -1..1.
+ const head=(x,y,deg)=>{const a=deg*Math.PI/180;const p=(da,l)=>`${(x-Math.cos(a+da)*l).toFixed(3)},${(y-Math.sin(a+da)*l).toFixed(3)}`;return `<polygon class="gf" points="${x},${y} ${p(.6,.8)} ${p(-.6,.8)}"/>`};
+ const GL={
+  hammer:{p:['M0,-0.95 L0,0.0','M-0.8,0.9 L0.8,0.9'],h:head(0,.5,90)},
+  pull:{p:['M0,0.4 L0,0.0','M-0.8,0.85 L0.8,0.85'],h:head(0,-.95,-90)},
+  slide:{p:['M-0.8,0.7 L0.4,-0.4'],h:head(.85,-.8,-42)},
+  bend:{p:['M-0.75,0.85 C0.3,0.85 0.6,0.3 0.6,-0.35'],h:head(.6,-.9,-90)},
+  vibrato:{p:['M-0.95,0 Q-0.71,-0.85 -0.475,0 T0,0 T0.475,0 T0.95,0'],h:''}
+ };
+ const badge=(id,tech,cx,cy,r)=>{const u=r*.7;return `<g id="${id}" style="transform-box:fill-box;transform-origin:center"><circle id="${id}_p" cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${TANG}" stroke-width="${Math.max(3,r/9)}"/><g transform="translate(${cx} ${cy}) scale(${u})" id="${id}_g">${GL[tech].p.map(d=>`<path class="gl" pathLength="1" d="${d}" fill="none" stroke="${NAVY}" stroke-width="${Math.max(3.2,r/9)}" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="0"/>`).join('')}<g class="hd" fill="${NAVY}">${GL[tech].h}</g></g></g>`};
+ const setBadge=(id,k,green)=>{ // k: draw-in 0..1, green: 0..1
+  const g=$(id+'_g'); if(!g) return;
+  g.querySelectorAll('.gl').forEach(p=>{p.setAttribute('stroke-dashoffset',String(1-C(k*1.25)));p.setAttribute('stroke',green>.5?'#fff':NAVY)});
+  g.querySelectorAll('.hd').forEach(h=>{h.style.opacity=C((k-.7)/.3);h.setAttribute('fill',green>.5?'#fff':NAVY)});
+  const p=$(id+'_p'); p.setAttribute('fill',green>.5?'#3CCB8F':'#fff'); p.setAttribute('stroke',green>.5?'#16805a':TANG);
+ };
+ const TECH=[
+  {k:'hammer',n:'Hammer-on',path:'M20,128 L108,128 L120,52 L252,52'},
+  {k:'pull',n:'Pull-off',path:'M20,52 L108,52 L120,128 L252,128'},
+  {k:'slide',n:'Slide',path:'M20,140 L84,140 C130,138 150,46 200,44 L252,44'},
+  {k:'bend',n:'Bend',path:'M20,124 L74,124 C112,122 124,70 148,66 L252,66'},
+  {k:'vibrato',n:'Vibrato',path:(()=>{let d='M20,90';for(let x=24;x<=252;x+=4){const a=x<60?0:Math.min(1,(x-60)/30);d+=' L'+x+','+(90+22*a*Math.sin((x-60)/9))}return d})()}
+ ];
+ const CW=332, GAP=22, X0=110, CT=214, CH=400;
+ $('mv_cards').innerHTML=TECH.map((T,i)=>`<div class="card" id="mc${i}" style="left:${X0+i*(CW+GAP)}px;top:${CT}px;width:${CW}px;height:${CH}px;opacity:0">
+   <svg width="${CW}" height="${CH}" style="position:absolute;left:0;top:0;overflow:visible">
+    ${badge('mb'+i,T.k,CW/2,104,64)}
+    <line x1="20" x2="20" y1="214" y2="352" stroke="#3CCB8D" stroke-width="3" stroke-dasharray="2 5"/>
+    <g transform="translate(0 200)"><line x1="14" x2="${CW-14}" y1="140" y2="140" stroke="#EFE3D2" stroke-width="2"/>
+    <path id="mp${i}" pathLength="1" d="${T.path}" fill="none" stroke="${TANG}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="1"/></g>
+   </svg>
+   <div class="abs bg" style="left:0;width:${CW}px;top:${CH-62}px;text-align:center;font-size:34px;font-weight:800;letter-spacing:-.5px">${T.n}</div></div>`).join('');
+ const ST=[2.9,3.9,4.9,5.8,6.7], GT=9.9;
+ // real-recording banner
+ const BX=40, BY=96, PW=900, PH=225;
+ const WIN=2.2; let win0=0;   // seconds of recording shown in the scrolling contour
+ const pxX=t=>BX+((t-win0)/WIN)*PW;
+ const pxY=m=>BY+PH-((m-43.5)/(53.5-43.5))*PH;
+ const SX=1000, SW=640, SY=210;
+ const stX=t=>SX+(t/25)*SW;
+ $('mv_real').innerHTML=`<div class="abs" style="left:40px;top:26px;font:800 22px 'IN';letter-spacing:3px;color:#FFB38A">REAL RECORDING · UNDER THE BRIDGE · ACOUSTIC GUITAR</div>
+  <svg id="mr_svg" class="abs" style="left:0;top:0" width="1700" height="390"></svg>
+  <div class="abs" id="mr_note" style="left:1000px;top:296px;width:660px;font:600 24px 'IN';line-height:1.35;color:#C9CEE0;opacity:0">One note at a time. A strummed chord has no single pitch to follow, so it stays quiet there.</div>`;
+ const evs=MS.events.filter(e=>e.technique==='hammer'||e.technique==='pull');
+ let built=false;
+ const buildReal=()=>{ if(built) return; built=true;
+  $('mr_svg').insertAdjacentHTML('beforeend',`<g id="mr_ev"></g>`);
+  let b='';evs.forEach((e,i)=>{b+=badge('rb'+i,e.technique,stX(e.start),SY-38,20)});
+  $('mr_ev').innerHTML=b;
+ };
+ scenes.moves={dur:18.9,u(t){
+  buildReal();
+  const hk=eo(seg(t,.3,1.1));$('mv_h').style.opacity=hk;$('mv_h').style.transform=`translateY(${(1-hk)*24}px)`;
+  const dim=seg(t,10.8,11.8);
+  TECH.forEach((T,i)=>{
+   const k=eb(seg(t,ST[i],ST[i]+.6));const c=$('mc'+i);c.style.opacity=C(k*2)*(1-.55*dim);c.style.transform=`translateY(${(1-k)*60}px)`;
+   const gk=seg(t,GT+i*.35,GT+i*.35+.25);
+   setBadge('mb'+i,seg(t,ST[i]+.25,ST[i]+1.1),gk>0?1:0);
+   $('mp'+i).setAttribute('stroke-dashoffset',String(1-eo(seg(t,ST[i]+.7,ST[i]+1.9))));
+   const pop=gk>0&&gk<1?1+.35*Math.sin(gk*Math.PI):1;$('mb'+i).style.transform=`scale(${pop})`;
+  });
+  // ---- real data banner
+  const q=eb(seg(t,10.8,11.5));const R=$('mv_real');R.style.opacity=C(q*2);R.style.transform=`translateY(${(1-q)*70}px)`;
+  const ps=t-BED+SRC0;                  // second of the recording, in sync with what you hear
+  win0=ps-WIN*0.72;
+  let s='';
+  // contour panel
+  s+=`<rect x="${BX-10}" y="${BY-12}" width="${PW+20}" height="${PH+24}" rx="18" fill="#26335A"/>`;
+  [47,49,50,52].forEach(m=>{s+=`<line x1="${BX}" x2="${BX+PW}" y1="${pxY(m)}" y2="${pxY(m)}" stroke="#3A4872" stroke-width="1.5"/>`});
+  MS.attacks.forEach(a=>{if(a<=ps&&a>=win0)s+=`<line x1="${pxX(a)}" x2="${pxX(a)}" y1="${BY-4}" y2="${BY+PH+4}" stroke="#3CCB8D" stroke-width="3" stroke-dasharray="2 6"/>`});
+  MS.frames.forEach(f=>{if(f[1]===null||f[0]>ps||f[0]<win0||f[1]<43.5||f[1]>53.5)return;s+=`<circle cx="${pxX(f[0])}" cy="${pxY(f[1])}" r="4.5" fill="#FF7A2F"/>`});
+  s+=`<line x1="${pxX(ps)}" x2="${pxX(ps)}" y1="${BY-12}" y2="${BY+PH+12}" stroke="#fff" stroke-width="2" opacity=".55"/>`;
+  s+=`<text x="${BX}" y="${BY+PH+38}" font-family="IN" font-weight="700" font-size="22" fill="#9AA3C0">green ticks = picked notes · orange = pitch</text>`;
+  const shown=[];evs.forEach((e,i)=>{if(e.start>=win0&&e.start<=ps+0.02)shown.push(i)});
+  shown.forEach(i=>{const e=evs[i];const hx=pxX(e.start),hy=pxY(e.fromMidi+.5)-66;s+=badge('wb'+i,e.technique,hx,hy,30)});
+  // strip panel
+  s+=`<text x="${SX}" y="${BY+4}" font-family="BG" font-weight="800" font-size="34" fill="#fff">Found in every phrase</text>`;
+  s+=`<line x1="${SX}" x2="${SX+SW}" y1="${SY}" y2="${SY}" stroke="#3A4872" stroke-width="3"/>`;
+  MS.attacks.forEach(a=>{if(a<=25)s+=`<line x1="${stX(a)}" x2="${stX(a)}" y1="${SY-9}" y2="${SY+9}" stroke="${a<=ps?'#7A86AE':'#3A4872'}" stroke-width="2"/>`});
+  const sp=Math.min(25,Math.max(0,ps));s+=`<line x1="${stX(sp)}" x2="${stX(sp)}" y1="${SY-70}" y2="${SY+46}" stroke="#FF7A2F" stroke-width="3"/>`;
+  s+=`<text x="${SX}" y="${SY+66}" font-family="IN" font-weight="700" font-size="22" fill="#9AA3C0">0 s</text><text x="${SX+SW}" y="${SY+66}" text-anchor="end" font-family="IN" font-weight="700" font-size="22" fill="#9AA3C0">25 s</text>`;
+  const keep=$('mr_ev');const evHtml=keep?keep.outerHTML:'';
+  $('mr_svg').innerHTML=s+evHtml;
+  evs.forEach((e,i)=>{const lit=ps>=e.end?1:0;const k=seg(t,10.9,11.7);setBadge('rb'+i,k,lit);const b=$('rb'+i);if(b){const sinceHit=ps-e.end;const pop=lit&&sinceHit<.35?1+.5*Math.sin(sinceHit/.35*Math.PI):1;b.style.transform=`scale(${pop})`;b.style.opacity=lit?1:.55}});
+  shown.forEach(i=>{const e=evs[i];const ph=ps-e.end;setBadge('wb'+i,1,1);const pop=ph<.35?1+.45*Math.sin(ph/.35*Math.PI):1;const w=$('wb'+i);if(w)w.style.transform=`scale(${pop})`;});
+  const last=shown.length?evs[shown[shown.length-1]]:null;
+  if(last){const ph=ps-last.end;const hx=pxX(last.start);$('mr_svg').insertAdjacentHTML('beforeend',`<text x="${BX+18}" y="${BY+36}" font-family="BG" font-weight="800" font-size="30" fill="#fff" opacity="${C(ph/.3)*(1-seg(ps,last.end+1.4,last.end+1.9))}">${last.technique==='hammer'?'hammer-on':'pull-off'}, no new pick</text>`)}
+  $('mr_note').style.opacity=eo(seg(t,13.0,14.0));
  }};
 }
 
