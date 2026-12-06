@@ -6,7 +6,7 @@
  * (960 per quarter note). Event indices are the ExpectedEvent indices, so live results map 1:1.
  */
 import * as alphaTab from '@coderline/alphatab';
-import type { ExpectedEvent } from '../core/contracts';
+import type { ExpectedEvent, Technique } from '../core/contracts';
 import { beatLayout, masterBarStartTicks, TICKS_PER_QUARTER } from './expected';
 
 export type Strum = 'D' | 'U';
@@ -25,6 +25,10 @@ export interface RibbonEvent {
   notes: RibbonNote[];
   /** Strum direction of a chord (two or more notes); null for single notes. */
   strum: Strum | null;
+  /** Techniques the player has to do on this event (all of them, hearable or not). */
+  techniques: Technique[];
+  /** For slides: +1 up the neck (to a higher fret), -1 down. */
+  slideDir: 1 | -1;
 }
 
 export interface RibbonBar {
@@ -196,7 +200,21 @@ export function buildRibbonModel(
       bar: ev.masterBarIndex,
       notes,
       strum: chord ? strumOf(beat, ev.tick - (bar?.startTick ?? 0)) : null,
+      techniques: ev.techniques,
+      slideDir: 1,
     };
+  });
+  // A slide goes toward the next fret played on the same string.
+  out.forEach((e, i) => {
+    if (!e.techniques.includes('slide')) return;
+    const from = e.notes[e.notes.length - 1];
+    for (let k = i + 1; k < Math.min(out.length, i + 4); k++) {
+      const to = out[k].notes.find((n) => n.string === from.string);
+      if (to) {
+        if (to.fret !== from.fret) e.slideDir = to.fret > from.fret ? 1 : -1;
+        break;
+      }
+    }
   });
 
   return { strings, bars, events: out, chords, lyrics, totalTicks };

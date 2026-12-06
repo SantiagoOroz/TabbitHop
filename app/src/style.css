@@ -850,6 +850,15 @@ body.focus-practice main.container { max-width: none; padding: 0; }
 @keyframes tc-pulse { 50% { stroke-width: 2.5; } }
 .tc-rib .mk { display: none; font-family: var(--font-body); font-weight: 800; text-anchor: middle; dominant-baseline: central; fill: #FFB020; stroke: var(--navy); stroke-width: 1.2px; paint-order: stroke; }
 .tc-rib .ev.early .ml, .tc-rib .ev.late .mr { display: block; }
+.tc-rib .tech { transform-box: fill-box; transform-origin: center; }
+.tc-rib .tech .pill { fill: #fff; stroke: var(--tang); stroke-width: 3; }
+.tc-rib .tech .gl { fill: none; stroke: var(--navy); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.tc-rib .tech .gf { fill: var(--navy); }
+.tc-rib .tech.ok .pill { fill: #3CCB8F; stroke: #16805a; }
+.tc-rib .tech.ok .gl { stroke: #fff; }
+.tc-rib .tech.ok .gf { fill: #fff; }
+.tc-rib .tech.miss { opacity: 0.55; }
+.tc-rib .tech.miss .pill { stroke-dasharray: 4 4; }
 .tc-rib .bd { fill: rgba(30, 42, 74, 0.08); stroke: var(--muted); stroke-width: 1.6; }
 .tc-rib .bdt { font-family: var(--font-body); font-weight: 800; text-anchor: middle; dominant-baseline: central; fill: var(--muted); }
 .tc-rib .st { font-family: var(--font-display); font-weight: 800; text-anchor: middle; fill: var(--muted); }

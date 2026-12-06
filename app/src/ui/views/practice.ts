@@ -57,6 +57,7 @@ import { getSettings } from '../../settings';
 import { getLatencyMs, hasCalibratedLatency } from '../../storage';
 import { NOTE_NAMES, NOTE_NAMES_ES } from '../../music/notes';
 import { MicListener } from '../practice/listener';
+import { HEARABLE_TECHNIQUES, techniqueMatches } from '../../dsp/technique';
 import { TabOverlay } from '../practice/overlay';
 import { getLang, locale, t } from '../../i18n';
 
@@ -2339,6 +2340,20 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     }, 50);
   }
 
+  /**
+   * When a note that asks for a technique (hammer-on, bend, vibrato...) was played, waits for
+   * the technique to happen (it comes after the attack) and then lights the badge on the ribbon:
+   * green when it was heard, dim when it was not.
+   */
+  function checkTechnique(eventIndex: number, centerPerfMs: number): void {
+    const wanted = events[eventIndex]?.techniques.filter((tc) => HEARABLE_TECHNIQUES.includes(tc)) ?? [];
+    if (wanted.length === 0) return;
+    setTimeout(() => {
+      const heard = listener.hearTechniques(centerPerfMs - 200, centerPerfMs + 1100);
+      stage.techResult(eventIndex, wanted.every((w) => heard.some((h) => techniqueMatches(w, h.technique))));
+    }, 1200);
+  }
+
   function onPassResult(p: Pass, r: EventResult): void {
     p.results.push(r);
     if (!p.ui) return;
@@ -2347,6 +2362,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
       const off = r.offsetMs;
       const kind: ResultKind = Math.abs(off) <= ON_TIME_MS ? 'good' : off < 0 ? 'early' : 'late';
       stage.result(r.eventIndex, kind, off);
+      checkTechnique(r.eventIndex, expectedFor(p, events[r.eventIndex]) + off);
       if (beat) overlay.mark(beat, kind === 'good' ? 'good' : 'warn', signedMs(off));
     } else {
       stage.result(r.eventIndex, 'wrong', null);
@@ -2736,6 +2752,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
       const beat = beatId2Beat(res.eventIndex);
       if (beat) overlay.mark(beat, 'good', t('Bien'));
       stage.result(res.eventIndex, 'good', null);
+      checkTechnique(res.eventIndex, performance.now() - 100);
       setTimeout(() => advanceWait(run), 0);
     });
     matcher.wrong.on((w) => {

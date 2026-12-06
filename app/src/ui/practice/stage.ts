@@ -20,6 +20,7 @@ import {
   type RibbonModel,
 } from '../../practice/ribbonModel';
 import { TICKS_PER_QUARTER } from '../../practice/expected';
+import { BADGE_TECHNIQUES, techBadge } from './techIcons';
 import { phraseIndexAt, phrasesFromMarks, syllableFill, type KPhrase } from '../../practice/karaoke';
 
 export interface StageOptions {
@@ -130,6 +131,9 @@ class Ribbon {
   private lyricEls: (SVGTextElement | null)[] = [];
   private lastLyric = -2;
   private evState: string[] = [];
+  /** Result of the technique badge per event index: heard ('ok') or not ('miss'). */
+  private techState = new Map<number, 'ok' | 'miss'>();
+  private techEls = new Map<number, SVGGElement[]>();
   private lit = new Set<number>();
   private nextChord = -1;
   private current: number | null = null;
@@ -161,6 +165,7 @@ class Ribbon {
     this.lit.clear();
     this.nextChord = -1;
     this.byIndex.clear();
+    this.techEls.clear();
     if (!m || m.bars.length === 0) {
       this.evState = [];
       return;
@@ -271,6 +276,12 @@ class Ribbon {
       const off = !repeat && e.notes.some((nt) => nt.finger > 0) ? badgeDx + badgeR + 12 * k : half + 16 * k;
       s += `<text class="mk ml" x="${cx - half - 16 * k}" y="${my}" style="${fs(24 * k)}">◂</text><text class="mk mr" x="${cx + off}" y="${my}" style="${fs(24 * k)}">▸</text>`;
       if (e.strum) s += `<text class="st" x="${cx}" y="${g.arrowY}" style="${fs(26 * k)}">${ARROW[e.strum]}</text>`;
+      // Technique badges above the block: only a picture, so the player sees what to do.
+      const badges = e.techniques.filter((tc) => BADGE_TECHNIQUES.includes(tc)).slice(0, 2);
+      const techR = g.rg * 0.5;
+      badges.forEach((tc, bi) => {
+        s += techBadge(tc, cx + bi * (techR * 2.2), y0 - techR - 4 * k, techR, e.slideDir);
+      });
       s += '</g>';
     });
     s += '</g>';
@@ -281,6 +292,15 @@ class Ribbon {
     this.stEls = this.evEls.map((g2) => g2.querySelector<SVGTextElement>('text.st'));
     this.chordEls = m.chords.map((_, i) => this.svg.querySelector<SVGTextElement>(`text.chl[data-c="${i}"]`));
     this.lyricEls = m.lyrics.map((_, i) => this.svg.querySelector<SVGTextElement>(`text.ly[data-l="${i}"]`));
+    this.techEls = new Map();
+    this.evEls.forEach((g2, i) => {
+      const idx = m.events[i].index;
+      const els = Array.from(g2.querySelectorAll<SVGGElement>('g.tech'));
+      if (els.length === 0) return;
+      this.techEls.set(idx, els);
+      const st = this.techState.get(idx);
+      if (st) for (const e of els) e.classList.add(st);
+    });
     this.evState = m.events.map((_, i) => prevState[i] ?? '');
     this.evState.forEach((st, i) => {
       if (st) this.evEls[i].setAttribute('class', `ev ${st}`);
@@ -346,7 +366,20 @@ class Ribbon {
     }
   }
 
+  /** Colours the technique badges of an event: heard (ok) or not heard (miss). */
+  techResult(eventIndex: number, heard: boolean): void {
+    const st = heard ? 'ok' : 'miss';
+    this.techState.set(eventIndex, st);
+    for (const e of this.techEls.get(eventIndex) ?? []) {
+      e.classList.remove('ok', 'miss');
+      e.classList.add(st);
+      e.animate([{ transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
+    }
+  }
+
   clearResults(): void {
+    this.techState.clear();
+    for (const els of this.techEls.values()) for (const e of els) e.classList.remove('ok', 'miss');
     this.evState = this.evState.map(() => '');
     for (const g of this.evEls) g.setAttribute('class', 'ev');
     if (this.current !== null) this.setCurrent(this.current);
@@ -940,6 +973,10 @@ export class PlayStage {
         { duration: 900, fill: 'forwards' },
       );
     }
+  }
+
+  techResult(eventIndex: number, heard: boolean): void {
+    this.ribbon.techResult(eventIndex, heard);
   }
 
   clearResults(): void {

@@ -7,6 +7,7 @@
 import type { MicCapture } from '../../audio/mic';
 import { ctxToPerfMs, micLatencyMs } from '../../core/clock';
 import { chromaFromSamples } from '../../dsp/chroma';
+import { detectTechniquesFromAudio, type TechniqueEvent } from '../../dsp/technique';
 import type { LiveMatcher } from '../../practice/matcher';
 import { getSettings } from '../../settings';
 import { getLatencyMs, hasCalibratedLatency } from '../../storage';
@@ -18,12 +19,16 @@ type Item =
   | { k: 'c'; t: number; c: Float64Array; level: number | undefined };
 
 const HISTORY_MS = 1500;
+/** Raw audio kept for technique detection (it needs a note's whole life, not 1.5 s). */
+const AUDIO_HISTORY_MS = 5000;
 
 export class MicListener {
   private mic: MicCapture | null = null;
   private unsubs: (() => void)[] = [];
   private readonly matchers = new Set<LiveMatcher>();
   private recent: Item[] = [];
+  private audio: { t: number; samples: Float32Array }[] = [];
+  private sampleRate = 44100;
   private starting: Promise<MicCapture | null> | null = null;
 
   constructor(private readonly app: AppContext) {}
@@ -55,6 +60,7 @@ export class MicListener {
     if (!mic) return null;
     this.mic = mic;
     const ctx = mic.context;
+    this.sampleRate = mic.sampleRate;
     const toPerf = (t: number): number =>
       ctxToPerfMs(ctx, t) - micLatencyMs(ctx, hasCalibratedLatency() ? getLatencyMs() : null);
     /** Noise gate (RMS) of the pitch tracker: frame levels are relative to it. */
@@ -73,6 +79,12 @@ export class MicListener {
         gate = ev.gate;
         this.push({ k: 'p', t: toPerf(ev.time), r: ev.reading });
       }),
+      mic.chunks.on((chunk) => {
+        const t = toPerf(chunk.time);
+        this.audio.push({ t, samples: Float32Array.from(chunk.samples) });
+        const cutoff = t - AUDIO_HISTORY_MS;
+        while (this.audio.length > 0 && this.audio[0].t < cutoff) this.audio.shift();
+      }),
       mic.onsets.on((time) => {
         this.push({ k: 'o', t: toPerf(time) });
       }),
@@ -84,7 +96,25 @@ export class MicListener {
     for (const u of this.unsubs.splice(0)) u();
     this.matchers.clear();
     this.recent = [];
+    this.audio = [];
     this.mic = null;
+  }
+
+  /** Techniques heard in the microphone audio between two perf times (ms). */
+  hearTechniques(fromPerfMs: number, toPerfMs: number): TechniqueEvent[] {
+    const sr = this.sampleRate;
+    const chunks = this.audio.filter((c) => c.t + (c.samples.length / sr) * 1000 >= fromPerfMs && c.t <= toPerfMs);
+    if (chunks.length < 4) return [];
+    const total = chunks.reduce((n, c) => n + c.samples.length, 0);
+    const buf = new Float32Array(total);
+    let o = 0;
+    for (const c of chunks) {
+      buf.set(c.samples, o);
+      o += c.samples.length;
+    }
+    const t0 = chunks[0].t;
+    // Event times come back relative to the buffer start: put them on the perf clock.
+    return detectTechniquesFromAudio(buf, sr).map((e) => ({ ...e, start: t0 + e.start * 1000, end: t0 + e.end * 1000 }));
   }
 
   /** Feeds `matcher` from now on, replaying the buffered data with time >= sincePerfMs. */

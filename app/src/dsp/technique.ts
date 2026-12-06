@@ -2,6 +2,7 @@ import { OnsetDetector } from './onset';
 import { PitchTracker } from './pitch';
 import { median } from './stats';
 import { freqToMidi } from '../music/notes';
+import type { Technique } from '../core/contracts';
 
 /**
  * Detects guitar techniques from the AUDIO (not from a tab): vibrato, bend, slide,
@@ -382,4 +383,18 @@ export function detectTechniquesFromAudio(
   const frames = trackPitchContour(samples, sampleRate);
   const onsets = findAttacks(samples, sampleRate);
   return detectTechniques(frames, onsets, options);
+}
+
+/** Tab techniques this module can hear (the rest, like palm mute, are not about pitch). */
+export const HEARABLE_TECHNIQUES: readonly Technique[] = ['hammer', 'pull', 'slide', 'bend', 'vibrato'];
+
+/**
+ * Does a technique heard in the audio satisfy the one the tab asks for? Hammer and pull
+ * count for each other (both are a legato step, and the direction is easy to misjudge on a
+ * short jump); slide and bend likewise (they differ only by size).
+ */
+export function techniqueMatches(expected: Technique, heard: AudioTechnique): boolean {
+  if (expected === 'hammer' || expected === 'pull') return heard === 'hammer' || heard === 'pull';
+  if (expected === 'slide' || expected === 'bend') return heard === 'slide' || heard === 'bend';
+  return expected === heard;
 }
