@@ -109,8 +109,8 @@ You can measure your own guitar too: *Microphone & calibration* runs single-note
 You need Node.js 20 or newer and Chrome or Edge.
 
 ```bash
-git clone https://github.com/SantiagoOroz/AprenderGuitarra.git
-cd AprenderGuitarra/app
+git clone https://github.com/SantiagoOroz/TabbitHop.git
+cd TabbitHop/app
 npm install
 npm run dev        # open http://localhost:5173
 ```
