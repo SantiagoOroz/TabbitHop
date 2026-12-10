@@ -65,3 +65,16 @@ Ver [`../tools/README.md`](../tools/README.md). Puedes usar el script `preparar_
 - `src/library/` y `src/db.ts`: importación y base de datos (Dexie / IndexedDB).
 - `src/ui/`: vistas. `src/ui/brand.ts` tiene el logo y las expresiones de Hop; `src/ui/views/today.ts`, la pantalla Hoy.
 - `../marca/`: propuestas de marca y el diseño de TabbitHop.
+
+## Android (APK, 100% local)
+
+La app se empaqueta con Capacitor (`android/`): todo corre dentro del celular, sin servidor.
+
+```
+npm run android                      # build + copiar a android/
+cd android && ./gradlew.bat assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Requisitos: JDK 21 y Android SDK (platform 36); `android/local.properties` con `sdk.dir`.
+`gradle.properties` lleva `android.overridePathCheck=true` porque la ruta del proyecto tiene "ó".

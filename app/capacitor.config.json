@@ -1,0 +1,8 @@
+{
+  "appId": "com.tabbithop.app",
+  "appName": "TabbitHop",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}
