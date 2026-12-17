@@ -94,6 +94,10 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#FFF7EC}
     <div class="abs" style="left:150px;top:26px;font:600 22px 'IN';letter-spacing:2px;color:#7A8099;text-transform:uppercase">Built for the hackathon</div>
     <div class="abs bg" style="left:150px;top:58px;font-size:52px;font-weight:800;letter-spacing:-1px">Slay Hacks 2026</div>
   </div>
+  <div class="abs" id="ou_repo" style="left:460px;top:870px;width:1000px;height:140px;border-radius:28px;background:#fff;border:2px solid #F1DFC8;box-shadow:0 18px 44px rgba(120,70,20,.12);opacity:0;display:none">
+    <div class="abs" style="left:0;width:1000px;top:26px;text-align:center;font:600 22px 'IN';letter-spacing:2px;color:#7A8099;text-transform:uppercase">Open source &middot; MIT</div>
+    <div class="abs bg" style="left:0;width:1000px;top:62px;text-align:center;font-size:44px;font-weight:800;letter-spacing:-1px">github.com/SantiagoOroz/<span class="o">TabbitHop</span></div>
+  </div>
   <div class="abs" id="ou_note" style="left:0;width:1920px;top:1030px;text-align:center;font:500 21px 'IN';color:#8A90A6;opacity:0">App footage is real. Its microphone input was fed recordings of acoustic guitar instead of a live player. This applies only to the demo part of this video. I did test it in real time.</div>
 </div>
 
@@ -418,7 +422,9 @@ const scenes={};
   const ch=$('ou_chips');ch.style.top=(520+lift)+'px';chips.forEach((c,i)=>{const q=eo(seg(t,2.3+i*.55,2.9+i*.55));const e=$('oc'+i);e.style.opacity=q;e.style.transform=`translateY(${(1-q)*22}px)`});
   const u=$('ou_url');let q=eo(seg(t,4.6,5.5));u.style.opacity=q;u.style.transform=`translateY(${(1-q)*24+lift}px)`;
   const tg=$('ou_tag');q=eo(seg(t,5.5,6.2));tg.style.opacity=q;tg.style.transform=`translateY(${(1-q)*20+lift}px)`;
-  const sl=$('ou_slay');q=eo(seg(t,7.3,8.1));sl.style.opacity=q;sl.style.transform=`translateY(${(1-q)*40}px)`;
+  const CARD=new URLSearchParams(location.search).get('card');
+  if(CARD==='github'){$('ou_slay').style.display='none';$('ou_repo').style.display='block'}
+  const sl=$(CARD==='github'?'ou_repo':'ou_slay');q=eo(seg(t,7.3,8.1));sl.style.opacity=q;sl.style.transform=`translateY(${(1-q)*40}px)`;
   const nt=$('ou_note');q=eo(seg(t,7.8,8.5));nt.style.opacity=q;
  }};
 }

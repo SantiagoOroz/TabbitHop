@@ -1,7 +1,8 @@
 """Renders motion-graphics scenes from mg.html to JPEG frames.
 usage: render_mg.py <logo|problem|moves|tech|phone|why|outro> [--test=t1,t2,...] [--part=i/n] [--range=t0-t1]
+MG_CARD=github renders the closing card with the repository instead of the hackathon (for other events).
 --test writes build/test_<scene>_<t>.png; otherwise build/mg/<scene>/%05d.jpg at 30 fps for the scene's length (timeline.py)."""
-import sys
+import os, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import timeline as TL
@@ -17,7 +18,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={'width': 1920, 'height': 1080})
     pg.on('console', lambda m: print('console', m.type, m.text[:200]) if m.type == 'error' else None)
     pg.on('pageerror', lambda e: print('pageerror', str(e)[:300]))
-    pg.goto((H / ('phone.html' if scene == 'phone' else 'mg.html')).as_uri()); pg.wait_for_function('typeof window.show === "function"', timeout=30000); pg.wait_for_timeout(900); pg.evaluate("document.fonts.ready")
+    pg.goto((H / ('phone.html' if scene == 'phone' else 'mg.html')).as_uri() + ('?card=' + os.environ['MG_CARD'] if os.environ.get('MG_CARD') else '')); pg.wait_for_function('typeof window.show === "function"', timeout=30000); pg.wait_for_timeout(900); pg.evaluate("document.fonts.ready")
     if test:
         for t in test:
             pg.evaluate(f"show('{scene}',{t})"); pg.wait_for_timeout(60)
