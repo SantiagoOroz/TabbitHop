@@ -1,0 +1,204 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'BG';src:url('../../../app/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2');font-weight:200 800}
+@font-face{font-family:'IN';src:url('../../../app/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2');font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#FFF7EC}
+#phone{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:'IN',sans-serif;color:#1E2A4A;background:radial-gradient(1300px 900px at 50% 42%,#FFFCF6 0%,#FFF7EC 55%,#FBE6CC 100%)}
+#disc{position:absolute;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE0C4,#FFB27E 72%);transform-origin:50% 50%}
+canvas{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#txt{position:absolute;left:110px;top:120px;width:900px}
+#h{font:800 124px/1.02 'BG';letter-spacing:-4.5px;font-variant-ligatures:none}
+#h .l{display:block;overflow:hidden;padding-bottom:14px;margin-bottom:-14px}
+#h .l>span{display:inline-block}
+.o{color:#FF7A2F}
+#li{margin-top:40px}
+.it{display:flex;align-items:center;gap:20px;height:76px;font:700 38px 'IN';letter-spacing:-.5px;opacity:0}
+.it svg{flex:none}
+</style></head><body><div id="phone"><div id="disc"></div><canvas id="out" width="1920" height="1080"></canvas>
+<div id="txt"><div id="h"><span class="l"><span id="h1">It <span style="letter-spacing:0px">f</span>its in</span></span><span class="l"><span id="h2">your <span class="o">pocket.</span></span></span></div><div id="li"></div></div>
+</div>
+<script src="../build/phone/clips.js"></script><script src="../build/phone/data.js"></script>
+<script type="importmap">{"imports":{"three":"../build/three/node_modules/three/build/three.module.js","three/addons/":"../build/three/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// The 3D phone scene. Everything is a pure function of the scene time t, so frames render deterministically.
+// The screen shows the real app recorded at phone size (record_phone.py); the six strings move with the loudness of the
+// guitar the app is hearing, and the glow / Hop's hops happen when the app marked a chord as right (analysis/phone_data.py).
+import * as THREE from 'three';
+import {SVGLoader} from 'three/addons/loaders/SVGLoader.js';
+const C=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), seg=(t,a,b)=>C((t-a)/(b-a));
+const eo=k=>1-Math.pow(1-k,3), eo5=k=>1-Math.pow(1-k,5), io=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2, ios=k=>k*k*(3-2*k);
+const eb=k=>{const c1=1.5,c3=c1+1;return 1+c3*Math.pow(k-1,3)+c1*Math.pow(k-1,2)}, mix=(a,b,k)=>a+(b-a)*k;
+const NAVY=0x1E2A4A,TANG=0xFF7A2F,EAR=0xFFB38A,CREAM=0xFFF7EC;
+const FEED=3.9;                                  // timeline.py PHONE_FEED_AT
+const OFF=FEED-PDATA.feed;                       // clip time + OFF = scene time
+const GOOD=PDATA.good.map(g=>g+OFF);
+
+/* ------------------------------------------------------------ renderer, light */
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); R.setPixelRatio(2); R.setSize(1920,1080,false);
+R.toneMapping=THREE.NoToneMapping; R.shadowMap.enabled=true; R.shadowMap.type=THREE.VSMShadowMap;
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(26,1920/1080,.1,100);
+{ // studio: warm room with soft boxes, so the metal and the glass have something to reflect
+  const e=new THREE.Scene(); e.background=new THREE.Color(0x8a7f78);
+  const box=(x,y,z,w,h,c,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};
+  box(-7,3,5,3,9,0xffffff,7); box(8,2,3,1.6,10,0xfff0e0,9); box(0,9,1,12,4,0xffffff,4); box(0,-8,2,14,5,0xffb27e,1.4); box(-5,1,-7,5,8,0xffd9bd,4); box(6,0,-7,3,9,0xffffff,6); box(2,5,9,3,2,0xffffff,3);
+  const p=new THREE.PMREMGenerator(R); scene.environment=p.fromScene(e,.02).texture;
+}
+const key=new THREE.DirectionalLight(0xfff3e4,1.7); key.position.set(-5,7,10); key.castShadow=true; key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-12,right:12,top:9,bottom:-9,near:1,far:40}); key.shadow.radius=14; key.shadow.blurSamples=25; key.shadow.bias=-.0006; scene.add(key);
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(60,40),new THREE.ShadowMaterial({color:0x7a3c10,opacity:.26})); wall.position.z=-3.2; wall.receiveShadow=true; scene.add(wall);
+
+/* ------------------------------------------------------------ phone */
+const W=3.36,H=7.36,D=.34,RAD=.56;
+const rr=(w,h,r)=>{const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.absarc(x+w-r,y+r,r,-Math.PI/2,0);s.lineTo(x+w,y+h-r);s.absarc(x+w-r,y+h-r,r,0,Math.PI/2);s.lineTo(x+r,y+h);s.absarc(x+r,y+h-r,r,Math.PI/2,Math.PI);s.lineTo(x,y+r);s.absarc(x+r,y+r,r,Math.PI,1.5*Math.PI);return s};
+const flat=(w,h,r)=>{const g=new THREE.ShapeGeometry(rr(w,h,r),32),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/w+.5,p.getY(i)/h+.5);return g};
+const slab=(w,h,r,d,b)=>{const g=new THREE.ExtrudeGeometry(rr(w-2*b,h-2*b,r-b),{depth:d-2*b,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:8,curveSegments:32});g.translate(0,0,-(d-2*b)/2);return g};
+const M={
+ frame:new THREE.MeshPhysicalMaterial({color:0x2b3554,metalness:1,roughness:.24,clearcoat:.3,clearcoatRoughness:.2}),
+ back:new THREE.MeshPhysicalMaterial({color:0xf0651c,metalness:.0,roughness:.34,clearcoat:1,clearcoatRoughness:.06}),
+ glass:new THREE.MeshPhysicalMaterial({color:0x05070d,metalness:.0,roughness:.06,clearcoat:1,clearcoatRoughness:.02}),
+ gloss:new THREE.MeshStandardMaterial({color:0x000000,roughness:.04,metalness:0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,envMapIntensity:.12}),
+ lens:new THREE.MeshPhysicalMaterial({color:0x0a1022,metalness:.2,roughness:.03,clearcoat:1,iridescence:1,iridescenceIOR:1.8}),
+ ring:new THREE.MeshStandardMaterial({color:0xd9dde8,metalness:1,roughness:.18})
+};
+M.gloss.envMap=scene.environment;   // envMapIntensity only applies to a material's own map
+const SW=W-.2,SH=H-.2,SR=RAD-.1;
+const mesh=(g,m,x=0,y=0,z=0,sh=true)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=sh;return o};
+function svgGroup(parts,scale){ // flat brand art -> slightly raised shapes
+  const g=new THREE.Group();
+  parts.forEach(([d,c,depth,z,tr])=>{const res=new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`);
+   res.paths.forEach(p=>SVGLoader.createShapes(p).forEach(s=>{const geo=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSize:.5,bevelThickness:.5,bevelSegments:5,curveSegments:24});
+    const m=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({color:c,roughness:.42,clearcoat:.5,clearcoatRoughness:.2}));m.castShadow=true;
+    const o=new THREE.Group();o.add(m);m.position.z=z;if(tr){m.position.x=-tr[0];m.position.y=-tr[1];o.position.set(tr[0],tr[1],0);o.rotation.z=tr[2];o.userData.base=tr[2]}g.add(o)}))});
+  const w=new THREE.Group();g.scale.set(scale,-scale,scale);g.position.set(-32*scale,62*scale,0);w.add(g);w.userData.parts=g.children;return w}
+const pill=(x,y,w,h,r)=>`M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w-2*r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h-2*r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+const circ=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0z`;
+const HEAD='M32 22 C46 22 55 29 55 38 C55 49 43 58 32 62 C21 58 9 49 9 38 C9 29 18 22 32 22 Z', A=12*Math.PI/180;
+const bunny=(s,k=1)=>svgGroup([
+ [pill(18.5,2,10,29,5),NAVY,5*k,1,[23.5,27,-A]],[pill(21.2,7,4.6,17,2.3),EAR,1.2*k,1+5*k,[23.5,27,-A]],
+ [pill(35.5,2,10,29,5),NAVY,5*k,1,[40.5,27,A]],[pill(38.2,7,4.6,17,2.3),EAR,1.2*k,1+5*k,[40.5,27,A]],
+ [HEAD,CREAM,10*k,0],[circ(24.5,37,2.6),NAVY,.8*k,.6+10*k],[circ(39.5,37,2.6),NAVY,.8*k,.6+10*k],
+ [circ(25.4,36,.5),0xffffff,.5*k,1.6+11*k],[circ(40.4,36,.5),0xffffff,.5*k,1.6+11*k],
+ [circ(32,42.5,1.9),TANG,1.2*k,.6+10*k],
+ ['M28.6 45.4 Q32 49.4 35.4 45.4 L34.6 44.9 Q32 47.6 29.4 44.9 Z',NAVY,.3*k,.6+10*k]],s);
+
+const LW=1236,LH=Math.round(LW*SH/SW);                 // screen canvas
+function makePhone(){
+  const g=new THREE.Group();
+  g.add(mesh(slab(W,H,RAD,D,.085),M.frame));
+  g.add(mesh(flat(W-.07,H-.07,RAD-.035),M.glass,0,0,D/2+.002,false));
+  const cv=document.createElement('canvas');cv.width=LW;cv.height=LH;const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=16;tx.generateMipmaps=true;tx.minFilter=THREE.LinearMipmapLinearFilter;
+  g.add(mesh(flat(SW,SH,SR),new THREE.MeshBasicMaterial({map:tx}),0,0,D/2+.005,false));
+  g.add(mesh(flat(W-.07,H-.07,RAD-.035),M.gloss,0,0,D/2+.011,false));
+  // back
+  const bk=mesh(slab(W-.09,H-.09,RAD-.045,.06,.028),M.back,0,0,-D/2-.008,false);g.add(bk);
+  const logo=bunny(.032,.18);logo.rotation.y=Math.PI;logo.position.set(0,-1.55,-D/2-.035);g.add(logo);
+  for(let i=0;i<3;i++){const y=H/2-.72-i*.92,x=W/2-.72;   // mirrored: seen from behind they sit top left
+    const cyl=(r,h,m,z)=>{const c=mesh(new THREE.CylinderGeometry(r,r,h,64),m,x,y,z,false);c.rotation.x=Math.PI/2;g.add(c)};
+    cyl(.37,.12,M.ring,-D/2-.08);cyl(.325,.13,M.glass,-D/2-.083);cyl(.17,.135,M.lens,-D/2-.084)}
+  const fl=mesh(new THREE.CylinderGeometry(.1,.1,.02,32),new THREE.MeshBasicMaterial({color:0xfff6dd}),W/2-1.42,H/2-.72,-D/2-.045,false);fl.rotation.x=Math.PI/2;g.add(fl);
+  // side keys
+  g.add(mesh(slab(.06,.95,.03,.13,.014),M.frame,W/2+.015,.75,0,false));g.add(mesh(slab(.06,1.5,.03,.13,.014),M.frame,W/2+.015,2.2,0,false));
+  return {g,cv,cx:cv.getContext('2d'),tx};
+}
+const hero=makePhone(), L=makePhone(), Rr=makePhone(); scene.add(hero.g,L.g,Rr.g);
+// glow that leaves the phone each time the app hears the right chord
+const ringShape=(()=>{const s=rr(W,H,RAD);s.holes.push(rr(W-.09,H-.09,RAD-.045));return new THREE.ShapeGeometry(s,32)})();
+const pulses=[0,1].map(()=>{const m=new THREE.Mesh(ringShape,new THREE.MeshBasicMaterial({color:0x2fc486,transparent:true,depthWrite:false}));hero.g.add(m);m.position.z=-.05;return m});
+const hop=bunny(.0215,1); scene.add(hop);
+
+/* ------------------------------------------------------------ strings */
+const SN=6,SEGS=260,X0=-13,X1=13;
+const strings=[...Array(SN)].map((_,i)=>{const r=.052-.0062*i;const g=new THREE.CylinderGeometry(r,r,1,10,SEGS,true);g.rotateZ(Math.PI/2);
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:i<4?0xc98a4a:0xd8dbe4,metalness:1,roughness:.3,emissive:0x2fc486,emissiveIntensity:0}));m.castShadow=true;m.frustumCulled=false;scene.add(m);
+  g.userData.base=g.attributes.position.array.slice();return m});
+const envAt=t=>{const i=(t-FEED)*60;if(i<0)return 0;const a=PDATA.env[Math.floor(i)]??0,b=PDATA.env[Math.floor(i)+1]??0;return mix(a,b,i%1)};
+function strum(t){
+  const inK=eo5(seg(t,.2,1.5));
+  strings.forEach((m,i)=>{const p=m.geometry.attributes.position,b=m.geometry.userData.base;
+    const amp=.085*envAt(t-i*.018)*(1-.07*i), ph=t*(44+i*6.5);
+    const y0=-2.1-i*.34, slope=.165, reach=mix(X0-2,X1,eo(seg(t,.15+i*.07,1.3+i*.07)));
+    for(let k=0;k<p.count;k++){const u=b[k*3]+.5,x=X0+(X1-X0)*u,xx=Math.min(x,reach);const env=Math.sin(Math.PI*u);
+      p.setXYZ(k,xx,b[k*3+1]+y0+slope*xx+amp*env*(Math.sin(ph)*Math.sin(Math.PI*3*u)+.6*Math.sin(ph*1.5+i)*Math.sin(Math.PI*5*u)),b[k*3+2]-2.5)}
+    p.needsUpdate=true;m.geometry.computeVertexNormals();
+    let gl=0;GOOD.forEach(g=>{if(t>=g)gl=Math.max(gl,Math.exp(-(t-g)*3.2))});m.material.emissiveIntensity=.4*gl;m.visible=inK>0});
+}
+
+/* ------------------------------------------------------------ screens */
+const IMG={}; const img=async s=>{if(IMG[s])return IMG[s];const i=new Image();i.src='../build/phone/'+s;await i.decode();if(s.includes('/')){const ks=Object.keys(IMG).filter(k=>k.includes('/'));if(ks.length>12)delete IMG[ks[0]]}return IMG[s]=i};
+const clip=async(n,t)=>{const f=CLIPS[n].frames;let i=0;while(i+1<f.length&&f[i+1]<=t)i++;return img(`${n}/${String(i).padStart(5,'0')}.jpg`)};
+const BAR=84;
+function bar(x,dark){x.save();const c=dark?'#fff':'#1E2A4A';x.fillStyle=c;x.font="700 37px 'IN'";x.textAlign='left';x.fillText('9:41',86,60);
+  const bx=LW-150;x.globalAlpha=1;x.lineWidth=4;x.strokeStyle=c;x.beginPath();x.roundRect(bx,33,62,30,9);x.stroke();x.beginPath();x.roundRect(bx+6,39,44,18,4);x.fill();x.beginPath();x.roundRect(bx+65,42,5,12,2);x.fill();
+  for(let i=0;i<4;i++){x.beginPath();x.roundRect(bx-66+i*13,56-i*7,9,8+i*7,3);x.fill()}
+  x.restore();x.fillStyle='#05070d';x.beginPath();x.arc(LW/2,50,23,0,7);x.fill();x.fillStyle='#16203c';x.beginPath();x.arc(LW/2,50,8,0,7);x.fill()}
+const appImg=(x,i,dx=0)=>{const h=LW*i.height/i.width;x.fillStyle='#FFF7EC';x.fillRect(dx,0,LW,LH);x.drawImage(i,dx,BAR,LW,h)};
+const splashSvg=new Image(); splashSvg.src='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="640" height="640"><g transform="rotate(-12 23.5 27)"><rect x="18.5" y="2" width="10" height="27" rx="5" fill="#1E2A4A"/><rect x="21" y="7" width="5" height="17" rx="2.5" fill="#FFB38A"/></g><g transform="rotate(12 40.5 27)"><rect x="35.5" y="2" width="10" height="27" rx="5" fill="#1E2A4A"/><rect x="38" y="7" width="5" height="17" rx="2.5" fill="#FFB38A"/></g><path d="${HEAD}" fill="#FFF7EC"/><circle cx="24.5" cy="37" r="3" fill="#1E2A4A"/><circle cx="39.5" cy="37" r="3" fill="#1E2A4A"/><circle cx="25.4" cy="36" r="1" fill="#fff"/><circle cx="40.4" cy="36" r="1" fill="#fff"/><path d="M29 45 Q32 48 35 45" fill="none" stroke="#1E2A4A" stroke-width="2" stroke-linecap="round"/><ellipse cx="32" cy="42.5" rx="2.6" ry="1.8" fill="#FF7A2F"/></svg>`);
+const S_SONGS=2.15, S_PR=3.35;     // splash -> songs -> practice
+async function drawHero(t){
+  const x=hero.cx;let dark=false;
+  if(t<S_SONGS+.35){x.fillStyle='#FF7A2F';x.fillRect(0,0,LW,LH);const k=eb(seg(t,1.0,1.7)),s=620*Math.max(.001,k);x.drawImage(splashSvg,LW/2-s/2,LH*.42-s/2,s,s);x.fillStyle='#FFF7EC';x.globalAlpha=seg(t,1.4,1.8);x.font="800 150px 'BG'";x.textAlign='center';x.fillText('tabbithop',LW/2,LH*.42+470);x.globalAlpha=1;dark=true}
+  if(t>=S_SONGS){const i=await clip('songs',.35+(t-S_SONGS)*1.35);const k=io(seg(t,S_SONGS,S_SONGS+.35));x.save();if(k<1){const r=Math.hypot(LW,LH)*k*.62;x.beginPath();x.arc(LW/2,LH*.42,r,0,7);x.clip()}appImg(x,i);x.restore();if(k>.8)dark=false}
+  if(t>=S_PR){const i=await clip('practice',Math.max(0,t-OFF));const k=eo(seg(t,S_PR,S_PR+.4));const dx=(1-k)*LW;if(k<1){x.fillStyle=`rgba(30,42,74,${.25*k})`;x.fillRect(0,0,LW,LH);x.save();x.shadowColor='rgba(30,42,74,.5)';x.shadowBlur=60;x.fillRect(dx,0,LW,LH);x.restore()}appImg(x,i,dx)}
+  // soft reflection band that slides across the glass as the phone turns
+  {const ry=pose(t).ry,c=LW*(.5+ry*2.2);const g=x.createLinearGradient(c-420,0,c+420,360);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.16)');g.addColorStop(.52,'rgba(255,255,255,.05)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,LW,LH)}
+  bar(x,dark);hero.tx.needsUpdate=true;
+}
+let sides=false;async function drawSides(){if(sides)return;sides=true;for(const [p,s] of [[L,'songs.jpg'],[Rr,'progress2.jpg']]){appImg(p.cx,await img(s));bar(p.cx,false);p.tx.needsUpdate=true}}
+
+/* ------------------------------------------------------------ text */
+const items=[['Runs on Android',3.5],['Same songs, same Wait Mode',5.7],['Listens through the phone’s mic',8.35],['Everything stays on your phone',10.95]];
+document.getElementById('li').innerHTML=items.map((p,i)=>`<div class="it" id="it${i}"><svg width="44" height="44" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#3CCB8D"/><path id="ck${i}" pathLength="1" stroke-dasharray="1" d="M9 17.5l6 6 11-12" stroke="#fff" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${p[0]}</span></div>`).join('');
+const $=i=>document.getElementById(i);
+
+/* ------------------------------------------------------------ choreography */
+const SLIDE=[2.0,3.1], PUSH=[5.2,6.8], PULL=[10.2,11.5];
+function pose(t){
+  const a=eo5(seg(t,.15,2.3)), sl=io(seg(t,...SLIDE)), pu=ios(seg(t,...PUSH))*(1-ios(seg(t,...PULL))), fan=eb(seg(t,10.6,11.6));
+  // flight: comes up from below, turning; the orange back (with Hop on it) faces us on the way, then it lands facing front
+  const spin=mix(-Math.PI*2.28,0,ios(seg(t,.1,1.25))*.56+eo(seg(t,.7,2.35))*.44);
+  let x=mix(0,4.15,sl), y=mix(-9.5,-.2,a)-.42*sl, z=mix(-3,.35,a)-.35*sl;
+  let ry=spin+mix(0,-.36,sl), rx=mix(.75,0,a), rz=mix(-.55,0,a);
+  const idle=seg(t,2.6,3.6);
+  ry+=idle*(.07*Math.sin((t-2.6)*.95)); rx+=idle*.03*Math.sin((t-2.6)*1.3); y+=idle*.06*Math.sin((t-2.6)*1.6); rz+=sl*.045;
+  // close in on the stage while chords light up, then back out
+  ry+=pu*.2; rz-=pu*.02; z+=pu*3.4; y-=pu*1.75; x-=pu*.28+fan*.12;
+  ry+=fan*.2; rz-=fan*.03; z-=fan*.75; y-=fan*.12;
+  let hit=0;GOOD.forEach(g=>{const d=t-g;if(d>0&&d<.6)hit=Math.max(hit,Math.sin(d*18)*Math.exp(-d*8))}); z+=hit*.1;
+  return {x,y,z,rx,ry,rz,pu,fan,sl};
+}
+function place(t){
+  const p=pose(t);hero.g.position.set(p.x,p.y,p.z);hero.g.rotation.set(p.rx,p.ry,p.rz,'YXZ');
+  // two more screens slide out from behind
+  const f=Math.max(0,p.fan);[[L,-1],[Rr,1]].forEach(([o,s])=>{o.g.visible=f>.001&&t>10.55;o.g.position.set(p.x+s*2.5*f,p.y-.35*f,p.z-1.3-.2*f);o.g.rotation.set(p.rx,p.ry+s*-.16*f,p.rz-s*.13*f,'YXZ');o.g.scale.setScalar(.86)});
+  // glow rings
+  const act=GOOD.filter(g=>t>=g&&t<g+.9).slice(-2);pulses.forEach((m,i)=>{const g=act[i];m.visible=g!==undefined;if(!m.visible)return;const k=eo(seg(t,g,g+.9));m.scale.set(1+.22*k,1+.11*k,1);m.material.opacity=.85*(1-k)});
+  // Hop: jumps onto the phone's top edge, then one little hop per right chord
+  const top=new THREE.Vector3(-.75,H/2+.02,.0).applyEuler(hero.g.rotation).add(hero.g.position);
+  const j=seg(t,3.0,3.65);hop.visible=j>0;
+  let hy=0,sq=0,tw=0;if(j<1){hy=0}
+  const landings=[3.65];GOOD.forEach((g,i)=>{const big=i===GOOD.length-1?1.05:1;const d=.42*Math.sqrt(big),k=(t-g)/d;if(k>0&&k<1){hy=Math.max(hy,(.5-.22*seg(t,11,11.5))*big*4*k*(1-k));tw=(i%2?1:-1)*.22*Math.sin(k*Math.PI);}landings.push(g+d)});
+  landings.forEach(l=>{const d=t-l;if(d>0&&d<.35)sq=Math.max(sq,Math.sin(d/.35*Math.PI)*.16)});
+  const st=Math.min(.12,hy*.18);
+  const from=new THREE.Vector3(top.x-3.2,top.y-4.6,-1.0),arc=4*j*(1-j)*2.6;
+  hop.position.set(mix(from.x,top.x,j),mix(from.y,top.y,eo(j))+arc*.22+hy,mix(from.z,top.z,j));
+  hop.scale.set(1+sq*.7-st*.5,1-sq+st,1+sq*.5);hop.rotation.set(0,hero.g.rotation.y*.6+.12+(1-j)*1.2,hero.g.rotation.z+tw+(1-j)*-.5);
+  const ear=(hy>0?.16:0)*Math.min(1,hy*3)+.035*Math.sin(t*2.2);hop.userData.parts.slice(0,4).forEach((e,i)=>e.rotation.z=e.userData.base+(i<2?-1:1)*-ear);
+  strum(t);
+  cam.position.set(Math.sin(t*.35)*.25,.1,19.5);cam.lookAt(0,0,0);
+  const d=$('disc'),dk=eb(seg(t,.35,1.2));const px=960+p.x*(1080/(2*19.5*Math.tan(13*Math.PI/180)));d.style.left=(px-450)+'px';d.style.top='110px';d.style.transform=`scale(${Math.max(0,dk)*(1+.08*p.pu+.05*f)})`;d.style.opacity=.95;
+}
+const out=$('out').getContext('2d');
+window.show=async(name,t)=>{
+  await document.fonts.load("700 37px 'IN'");await document.fonts.load("800 150px 'BG'");
+  await drawHero(t);await drawSides();
+  // motion blur: average sub-frames across a 180-degree shutter while things move fast
+  const fast=t<3.4||(t>10.5&&t<11.7),n=fast?14:8;out.globalCompositeOperation='copy';
+  for(let i=0;i<n;i++){place(Math.max(0,t+(i/n-.5)*(.5/30)*(fast?1.25:1)));R.render(scene,cam);
+    if(i===0){out.globalAlpha=1/n;out.drawImage(R.domElement,0,0,1920,1080);out.globalCompositeOperation='lighter'}else out.drawImage(R.domElement,0,0,1920,1080)}
+  out.globalAlpha=1;place(t);
+  let k=eo5(seg(t,2.05,2.85));$('h1').style.transform=`translateY(${(1-k)*115}%)`;k=eo5(seg(t,2.2,3.0));$('h2').style.transform=`translateY(${(1-k)*115}%)`;
+  items.forEach((p,i)=>{const q=eo(seg(t,p[1],p[1]+.5));const e=$('it'+i);e.style.opacity=q;e.style.transform=`translateX(${(1-q)*-44}px)`;$('ck'+i).style.strokeDashoffset=1-eo(seg(t,p[1]+.2,p[1]+.6))});
+};
+window.READY=true;
+</script></body></html>

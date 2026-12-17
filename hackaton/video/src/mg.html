@@ -44,7 +44,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#FFF7EC}
 
 <!-- ===================================================== TECH -->
 <div class="scene cream" id="tech">
-  <div class="abs bg" id="te_h" style="left:110px;top:70px;font-size:92px;font-weight:800;letter-spacing:-2.5px;opacity:0">Runs <span class="o">live</span> in your browser.</div>
+  <div class="abs bg" id="te_h" style="left:110px;top:70px;font-size:92px;font-weight:800;letter-spacing:-2.5px;opacity:0">Runs <span class="o">live</span> on your device.</div>
   <div class="card" id="te_c1" style="left:110px;top:250px;width:540px;height:450px;opacity:0"></div>
   <div class="card" id="te_c2" style="left:690px;top:250px;width:540px;height:450px;opacity:0"></div>
   <div class="card" id="te_c3" style="left:1270px;top:250px;width:540px;height:450px;opacity:0"></div>
@@ -75,9 +75,9 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#FFF7EC}
   </div>
   <div class="card" id="wy_stat" style="left:110px;top:780px;width:1700px;height:236px;opacity:0;background:#1E2A4A;border-color:#1E2A4A">
     <div class="abs bg" id="wy_num" style="left:56px;top:26px;font-size:176px;font-weight:800;letter-spacing:-6px;color:#FF7A2F;line-height:1">0%</div>
-    <div class="abs" style="left:430px;top:30px;font:800 22px 'IN';letter-spacing:3px;color:#FFB38A;text-transform:uppercase">Our honest number</div>
-    <div class="abs bg" style="left:430px;top:64px;font-size:50px;font-weight:700;letter-spacing:-1px;color:#fff;line-height:1.1">of the chords it heard on real acoustic guitar,<br>recognized: 89 of 109.</div>
-    <div class="abs" id="wy_sub" style="left:430px;top:178px;font:600 24px 'IN';color:#C9CEE0;opacity:0">3 acoustic recordings · strummed 89% · fingerpicked 41%</div>
+    <div class="abs" style="left:500px;top:30px;font:800 22px 'IN';letter-spacing:3px;color:#FFB38A;text-transform:uppercase">Measured accuracy</div>
+    <div class="abs bg" style="left:500px;top:64px;font-size:50px;font-weight:700;letter-spacing:-1px;color:#fff;line-height:1.1">of the chords it heard on real acoustic guitar,<br>recognized: 89 of 109.</div>
+    <div class="abs" id="wy_sub" style="left:500px;top:178px;font:600 24px 'IN';color:#C9CEE0;opacity:0">3 acoustic recordings · strummed 89% · fingerpicked 41%</div>
   </div>
 </div>
 
@@ -234,7 +234,7 @@ const scenes={};
   <div class="abs big" id="to_flash" style="left:34px;top:112px;color:#3CCB8D;font-size:104px">strum</div>
   <svg class="abs" id="to_svg" style="left:24px;top:250px" width="492" height="180"></svg>`;
  $('te_priv').innerHTML=`<svg class="abs" style="left:34px;top:18px" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#FFB38A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
-  <div class="abs bg" style="left:104px;top:12px;font-size:46px;font-weight:700;color:#FFF7EC;letter-spacing:-.5px">Your audio never leaves your computer.</div>`;
+  <div class="abs bg" style="left:104px;top:12px;font-size:46px;font-weight:700;color:#FFF7EC;letter-spacing:-.5px">Your audio never leaves your device.</div>`;
  const stems=['Guitar','Vocals','Drums','Bass','Piano','Other'];
  $('te_off').innerHTML=`<div class="abs" style="left:34px;top:22px;font:700 22px 'IN';letter-spacing:2.5px;color:#7A8099">OPTIONAL OFFLINE HELPER · FOR YOUR OWN RECORDINGS</div>
   <div class="abs bg" id="tf_d" style="left:34px;top:56px;font-size:50px;font-weight:800;letter-spacing:-1px">Demucs <span class="o">stem split</span></div>
@@ -244,7 +244,7 @@ const scenes={};
  const SVGN='http://www.w3.org/2000/svg';
  scenes.tech={dur:19.4,u(t){
   const hk=eo(seg(t,.3,1.1));$('te_h').style.opacity=hk;$('te_h').style.transform=`translateY(${(1-hk)*24}px)`;
-  [['te_c1',1.9],['te_c2',3.9],['te_c3',6.3]].forEach(([id,a])=>{const k=eb(seg(t,a,a+.6));const e=$(id);e.style.opacity=C(k*2);e.style.transform=`translateY(${(1-k)*60}px)`});
+  [['te_c1',1.7],['te_c2',3.0],['te_c3',5.0]].forEach(([id,a])=>{const k=eb(seg(t,a,a+.6));const e=$(id);e.style.opacity=C(k*2);e.style.transform=`translateY(${(1-k)*60}px)`});
   // pitch trace
   {const t0=t-2.2;const n=T.pitch.length;const fi=Math.max(0,Math.floor((t0%(n/FPS-.1))*FPS));let s='';
    const pts=[];for(let i=0;i<=fi;i++){const p=T.pitch[i];if(p[2]!==null)pts.push([i,p[2]+p[3]/100])}
@@ -263,14 +263,14 @@ const scenes={};
    let last=-1;T.onsets.forEach(o=>{if(o<=tt){last=o;s+=`<line x1="${6+o/dur*480}" x2="${6+o/dur*480}" y1="14" y2="168" stroke="#3CCB8D" stroke-width="3" stroke-dasharray="2 5" />`}});
    $('to_svg').innerHTML=s;const since=last<0?9:tt-last;$('to_flash').style.opacity=.25+.75*Math.exp(-since*7)}
   // privacy ribbon
-  {const k=eb(seg(t,9.7,10.4));const e=$('te_priv');e.style.opacity=C(k*2);e.style.transform=`translateY(${(1-k)*30}px) scale(${.96+.04*k})`}
+  {const k=eb(seg(t,7.6,8.3));const e=$('te_priv');e.style.opacity=C(k*2);e.style.transform=`translateY(${(1-k)*30}px) scale(${.96+.04*k})`}
   // offline helper
-  {const k=eo(seg(t,13.0,13.8));const e=$('te_off');e.style.opacity=k;e.style.transform=`translateY(${(1-k)*40}px)`;
-   const sh=$('te_c1'),sh2=$('te_c2'),sh3=$('te_c3');const dim=seg(t,11.8,12.8);[sh,sh2,sh3].forEach(c=>{c.style.filter=`saturate(${1-.25*dim}) opacity(${1-.0*dim})`});
-   let s='';stems.forEach((nm,i)=>{const x=i*150;const sp=eo(seg(t,15.2+i*.18,15.9+i*.18));let d='';for(let j=0;j<=120;j+=4){d+=(j?'L':'M')+(x+j)+' '+(30+Math.sin(j/5+i*2+t*5)*(i==0?15:9)*Math.sin(j/40))}
+  {const k=eo(seg(t,9.5,10.3));const e=$('te_off');e.style.opacity=k;e.style.transform=`translateY(${(1-k)*40}px)`;
+   const sh=$('te_c1'),sh2=$('te_c2'),sh3=$('te_c3');const dim=seg(t,9.2,10.2);[sh,sh2,sh3].forEach(c=>{c.style.filter=`saturate(${1-.25*dim}) opacity(${1-.0*dim})`});
+   let s='';stems.forEach((nm,i)=>{const x=i*150;const sp=eo(seg(t,12.2+i*.18,12.9+i*.18));let d='';for(let j=0;j<=120;j+=4){d+=(j?'L':'M')+(x+j)+' '+(30+Math.sin(j/5+i*2+t*5)*(i==0?15:9)*Math.sin(j/40))}
     s+=`<rect x="${x}" y="2" width="132" height="56" rx="12" fill="${i==0?'#FFE9D8':'#F6EFE6'}" stroke="${i==0?'#FF7A2F':'#E4D3BD'}" stroke-width="2" opacity="${sp}"/><path d="${d}" stroke="${i==0?'#FF7A2F':'#9AA2BD'}" stroke-width="2.6" fill="none" opacity="${sp}"/><text x="${x+66}" y="72" text-anchor="middle" font-family="IN" font-weight="700" font-size="16" fill="#7A8099" opacity="${sp}">${nm}</text>`});$('tf_svg').innerHTML=s;
-   let b='';for(let i=0;i<22;i++){const ph=seg(t,17.3+i*.04,17.9+i*.04);const strong=i%4==0;b+=`<rect x="${i*30}" y="${strong?8:26}" width="8" height="${strong?54:36}" rx="4" fill="${strong?'#3CCB8D':'#CFC4B4'}" opacity="${ph}"/>`}
-   const cur=Math.floor((t-18)*4);if(t>18)b+=`<rect x="${(cur%22)*30-4}" y="2" width="16" height="66" rx="6" fill="none" stroke="#FF7A2F" stroke-width="3"/>`;$('tf_bsvg').innerHTML=b}
+   let b='';for(let i=0;i<22;i++){const ph=seg(t,14.4+i*.04,15.0+i*.04);const strong=i%4==0;b+=`<rect x="${i*30}" y="${strong?8:26}" width="8" height="${strong?54:36}" rx="4" fill="${strong?'#3CCB8D':'#CFC4B4'}" opacity="${ph}"/>`}
+   const cur=Math.floor((t-15.1)*4);if(t>15.1)b+=`<rect x="${(cur%22)*30-4}" y="2" width="16" height="66" rx="6" fill="none" stroke="#FF7A2F" stroke-width="3"/>`;$('tf_bsvg').innerHTML=b}
  }};
 }
 
@@ -375,7 +375,7 @@ const scenes={};
  $('wy_bun').innerHTML=bunny('wy');
  const rivals=[['Rocksmith+','Subscription',2.0],['Yousician','Subscription',4.6],['Guitar Pro','Paid license',8.9],['Moises','Paid plans',10.0]];
  $('wy_rows').innerHTML=rivals.map((r,i)=>`<div id="wr${i}" style="display:flex;align-items:center;justify-content:space-between;height:78px;border-bottom:2px dashed #F1DFC8;opacity:0"><span class="bg" style="font-size:46px;font-weight:700;letter-spacing:-1px">${r[0]}</span><span class="chip" style="font-size:24px;padding:6px 20px;background:#FFF1E8;border-color:#F3C9AE;color:#9A3F12">${r[1]}</span></div>`).join('');
- const pts=[['Runs in your browser, no account',14.0],['Your songs: chord sheets, tabs, Guitar Pro, audio',16.6],['Wait Mode: it waits until you play it right',21.1],['Heat map of the bars where you stumble',22.5],['A daily route planned by Hop',24.0]];
+ const pts=[['On your computer and Android, no account',13.0],['Your songs: chord sheets, tabs, Guitar Pro',16.6],['Wait Mode: it waits until you play it right',20.8],['Heat map of the bars where you stumble',22.2],['A daily route planned by Hop',23.8]];
  $('wy_pts').innerHTML=pts.map((p,i)=>`<div id="wp${i}" style="display:flex;align-items:center;gap:16px;height:64px;font:700 30px 'IN';opacity:0"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#3CCB8D"/><path d="M9 17.5l6 6 11-12" stroke="#fff" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${p[0]}</span></div>`).join('');
  scenes.why={dur:35.8,u(t){
   let q=eb(seg(t,.6,1.3));const ti=$('wy_title');ti.style.opacity=C(q*2);ti.style.transform=`translateY(${(1-q)*40}px)`;
@@ -388,9 +388,9 @@ const scenes={};
   e=$('wy_free');e.style.opacity=eo(seg(t,11.4,12.1));
   pts.forEach((p,i)=>{const k=eo(seg(t,p[1],p[1]+.5));const x=$('wp'+i);x.style.opacity=k;x.style.transform=`translateX(${(1-k)*40}px)`});
   const wob=Math.sin(t*3)*3;wig('wy',t>11.2&&t<12?6*Math.sin((t-11.2)*22)*(1-(t-11.2)/.8):0);
-  q=eb(seg(t,25.9,26.7));e=$('wy_stat');e.style.opacity=C(q*2);e.style.transform=`translateY(${(1-q)*60}px)`;
-  const n=io(seg(t,28.8,31.4))*82;$('wy_num').textContent=Math.round(n)+'%';
-  $('wy_sub').style.opacity=eo(seg(t,31.6,32.6));
+  q=eb(seg(t,25.8,26.6));e=$('wy_stat');e.style.opacity=C(q*2);e.style.transform=`translateY(${(1-q)*60}px)`;
+  const n=io(seg(t,28.4,31.0))*82;$('wy_num').textContent=Math.round(n)+'%';
+  $('wy_sub').style.opacity=eo(seg(t,30.6,31.3));
  }};
 }
 
@@ -398,14 +398,14 @@ const scenes={};
 {
  $('ou_icon').innerHTML=bunny('ou');
  $('ou_word').innerHTML=[...'tabbit'].map((c,i)=>`<span id="ow${i}" style="color:${NAVY}">${c}</span>`).join('')+[...'hop'].map((c,i)=>`<span id="oh${i}" style="color:${TANG}">${c}</span>`).join('');
- const chips=['Free','Open source','No account','No upload'];
+ const chips=['Free','Open source','No account','No upload','Browser + Android'];
  $('ou_chips').innerHTML=chips.map((c,i)=>`<span class="chip" id="oc${i}" style="margin:0 12px;opacity:0">${c}</span>`).join('');
  let wordW=0,ready=false;
  scenes.outro={dur:15.0,u(t){
   if(!ready){wordW=$('ou_word').scrollWidth;ready=true}
   const IC=250,gap=36,total=IC+gap+wordW,left=(1920-total)/2,cy=300;
-  const lift=io(seg(t,9.0,10.2))*-50;           // logo lifts a little to make room for the Slay Hacks card
-  const k0=eb(seg(t,.15,.75)), k1=seg(t,.9,1.5), k2=seg(t,6.6,7.1);
+  const lift=io(seg(t,6.9,7.9))*-50;           // logo lifts a little to make room for the Slay Hacks card
+  const k0=eb(seg(t,.15,.75)), k1=seg(t,.9,1.5), k2=seg(t,5.9,6.4);
   const x=left, y=cy-IC/2+hopY(k1,150)+hopY(k2,70)+lift;
   const air=k1>0&&k1<1?Math.sin(k1*Math.PI):0,sq=seg(t,1.5,1.6)*(1-seg(t,1.6,1.85));
   const ic=$('ou_icon');ic.style.left=x+'px';ic.style.top=y+'px';ic.style.transformOrigin='50% 100%';ic.style.opacity=C(k0*2);
@@ -417,9 +417,9 @@ const scenes={};
   for(let i=0;i<3;i++){const t0=1.1+i*.15;const k=seg(t,t0,t0+.5);const e=$('oh'+i);e.style.opacity=C(seg(t,t0,t0+.1));e.style.transform=`translateY(${hopY(k,50)}px)`}
   const ch=$('ou_chips');ch.style.top=(520+lift)+'px';chips.forEach((c,i)=>{const q=eo(seg(t,2.3+i*.55,2.9+i*.55));const e=$('oc'+i);e.style.opacity=q;e.style.transform=`translateY(${(1-q)*22}px)`});
   const u=$('ou_url');let q=eo(seg(t,4.6,5.5));u.style.opacity=q;u.style.transform=`translateY(${(1-q)*24+lift}px)`;
-  const tg=$('ou_tag');q=eo(seg(t,5.9,6.7));tg.style.opacity=q;tg.style.transform=`translateY(${(1-q)*20+lift}px)`;
-  const sl=$('ou_slay');q=eo(seg(t,9.6,10.5));sl.style.opacity=q;sl.style.transform=`translateY(${(1-q)*40}px)`;
-  const nt=$('ou_note');q=eo(seg(t,11.0,12.0));nt.style.opacity=q;
+  const tg=$('ou_tag');q=eo(seg(t,5.5,6.2));tg.style.opacity=q;tg.style.transform=`translateY(${(1-q)*20+lift}px)`;
+  const sl=$('ou_slay');q=eo(seg(t,7.3,8.1));sl.style.opacity=q;sl.style.transform=`translateY(${(1-q)*40}px)`;
+  const nt=$('ou_note');q=eo(seg(t,7.8,8.5));nt.style.opacity=q;
  }};
 }
 

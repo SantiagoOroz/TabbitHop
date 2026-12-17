@@ -21,11 +21,7 @@
  },
  {
   "id": "n_wait",
-  "text": "Then there is Wait Mode. TabbitHop shows the next chord of Wonderwall and listens to a guitar. Play it right, and it lights up and moves on. It never rushes you: it waits until you get it."
- },
- {
-  "id": "n_wait2",
-  "text": "And if you play the wrong chord? It tells you what it heard, and what to play instead. Then you play it right, it recognizes it, and the song goes on."
+  "text": "Then there is Wait Mode. TabbitHop shows you a chord and listens to your guitar. Play the wrong chord, and it tells you what it heard. Play it right, and the song moves on. It waits for as long as you need."
  },
  {
   "id": "n_moves",
@@ -37,7 +33,7 @@
  },
  {
   "id": "n_tech",
-  "text": "Under the hood, pitch detection, chromagram chord recognition and onset detection all run live in your browser, so your audio never leaves your computer. For your own recordings, an optional offline helper uses Demucs to separate the guitar from the band, and Beat This to find every beat and bar."
+  "text": "Under the hood, pitch detection, chromagram chord recognition and onset detection all run live on your device, so your audio never leaves it. For your own recordings, an optional helper uses Demucs to isolate the guitar, and Beat This to find every beat and bar."
  },
  {
   "id": "n_mic",
@@ -49,11 +45,15 @@
  },
  {
   "id": "n_settings",
-  "text": "And in Settings, choose your microphone, filter electrical hum, tune the detection to your room, and switch the whole app between English and Spanish."
+  "text": "In Settings, pick your microphone, filter electrical hum, and switch between English and Spanish."
+ },
+ {
+  "id": "n_phone",
+  "text": "And now, it fits in your pocket. TabbitHop runs on your Android phone, too. The same songs, the same Wait Mode, and the phone's own microphone listening to every chord. Everything stays on your phone."
  },
  {
   "id": "n_why",
-  "text": "Why TabbitHop? The apps that listen to you play, like Rocksmith Plus and Yousician, are paid subscriptions built around their own catalogs. Guitar Pro and Moises are paid too. TabbitHop is free and open source. It runs in your browser, with no account. It works with the songs you choose, from chord sheets to Guitar Pro files. It waits for you, shows the exact bars where you stumble, and plans your practice every day. And its accuracy is measured: on acoustic guitar recordings it recognizes eighty-two percent of the chords."
+  "text": "Why TabbitHop? The apps that listen to you play, like Rocksmith Plus and Yousician, are paid subscriptions built around their own catalogs. Guitar Pro and Moises are paid too. TabbitHop is free and open source, on your computer and on your phone, with no account. It works with the songs you choose, from chord sheets to Guitar Pro files. It waits for you, shows the exact bars where you stumble, and plans your practice every day. And its accuracy is measured: on acoustic guitar recordings, it recognizes eighty-two percent of the chords."
  },
  {
   "id": "n_outro",

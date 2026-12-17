@@ -1,7 +1,7 @@
 """Mixes the soundtrack: narration (edge-tts) over real acoustic-guitar recordings (mp3-onlyguitar/, decoded to build/audio/*.wav).
 
  - logo: silence + the voice; problem: the Stairway recording (sad, fingerpicked); meet / songs / practice: Riptide (the song changes once the app is presented)
- - wait (Wonderwall), wait2 (505, wrong chord first) and mic (505) scenes: the recordings, positioned so that what you HEAR is exactly what the app "hears"
+ - wait (Riptide, wrong chord first), phone (Wonderwall) and mic (505) scenes: the recordings, positioned so that what you HEAR is exactly what the app "hears"
    (record.py feeds the same recording to the app's microphone; build/app_timeline.json says when and from where)
  - warm / tech / progress / settings / outro: the 505 recording
 usage: python mix.py -> build/mix.wav"""
@@ -61,14 +61,17 @@ mus = np.zeros(N, dtype=np.float32)
 mus += bed('stairway', 0.0, 3.2, S['meet'] + 1.6, 1.0, fin=1.6, fout=2.4, duck_amt=0.78)
 # When the app is presented the song changes to something brighter and strummed: Riptide, through the first three app scenes
 mus += bed('riptide', 30.0, S['meet'] - 0.2, E['practice'], 0.95, fin=2.2, fout=0.9, duck_amt=0.72)
-# Riptide, in the wait scene and in the mic scene: exactly what the app is hearing (mic scene: 505)
-for sc in ('wait', 'wait2', 'mic'):
+# Riptide in the wait scene, 505 in the mic scene: exactly what the app is hearing
+for sc in ('wait', 'mic'):
     f = atl['feeds'][sc]; t0 = S[sc] + f['t']; mus += bed(f['src'], f['pos'], t0, E[sc] - 0.2, 1.35, fin=0.15, fout=0.9, duck_amt=0.45)
+# Phone scene: Wonderwall, exactly what the phone's app is hearing (record_phone.py); the strings on screen move with it
+ph = json.loads((B / 'phone/clips.json').read_text())['practice']
+mus += bed('wonderwall', ph['pos'], S['phone'] + TL.PHONE_FEED_AT, E['phone'] + 0.3, 1.45, fin=0.05, fout=1.2, duck_amt=0.5)
 # Techniques scene: the Under the Bridge recording from its start, so its real hammer-ons sound exactly when the scene marks them
 mus += bed('bridge', TL.MOVES_SRC0, S['moves'] + TL.MOVES_BED_AT, E['moves'] - 0.2, 1.1, fin=0.8, fout=1.0, duck_amt=0.6)
 # 505: warm-up / trainers / tech, and the closing scenes
 mus += bed('505', 20.0, S['warm'] - 0.1, E['tech'] + 0.2, 1.0, fin=1.2, fout=1.2, duck_amt=0.75)
-mus += bed('505', 52.0, S['progress'] - 0.1, E['settings'] + 0.3, 1.0, fin=1.2, fout=1.6, duck_amt=0.75)
+mus += bed('505', 52.0, S['progress'] - 0.1, S['phone'] + TL.PHONE_FEED_AT - 0.1, 1.0, fin=1.2, fout=1.8, duck_amt=0.75)
 mus += bed('riptide', 90.0, S['why'] - 0.3, TL.TOTAL, 0.95, fin=1.8, fout=3.0, duck_amt=0.75)
 
 # a touch of low-cut on the music so the voice sits clean, then mix

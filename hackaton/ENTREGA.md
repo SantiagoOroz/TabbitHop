@@ -20,7 +20,7 @@ Practicá tus propias canciones en la guitarra: la app te dice en qué compás t
 ## Demo
 - Link: [completar]
 - Cómo probarla: [pasos, sin necesidad de registro]
-- Video (2:27, en inglés, con música original): `hackaton/video/TabbitHop-SlayHacks.mp4` (falta subirlo a YouTube y poner el link)
+- Video (3:48, en inglés, con grabaciones de guitarra acústica): `hackaton/video/TabbitHop-SlayHacks.mp4` (falta subirlo a YouTube y poner el link)
 
 ## Capturas
 - [completar: 3 capturas de la app]
@@ -30,7 +30,7 @@ Practicá tus propias canciones en la guitarra: la app te dice en qué compás t
 - Instalación: [pasos]
 
 ## Qué es simulado
-- En el video, la guitarra que escucha la app (modo Espera y prueba de acordes) es una grabación real de guitarra acústica entregada como micrófono virtual (lo aclara el cartel final). El historial de la pestaña Progreso es inventado pero verosímil. La app en sí no simula nada: con una guitarra real usa tu micrófono.
+- En el video, la guitarra que escucha la app (modo Espera, también en el celular, y prueba de acordes) es una grabación real de guitarra acústica entregada como micrófono virtual (lo aclara el cartel final). El historial de la pestaña Progreso es inventado pero verosímil. La app en sí no simula nada: con una guitarra real usa tu micrófono.
 - [completar si hay algo más]
 
 ## Limitaciones conocidas

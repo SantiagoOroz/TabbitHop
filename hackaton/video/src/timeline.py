@@ -11,9 +11,12 @@ _vd = json.loads((B / 'voice_durations.json').read_text()) if (B / 'voice_durati
 MOVES_BED_AT = 0.3
 MOVES_SRC0 = 8.41   # second of the recording heard at that moment: its hammer-on at 21.61 s lands at scene time 13.5
 
+# phone scene: Wonderwall starts feeding the phone's microphone (and is heard) at this scene time
+PHONE_FEED_AT = 3.9
+
 VOICE_AT = {'logo': 1.75}   # the voice says "Tabbit Hop" as the letters pop in
 
-def scene_len(voice_id, minimum=0.0, tail=1.1):
+def scene_len(voice_id, minimum=0.0, tail=0.85):
     return max(minimum, round(_vd.get(voice_id, 10) + LEAD + tail, 1))
 
 ORDER = [  # (scene, seconds, narration id)
@@ -22,16 +25,16 @@ ORDER = [  # (scene, seconds, narration id)
     ('meet', scene_len('n_meet'), 'n_meet'),
     ('songs', scene_len('n_songs'), 'n_songs'),
     ('practice', scene_len('n_practice'), 'n_practice'),
-    ('wait', scene_len('n_wait', 17.0), 'n_wait'),
-    ('wait2', scene_len('n_wait2', 15.0), 'n_wait2'),
-    ('moves', scene_len('n_moves'), 'n_moves'),
+    ('wait', scene_len('n_wait', 15.0), 'n_wait'),
+    ('moves', scene_len('n_moves', 15.8), 'n_moves'),
     ('warm', scene_len('n_warm'), 'n_warm'),
     ('tech', scene_len('n_tech'), 'n_tech'),
-    ('mic', scene_len('n_mic', 10.4), 'n_mic'),
+    ('mic', scene_len('n_mic', 9.8), 'n_mic'),
     ('progress', scene_len('n_progress', 14.0), 'n_progress'),
-    ('settings', scene_len('n_settings', 13.0), 'n_settings'),
+    ('settings', scene_len('n_settings', 8.0), 'n_settings'),
+    ('phone', scene_len('n_phone', 14.0), 'n_phone'),
     ('why', scene_len('n_why'), 'n_why'),
-    ('outro', 15.0, 'n_outro'),
+    ('outro', 12.0, 'n_outro'),
 ]
 DUR = {n: d for n, d, _ in ORDER}
 START = {}
