@@ -29,6 +29,7 @@ import { mountTrainers } from './ui/views/trainers';
 import { mountProgress } from './ui/views/progress';
 import { importCifra, readHashPayload } from './library/cifraImport';
 import { mountToday } from './ui/views/today';
+import { mountJam } from './ui/views/jam';
 import { hopElement, logoSvg, type HopMood } from './ui/brand';
 import { t, translateDom } from './i18n';
 
@@ -51,6 +52,7 @@ const views = new Map<ViewName, ViewHandle>();
 const VIEW_LABELS: Record<ViewName, string> = {
   hoy: t('Hoy'),
   biblioteca: t('Canciones'),
+  jam: t('Jam libre'),
   practica: t('Práctica'),
   calentamiento: t('Calentamiento'),
   entrenadores: t('Entrenadores'),
@@ -98,6 +100,7 @@ mountSettingsPanel(byId('view-ajustes'), app);
 
 views.set('hoy', mountToday(byId('view-hoy'), app));
 views.set('biblioteca', mountLibrary(byId('view-biblioteca'), app));
+views.set('jam', mountJam(byId('view-jam'), app));
 views.set('practica', mountPractice(byId('view-practica'), app));
 views.set('calentamiento', mountWarmup(byId('view-calentamiento'), app));
 views.set('entrenadores', mountTrainers(byId('view-entrenadores'), app));
@@ -108,6 +111,7 @@ byId('brand-logo').innerHTML = logoSvg(40);
 const NAV_ICONS: Record<string, string> = {
   hoy: '<path d="M4 11l8-7 8 7v9H4z"/>',
   biblioteca: '<path d="M5 4v16M10 4v16M15 4l5 16"/>',
+  jam: '<path d="M3 12h3l3-7 4 14 3-7h5"/>',
   practica: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
   calentamiento: '<path d="M12 3c2 4 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 2 4 4 0-3 0-5 0-8z"/>',
   entrenadores: '<circle cx="12" cy="13" r="8"/><path d="M12 13l4-3M12 3v2"/>',
@@ -124,6 +128,7 @@ byId('hop-dock-mascot').append(dockHop.node);
 const DOCK_MOOD: Record<ViewName, HopMood> = {
   hoy: 'joy',
   biblioteca: 'idle',
+  jam: 'joy',
   practica: 'idle',
   calentamiento: 'idle',
   entrenadores: 'idle',

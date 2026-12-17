@@ -190,6 +190,7 @@ export interface RecordingRecord {
 export type ViewName =
   | 'hoy'
   | 'biblioteca'
+  | 'jam'
   | 'practica'
   | 'calentamiento'
   | 'entrenadores'

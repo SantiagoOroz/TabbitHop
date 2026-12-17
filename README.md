@@ -43,6 +43,7 @@ TabbitHop is that teacher's ear, running entirely in your browser: **it shows yo
 ## What it does
 
 - **Listens and reacts.** Wait Mode, speed trainer, chord-change and rhythm trainers, all verified against your microphone.
+- **Jam Mode: play anything, Hop names the song.** Strum freely and four small on-device agents (Listener, Analyst, Matcher, Coach) recognize your chords, find the key and the loop, search the built-in songbook in any key, and tell you which song you are playing and how to play it (capo and shapes). Every decision is shown in a live, exportable trace. On real recordings it names 505, Wonderwall and Fuego, and puts Riptide and Stairway to Heaven among its guesses.
 - **Your songs, not a fixed catalog.** Import Guitar Pro / MusicXML / alphaTex tabs, audio files, Cifra Club chord sheets, or a folder of separated stems.
 - **Automatic easy version.** Too hard? It rebuilds the song with open chords only, adding a capo where that saves you a barre.
 - **Difficulty from the music itself.** A 1 to 10 score computed from the chords in each song.
