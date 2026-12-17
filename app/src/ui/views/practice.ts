@@ -48,7 +48,7 @@ import {
 } from '../../practice/expected';
 import { LiveMatcher } from '../../practice/matcher';
 import { barStats, computeScore, gradeLabel } from '../../practice/scoring';
-import { cifraTempo } from '../../library/builtin/tempos';
+import { cifraTempo, songStrum } from '../../library/builtin/tempos';
 import { YouTubeStem, parseYouTubeId } from '../../audio/youtubePlayer';
 import { SpeedTrainer } from '../../practice/speedTrainer';
 import { barHeat, worstSections, type BarHeat } from '../../practice/heatmap';
@@ -235,6 +235,7 @@ interface WaitRun {
   toIdx: number;
   range: RangeInfo;
   finished: boolean;
+  recorder: TakeRecorder | null;
 }
 
 interface ExtOutput {
@@ -318,7 +319,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     back: () => app.back(),
     play: () => void onPlayClick(),
     restart: () => restartFromTop(),
-    repeat: () => toggleRepeatBar(),
+    repeat: () => void repeatSong(),
     audio: (on) => chooseAudio(on, true),
     seekBar: (bar) => seekToBar(bar),
     seekTick: (tick) => seekToTick(tick),
@@ -833,8 +834,8 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     await loadSongById(id, { songId: id });
   }
 
-  /** Switches the chord bars between four strums and one strum per chord, then reloads the song. */
-  async function changeCifraStrum(id: number | undefined, strum: 'x4' | 'x1'): Promise<void> {
+  /** Switches the chord bars between the song's rhythm, four strums and one strum per chord, then reloads the song. */
+  async function changeCifraStrum(id: number | undefined, strum: 'x4' | 'x1' | 'song'): Promise<void> {
     if (id === undefined) return;
     try {
       await setCifraVersion(id, (await getSong(id))?.cifra?.version ?? 'facil', strum);
@@ -870,12 +871,13 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
       'select',
       { attrs: { 'aria-label': t('Rasgueo') } },
       [
+        ...(songStrum(info.builtinId) ? [el('option', { text: t('Ritmo de la canción'), attrs: { value: 'song' } })] : []),
         el('option', { text: t('4 golpes por acorde'), attrs: { value: 'x4' } }),
         el('option', { text: t('1 golpe por acorde (más fácil para cambiar de acorde)'), attrs: { value: 'x1' } }),
       ],
     );
-    strumSelect.value = info.strum ?? 'x4';
-    strumSelect.addEventListener('change', () => void changeCifraStrum(rec.id, strumSelect.value === 'x1' ? 'x1' : 'x4'));
+    strumSelect.value = info.strum ?? (songStrum(info.builtinId) ? 'song' : 'x4');
+    strumSelect.addEventListener('change', () => void changeCifraStrum(rec.id, strumSelect.value as 'x4' | 'x1' | 'song'));
     cifraBanner.append(el('p', { className: 'pr-cifra-version' }, [el('label', {}, [el('span', { text: t('Rasgueo: ') }), strumSelect])]));
     // Only when the easy version really differs; otherwise there is just one sheet.
     if (data.hasEasy) {
@@ -960,10 +962,14 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     );
   }
 
-  /** Chord sheets open listening by default (synthesised, in time with the ribbon); the choice is remembered. */
+  /**
+   * Chord sheets open in "play along", the mode that listens to the player; the choice is remembered.
+   * (New key: the old one could hold "listen" only because that used to be the default.)
+   */
+  const CHORD_MODE_KEY = 'tabbithop.modoAcordes';
   function lastChordMode(): Mode {
-    const v = localStorage.getItem('tabbithop.modoCifra');
-    return v === 'wait' || v === 'play' || v === 'listen' ? v : 'listen';
+    const v = localStorage.getItem(CHORD_MODE_KEY);
+    return v === 'wait' || v === 'play' || v === 'listen' ? v : 'play';
   }
 
   async function startContent(c: Content, token: number, params: NavParams): Promise<void> {
@@ -986,7 +992,6 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     fromInput.value = '1';
     toInput.value = '1';
     loopCheck.input.checked = false;
-    // Chord sheets have no real rhythm, so they default to "Espera la nota".
     const chordDefault = c.song.cifra !== undefined && !c.isExercise && params.mode === undefined;
     mode = !hasTab
       ? 'listen'
@@ -999,6 +1004,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     // without one it plays only when listening (with the mic on, the recording would be heard as playing).
     if (hasAudio && hasTab && c.song.cifra !== undefined && !c.isExercise) useAudio = audioWanted(mode);
     modeSelect.value = mode;
+    muteOwnGuitar();
     for (const o of Array.from(modeSelect.options)) o.disabled = !hasTab && o.value !== 'listen';
     heatOn = false;
     heatCheck.input.checked = false;
@@ -1398,6 +1404,14 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     }
   }
 
+  /**
+   * Chord sheets: while the player is being checked, the synthesizer does not strum the same chords.
+   * On a phone speaker the microphone would hear it and count it as the player. Metronome clicks stay.
+   */
+  function muteOwnGuitar(): void {
+    if (song?.cifra && !content?.isExercise) muteSynth.input.checked = mode !== 'listen';
+  }
+
   function applyMuteSynth(): void {
     if (!api || !score || audioMode()) return;
     const ti = clamp(song?.trackIndex ?? 0, 0, score.tracks.length - 1);
@@ -1705,10 +1719,12 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
   modeSelect.addEventListener('change', () => {
     stopAll(false);
     mode = modeSelect.value as Mode;
-    if (song?.cifra && (mode === 'wait' || mode === 'play' || mode === 'listen')) localStorage.setItem('tabbithop.modoCifra', mode);
+    if (song?.cifra && (mode === 'wait' || mode === 'play' || mode === 'listen')) localStorage.setItem(CHORD_MODE_KEY, mode);
     if (hasAudio && hasTab && song?.cifra !== undefined && !content?.isExercise && localStorage.getItem(AUDIO_PREF_KEY) === null) {
       chooseAudio(audioWanted(mode), false);
     }
+    muteOwnGuitar();
+    applyMuteSynth();
     trainer = null;
     overlay.clearMarks();
     overlay.showCurrent(null);
@@ -1721,7 +1737,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     const verifying = mode === 'play' || mode === 'speed';
     trField.hidden = mode !== 'speed';
     trInfo.hidden = mode !== 'speed';
-    recordCheck.label.hidden = !hasTab || !verifying;
+    recordCheck.label.hidden = !hasTab || !(verifying || mode === 'wait');
     muteSynth.label.hidden = !hasTab || audioMode();
     stage.root.classList.toggle('mode-wait', mode === 'wait');
     stage.setCurrent(null);
@@ -1742,7 +1758,9 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
 
   function showMicHints(): void {
     const parts: string[] = [];
-    if (mode === 'play' || mode === 'speed') parts.push(t('Usa auriculares: si no, el micrófono recogerá la pista y fallará la corrección.'));
+    // Clicks do not confuse the check; only a guitar or the recording on the speaker does.
+    const loudTrack = audioMode() || !muteSynth.input.checked;
+    if ((mode === 'play' || mode === 'speed') && loudTrack) parts.push(t('Usa auriculares: si no, el micrófono recogerá la pista y fallará la corrección.'));
     if (!hasCalibratedLatency()) parts.push(t('Aún no has calibrado la latencia, así que los tiempos pueden salir desplazados.'));
     micNotice.replaceChildren(parts.join(' '));
     if (!hasCalibratedLatency()) {
@@ -2091,14 +2109,13 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     clock.stop(tempoMap ? tickToMs(tempoMap, currentRange().startTick) : 0);
   }
 
-  function toggleRepeatBar(): void {
+  /** "Repetir": the whole song again from bar 1, playing at once (a bar loop set in the options is dropped). */
+  async function repeatSong(): Promise<void> {
     if (!hasTab || !score) return;
-    if (loopActive()) {
-      clearLoop();
-      return;
-    }
-    const bar = barOfTick(waitRun && waitTargetTick !== null ? waitTargetTick : lastTick);
-    setLoopBars(bar, bar);
+    if (loopActive()) clearLoop();
+    restartFromTop();
+    lastTick = 0;
+    await startPlay();
   }
 
   function seekToBar(bar: number): void {
@@ -2313,17 +2330,19 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     stage.clearResults();
     setFeedback(t('Toca con la pista…'));
 
-    if (recordCheck.input.checked) {
-      const stream = listener.stream;
-      if (stream) {
-        try {
-          const rec = new TakeRecorder();
-          rec.start(stream);
-          p.recorder = rec;
-        } catch {
-          p.recorder = null;
-        }
-      }
+    p.recorder = startRecorder();
+  }
+
+  /** Records the microphone while the player practises (option "Grabar mis intentos"); null when off or unavailable. */
+  function startRecorder(): TakeRecorder | null {
+    const stream = listener.stream;
+    if (!recordCheck.input.checked || !stream) return null;
+    try {
+      const rec = new TakeRecorder();
+      rec.start(stream);
+      return rec;
+    } catch {
+      return null;
     }
   }
 
@@ -2366,6 +2385,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
       if (beat) overlay.mark(beat, kind === 'good' ? 'good' : 'warn', signedMs(off));
     } else {
       stage.result(r.eventIndex, 'wrong', null);
+      if (r.heard) setFeedback(t('Te escuché, pero sonó {note}.', { note: r.heard }), 'bad');
       if (beat) overlay.mark(beat, 'bad', t('Fallada'));
     }
   }
@@ -2743,6 +2763,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
       toIdx,
       range: r,
       finished: false,
+      recorder: startRecorder(),
     };
     waitRun = run;
     listener.register(matcher, performance.now());
@@ -2820,6 +2841,8 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
 
   function cleanupWait(run: WaitRun): void {
     clearInterval(run.timer);
+    // Saved runs have already stopped it; this is for the ones that are dropped.
+    if (run.recorder?.isRecording) void run.recorder.stop().catch(() => undefined);
     stage.setCurrent(null);
     waitTargetTick = null;
     guideStart = null;
@@ -2843,6 +2866,7 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
 
   async function saveWaitAttempt(run: WaitRun): Promise<void> {
     if (run.results.length === 0) return;
+    const stopping = run.recorder?.isRecording ? run.recorder.stop().catch(() => null) : Promise.resolve(null);
     const sc = computeScore(run.results, 'wait');
     const bars = barStats(run.results);
     const used = bars.map((b) => b.bar);
@@ -2859,6 +2883,18 @@ export function mountPractice(root: HTMLElement, app: AppContext): ViewHandle {
     };
     try {
       rec.id = await addAttempt(rec);
+      const take = await stopping;
+      if (take && take.blob.size > 0) {
+        rec.recordingId = await addRecording({
+          attemptId: rec.id,
+          date: rec.date,
+          blob: take.blob,
+          mimeType: take.mimeType,
+          songStartMs: events[run.fromIdx]?.timeMs ?? 0,
+          speed: 1,
+        });
+        await setAttemptRecording(rec.id, rec.recordingId);
+      }
     } catch (err) {
       setError(t('No se pudo guardar el intento: {error}', { error: errText(err) }));
     }

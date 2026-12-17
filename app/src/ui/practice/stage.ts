@@ -574,7 +574,7 @@ export class PlayStage {
 
     // transport
     this.playBtn = button('▶', 'tc-play', t('Reproducir (barra espaciadora)'), () => h.play());
-    this.repeatBtn = button(t('⟲ Repetir'), 'tc-ib', t('Repetir en bucle el compás en el que estás'), () => h.repeat());
+    this.repeatBtn = button(t('⟲ Repetir'), 'tc-ib', t('Volver a empezar la canción'), () => h.repeat());
     this.progLoop = el('i', { className: 'loop' });
     this.progHeat = el('span', { className: 'heat' });
     this.progFill = el('i', { className: 'fill' });
@@ -1002,13 +1002,6 @@ export class PlayStage {
 
   setLoop(range: { from: number; to: number } | null): void {
     this.loop = range;
-    this.repeatBtn.classList.toggle('on', range !== null);
-    this.repeatBtn.textContent = range
-      ? range.from === range.to
-        ? t('⟲ Repitiendo el compás {n} ✕', { n: range.from + 1 })
-        : t('⟲ Repitiendo {from}–{to} ✕', { from: range.from + 1, to: range.to + 1 })
-      : t('⟲ Repetir');
-    this.repeatBtn.title = range ? t('Dejar de repetir y seguir con toda la canción') : t('Repetir en bucle el compás en el que estás');
     const m = this.model;
     const total = m?.totalTicks ?? 0;
     if (!m || !range || total <= 0 || !m.bars[range.from] || !m.bars[range.to]) {

@@ -379,3 +379,12 @@ describe('lyricsForChords', () => {
     expect(texts).toEqual(['Hoy te', 'quiero decir']);
   });
 });
+
+describe('strum pattern', () => {
+  it("writes Fuego's own rhythm (D-DU-UDU) as full 4/4 bars", () => {
+    const score = parse(cifraToAlphaTex(parseBuiltin('Fuego'), { strum: 'D-DU-UDU' }));
+    const beats = score.tracks[0].staves[0].bars[0].voices[0].beats;
+    expect(beats.map((b) => b.absolutePlaybackStart / 480)).toEqual([0, 2, 3, 5, 6, 7]);
+    expect(beats.reduce((n, b) => n + b.playbackDuration, 0)).toBe(4 * 960);
+  });
+});

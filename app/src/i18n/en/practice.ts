@@ -151,6 +151,8 @@ export default {
   'Fácil: solo acordes simples, sin punteo': 'Easy: simple chords only, no lead parts',
   'Original (con punteo)': 'Original (with lead parts)',
   'Versión de la cifra': 'Chord sheet version',
+  'Ritmo de la canción': "The song's rhythm",
+  'Te escuché, pero sonó {note}.': 'I heard you, but it sounded like {note}.',
   '4 golpes por acorde': '4 strums per chord',
   '1 golpe por acorde (más fácil para cambiar de acorde)': '1 strum per chord (easier to change chords)',
   'Rasgueo': 'Strumming',

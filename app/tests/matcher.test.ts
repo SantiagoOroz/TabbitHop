@@ -164,6 +164,38 @@ describe('LiveMatcher play mode (chords)', () => {
   });
 });
 
+describe('LiveMatcher play mode (strum patterns)', () => {
+  it('hits every strum of D-DU-UDU at 120 bpm when results close as time passes', () => {
+    const times = [0, 2, 3, 5, 6, 7].map((e) => 1000 + e * 250);
+    const { m, results } = makeMatcher(times.map((ms, i) => event(i, ms, [48, 52, 55])));
+    const c = new Float64Array(12);
+    for (const pc of C_MAJOR) c[pc] = 1;
+    for (let now = 900; now <= 4000; now += 25) {
+      for (const ms of times) if (ms + 20 > now - 25 && ms + 20 <= now) m.pushOnset(ms + 20);
+      m.pushChroma(now, c);
+      m.tick(now);
+    }
+    expect(results.map((r) => r.hit)).toEqual([true, true, true, true, true, true]);
+  });
+
+  it('accepts a fair match (0.75) when no other triad fits better, and says what it heard otherwise', () => {
+    // Root strong, third weak, plus a foreign note: how a phone hears a real chord.
+    const c = new Float64Array(12);
+    c[0] = 1; c[7] = 0.6; c[4] = 0.15; c[2] = 0.6;
+    const good = makeMatcher([event(0, 1000, [48, 52, 55])]);
+    good.m.pushOnset(1010);
+    for (let x = 1160; x <= 1410; x += 25) good.m.pushChroma(x, c);
+    good.m.tick(2000);
+    expect(good.results[0].hit).toBe(true);
+
+    const bad = makeMatcher([event(0, 1000, [48, 52, 55])]);
+    bad.m.pushOnset(1010);
+    chromaFrames(bad.m, A_MINOR, 1160, 1410);
+    bad.m.tick(2000);
+    expect(bad.results[0]).toMatchObject({ hit: false, heard: 'Am' });
+  });
+});
+
 describe('LiveMatcher wait mode', () => {
   it('advances only when the right note is played', () => {
     const { m, results } = makeMatcher([event(0, 0, [E2]), event(1, 0, [A2])], { mode: 'wait' });

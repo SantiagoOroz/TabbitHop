@@ -431,7 +431,7 @@ details.folder > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .pr-about { margin: 4px 0; }
 .pr-about summary { cursor: pointer; color: var(--muted); }
 .pr-about-body ul { margin: 6px 0; padding-left: 1.2rem; }
-.pr-notice { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); }
+.pr-notice { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
 .pr-toolbar { display: flex; flex-direction: column; gap: 6px; }
 .pr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 2px 0; }
 .pr-inline { display: inline-flex; align-items: center; gap: 8px; }
@@ -815,7 +815,7 @@ body.focus-practice main.container { max-width: none; padding: 0; }
 .tc-say { margin: 0; font-weight: 600; font-size: 0.95rem; }
 .tc-say:empty { display: none; }
 .tc-say.good { color: var(--good); }
-.tc-say.bad { color: var(--bad); }
+.tc-say.bad { color: #FFB3A7; }
 .tc-status { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 6px; }
 .tc-status .pr-notice, .tc-status .error { margin: 0; font-size: 0.88rem; }
 .tc-status .hop-track { margin: 18px 0 0; }

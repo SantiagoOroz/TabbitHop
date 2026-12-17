@@ -702,14 +702,29 @@ function chordBar(name: string, tuning: readonly number[], lyric = '', strum: Ci
   const chord = `(${notes.join(' ')})`;
   // Four down strums per bar: the name and the words go on the first one.
   if (strum === 'x4') return `:4 ${chord}{ch ${quoted(label)}${txt}} ${chord} ${chord} ${chord} |`;
+  if (strum !== 'x1') {
+    // Rhythm written as eighths: each strum lasts until the next one.
+    const hits = [...strum].flatMap((c, i) => (c === '-' ? [] : [i]));
+    return `${hits
+      .map((at, k) => {
+        const lasts = (hits[k + 1] ?? strum.length) - at;
+        const value = lasts === 1 ? ':8' : lasts === 2 ? ':4' : ':2';
+        return `${value} ${chord}${k === 0 ? `{ch ${quoted(label)}${txt}}` : ''}`;
+      })
+      .join(' ')} |`;
+  }
   return `:1 ${chord}{ch ${quoted(label)}${txt}} |`;
 }
 
-/** 'x4': four down strums per chord bar (default); 'x1': one strum per bar (easier). */
-export type CifraStrum = 'x4' | 'x1';
+/**
+ * 'x4': four down strums per chord bar (default); 'x1': one strum per bar (easier). Anything
+ * else is the rhythm of the bar in eighths, starting on beat 1: 'D-DU-UDU' (down, up, - = let
+ * ring; gaps between strums of 1, 2 or 4 eighths).
+ */
+export type CifraStrum = 'x4' | 'x1' | (string & {});
 
 /** Marks a tab generated with lyrics; older tabs are regenerated when opened. */
-export const CIFRA_TEX_MARK = '// tabbithop: letra 2';
+export const CIFRA_TEX_MARK = '// tabbithop: letra 3';
 
 /**
  * The words sung over each chord of a chord line: the lyric line right below it is cut at

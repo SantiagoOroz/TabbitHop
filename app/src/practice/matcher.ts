@@ -52,6 +52,10 @@ interface ChromaItem {
 
 const DEFAULT_TOLERANCE = 50;
 const DEFAULT_CHORD_THRESHOLD = 0.8;
+/** Below the threshold, a chord still counts from here up when no other triad fits better. */
+const CHORD_RELATIVE_MIN = 0.65;
+/** How much better another triad must fit to reject the expected chord. */
+const CHORD_RIVAL_MARGIN = 0.03;
 const DEFAULT_WINDOW_MS = 180;
 const TAIL_MS = 420;
 const PITCH_LO = 30;
@@ -86,6 +90,25 @@ function chordTemplate(pitchClasses: number[]): Float64Array {
   const t = new Float64Array(12);
   for (const pc of pitchClasses) t[pc] = 1;
   return t;
+}
+
+const TRIADS: readonly (readonly number[])[] = Array.from({ length: 24 }, (_, i) => {
+  const root = i % 12;
+  return [root, (root + (i < 12 ? 4 : 3)) % 12, (root + 7) % 12];
+});
+
+/**
+ * True when the chroma is the expected chord: a close match, or a fair one that no other
+ * major/minor triad beats (a phone microphone colours real chords, so a fixed threshold
+ * alone rejects well played ones). Triads contained in the expected chord are not rivals.
+ */
+function isExpectedChord(chroma: Float64Array, pitchClasses: number[], threshold: number): boolean {
+  const sim = cosineSimilarity(chroma, chordTemplate(pitchClasses));
+  if (sim >= threshold) return true;
+  if (sim < Math.min(CHORD_RELATIVE_MIN, threshold)) return false;
+  return TRIADS.every(
+    (tr) => tr.every((pc) => pitchClasses.includes(pc)) || cosineSimilarity(chroma, chordTemplate([...tr])) <= sim + CHORD_RIVAL_MARGIN,
+  );
 }
 
 const PC_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -253,10 +276,30 @@ export class LiveMatcher {
         a4: this.opts.a4,
       }).ok;
     }
-    const frames = this.chroma.filter((c) => c.t >= o + CHROMA_LO && c.t <= o + CHROMA_HI).map((c) => c.c);
-    if (frames.length === 0) return false;
-    const sim = cosineSimilarity(averageChroma(frames), chordTemplate(e.pitchClasses));
-    return sim >= this.opts.chordThreshold;
+    const frames = this.chordFrames(e, o);
+    return frames.length > 0 && isExpectedChord(averageChroma(frames), e.pitchClasses, this.opts.chordThreshold);
+  }
+
+  /** Chroma of the strum at `o`, cut short (play mode) when a different chord is due right after it. */
+  private chordFrames(e: ExpectedEvent, o: number): Float64Array[] {
+    let hi = CHROMA_HI;
+    if (this.opts.mode === 'play') {
+      const i = this.queue.indexOf(e);
+      const next = i >= 0 ? this.queue[i + 1] : undefined;
+      const due = next && next.pitchClasses.join() !== e.pitchClasses.join() ? this.expectedOf(next) : null;
+      if (due !== null) hi = Math.min(hi, Math.max(CHROMA_LO + 50, due - o));
+    }
+    return this.chroma.filter((c) => c.t >= o + CHROMA_LO && c.t <= o + hi).map((c) => c.c);
+  }
+
+  /** Missed chord: what the nearest strum in the window sounded like, if there was one. */
+  private heardInstead(e: ExpectedEvent, exp: number, used: ReadonlySet<OnsetItem>): string | undefined {
+    if (e.kind !== 'chord') return undefined;
+    const near = this.onsets
+      .filter((o) => !used.has(o) && Math.abs(o.t - exp) <= this.opts.windowMs)
+      .sort((a, b) => Math.abs(a.t - exp) - Math.abs(b.t - exp))[0];
+    const frames = near ? this.chordFrames(e, near.t) : [];
+    return frames.length > 0 ? topClassNames(averageChroma(frames)) || undefined : undefined;
   }
 
   /**
@@ -355,13 +398,23 @@ export class LiveMatcher {
             cleanliness,
           });
         } else {
-          this.results.emit({ eventIndex: e.index, masterBarIndex: e.masterBarIndex, hit: false, offsetMs: null, cleanliness: null });
+          const heard = this.heardInstead(e, exp, usedOnsets);
+          this.results.emit({
+            eventIndex: e.index,
+            masterBarIndex: e.masterBarIndex,
+            hit: false,
+            offsetMs: null,
+            cleanliness: null,
+            ...(heard ? { heard } : {}),
+          });
         }
       }
       this.closed.add(e.index);
     }
-    // Consumed onsets are no longer needed for later events once their window is over.
-    this.onsets = this.onsets.filter((o) => !usedOnsets.has(o));
+    // Drop the onsets of the events just closed. Those matched to events still pending must stay:
+    // they are matched again when those events are due (eighth notes are closer than the window).
+    const spent = new Set(due.map((e) => assigned.get(e.index)));
+    this.onsets = this.onsets.filter((o) => !(usedOnsets.has(o) && spent.has(o.t)));
   }
 
   // ------------------------------------------------------------------ wait mode

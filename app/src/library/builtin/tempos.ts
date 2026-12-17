@@ -6,6 +6,25 @@
  */
 export const DEFAULT_CIFRA_TEMPO = 100;
 
+/**
+ * Strum pattern of one bar, in eighths (see CifraStrum). Fuego: measured on the guitar intro of
+ * the bundled recording.
+ */
+const STRUMS: Record<string, string> = {
+  'intoxicados/fuego': 'D-DU-UDU',
+};
+
+/** The song's own strum pattern, or null when it is not known. */
+export function songStrum(builtinId: string | undefined): string | null {
+  return builtinId ? STRUMS[builtinId] ?? null : null;
+}
+
+/** Pattern to write in the tab for the player's choice (default: the song's own rhythm if known). */
+export function strumPattern(choice: 'x4' | 'x1' | 'song' | undefined, builtinId: string | undefined): string {
+  if (choice === 'x4' || choice === 'x1') return choice;
+  return songStrum(builtinId) ?? 'x4';
+}
+
 const TEMPOS: Record<string, number> = {
   'intoxicados/fuego': 120,
   'andres-calamaro/cuando-no-estas': 72,

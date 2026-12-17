@@ -23,7 +23,35 @@ export interface OnsetOptions {
    * which otherwise look like onsets on sustained or decaying notes.
    */
   lagFrames: number;
+  /**
+   * Flux must also reach this fraction of the strongest recent flux (which fades with
+   * `peakHalfLifeMs`). Without it a ringing chord fires "ghost" onsets between real strums.
+   */
+  peakRatio: number;
+  peakHalfLifeMs: number;
+  /**
+   * Share of the flux that must lie above ATTACK_HZ. A pick or a finger hitting the strings
+   * makes a click with high frequencies; the beating of a ringing chord has almost none
+   * (real takes: ~0.9 against 0.01), and it would otherwise count as strums nobody played.
+   */
+  minHighShare: number;
+  /**
+   * Above this share of energy in the click tones, the sound is the metronome alone
+   * (phone takes: clicks 0.43-0.56, strums up to 0.33). 1 turns the check off.
+   */
+  maxClickShare: number;
 }
+
+const ATTACK_HZ = 1500;
+/**
+ * Bands [Hz] where the synthesizer's metronome click sounds (two narrow tones, 3.2 and 8 kHz).
+ * When the phone's own speaker plays it, about half of the energy above ATTACK_HZ is in them; a strum
+ * (alone or together with the click) fills the rest of the spectrum too.
+ */
+const CLICK_BANDS: readonly (readonly [number, number])[] = [
+  [2700, 3700],
+  [7400, 8700],
+];
 
 export const DEFAULT_ONSET_OPTIONS: Omit<OnsetOptions, 'sampleRate'> = {
   windowSize: 512,
@@ -34,10 +62,18 @@ export const DEFAULT_ONSET_OPTIONS: Omit<OnsetOptions, 'sampleRate'> = {
   historyLength: 10,
   compression: 100,
   lagFrames: 4,
+  peakRatio: 0.2,
+  peakHalfLifeMs: 700,
+  minHighShare: 0.15,
+  maxClickShare: 0.42,
 };
 
 interface PendingFlux {
   flux: number;
+  /** Part of the flux above ATTACK_HZ. */
+  high: number;
+  /** Share of the energy above ATTACK_HZ inside CLICK_BANDS (0..1). */
+  clickShare: number;
   time: number;
   threshold: number;
 }
@@ -57,6 +93,8 @@ export class OnsetDetector {
   private readonly ring: Float32Array;
   private readonly window: Float32Array;
   private readonly logCur: Float32Array;
+  /** 1 for the bins inside CLICK_BANDS. */
+  private readonly clickBin: Uint8Array;
   /** Ring of the log spectra of the last `lagFrames` frames. */
   private readonly past: Float32Array[];
   private pastIdx = 0;
@@ -68,6 +106,9 @@ export class OnsetDetector {
   private older: PendingFlux | null = null; // frame two steps back
   private previous: PendingFlux | null = null; // frame one step back (candidate)
   private lastOnset = -Infinity;
+  /** Fading maximum of the flux. */
+  private peak = 0;
+  private readonly peakDecay: number;
 
   constructor(options: Partial<OnsetOptions> & { sampleRate: number }) {
     this.options = { ...DEFAULT_ONSET_OPTIONS, ...options };
@@ -76,6 +117,11 @@ export class OnsetDetector {
     this.ring = new Float32Array(n);
     this.window = new Float32Array(n);
     this.logCur = new Float32Array(n / 2 + 1);
+    this.clickBin = Uint8Array.from({ length: n / 2 + 1 }, (_, k) => {
+      const hz = (k * this.options.sampleRate) / n;
+      return CLICK_BANDS.some(([lo, hi]) => hz >= lo && hz <= hi) ? 1 : 0;
+    });
+    this.peakDecay = 0.5 ** ((this.options.hopSize / this.options.sampleRate) * (1000 / this.options.peakHalfLifeMs));
     this.past = Array.from({ length: this.options.lagFrames }, () => new Float32Array(n / 2 + 1));
   }
 
@@ -112,9 +158,17 @@ export class OnsetDetector {
     const hadPast = this.pastCount > 0;
 
     let flux = 0;
+    let high = 0;
+    let highPower = 0;
+    let clickPower = 0;
+    const highBin = (ATTACK_HZ * n) / this.options.sampleRate;
     for (let k = 0; k < mags.length; k++) {
       const l = Math.log1p(compression * mags[k]);
       this.logCur[k] = l;
+      if (k > highBin) {
+        highPower += mags[k] * mags[k];
+        if (this.clickBin[k]) clickPower += mags[k] * mags[k];
+      }
       if (hadPast) {
         let ref = -Infinity;
         for (let j = 0; j < this.pastCount; j++) {
@@ -122,7 +176,10 @@ export class OnsetDetector {
           if (v > ref) ref = v;
         }
         const d = l - ref;
-        if (d > 0) flux += d;
+        if (d > 0) {
+          flux += d;
+          if (k > highBin) high += d;
+        }
       }
     }
     this.past[this.pastIdx].set(this.logCur);
@@ -130,12 +187,15 @@ export class OnsetDetector {
     if (this.pastCount < this.past.length) this.pastCount++;
     if (!hadPast) return null;
 
-    const current: PendingFlux = { flux, time: hopStart, threshold: this.threshold() };
+    const current: PendingFlux = { flux, high, clickShare: highPower > 0 ? clickPower / highPower : 0, time: hopStart, threshold: Math.max(this.threshold(), this.peak * this.options.peakRatio) };
+    this.peak = Math.max(this.peak * this.peakDecay, flux);
     let onset: number | null = null;
     const prev = this.previous;
     if (
       prev !== null &&
       prev.flux > prev.threshold &&
+      prev.high >= prev.flux * this.options.minHighShare &&
+      (prev.clickShare + current.clickShare) / 2 < this.options.maxClickShare &&
       prev.flux >= (this.older?.flux ?? -Infinity) &&
       prev.flux >= current.flux &&
       prev.time - this.lastOnset >= this.options.minIntervalMs / 1000

@@ -44,3 +44,22 @@ describe('onset detector', () => {
     expect(out).toEqual([]);
   });
 });
+
+describe('ringing chord', () => {
+  it('reports the strum and not the beating of the strings while they ring', () => {
+    const sr = 48000;
+    const x = new Float32Array(sr * 10);
+    for (const f of [110, 164.81, 220, 277.18, 329.63]) {
+      for (let k = 1; k <= 6; k++) {
+        for (let i = sr; i < x.length; i++) {
+          const t = (i - sr) / sr;
+          x[i] += ((0.03 * Math.sin(2 * Math.PI * f * k * t + k)) / k ** 1.3) * Math.exp(-t / 12);
+        }
+      }
+    }
+    const d = new OnsetDetector({ sampleRate: sr });
+    const on = d.process(x, 0);
+    expect(on.filter((t) => Math.abs(t - 1) < 0.05).length).toBe(1);
+    expect(on.filter((t) => t > 1.1)).toEqual([]);
+  });
+});

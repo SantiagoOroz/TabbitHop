@@ -83,8 +83,8 @@ export interface CifraInfo {
   builtinId?: string;
   /** Version whose tab is stored: 'facil' (chords only, easy shapes) or 'original' (with the lead). Missing = 'facil'. */
   version?: 'facil' | 'original';
-  /** Strum of the chord bars: 'x4' = four down strums per chord (default), 'x1' = one strum per chord (easier). */
-  strum?: 'x4' | 'x1';
+  /** Strum of the chord bars: 'x4' = four down strums per chord (default), 'x1' = one strum per chord (easier), 'song' = the song's own rhythm (default when known). */
+  strum?: 'x4' | 'x1' | 'song';
 }
 
 // ---------------------------------------------------------------- Expected events (from the tab)
@@ -138,6 +138,8 @@ export interface EventResult {
   cleanliness: number | null;
   /** Wait mode: ms from when the event became current until it was hit. */
   waitMs?: number;
+  /** Missed chord: a strum was heard in time, but it sounded like this ("G", "E G B"). */
+  heard?: string;
 }
 
 export interface ScoreBreakdown {

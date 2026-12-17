@@ -5,6 +5,12 @@ import type { Settings } from '../settings';
 export const MIN_AUTO_GATE = 0.001;
 /** Automatic gate = noise floor x this factor. */
 export const AUTO_GATE_FACTOR = 2.5;
+/**
+ * Highest automatic gate from the running floor. While the player strums without pauses the
+ * "quietest" recent sound is the ringing guitar, not the room: without this cap the gate
+ * climbs above the playing level and everything is rejected as "level too low".
+ */
+export const MAX_RUNNING_GATE = 0.01;
 /** Quantile of recent frame RMS taken as the running noise floor. */
 export const FLOOR_QUANTILE = 0.1;
 
@@ -23,8 +29,8 @@ export function resolveGate(
   runningFloor: number | null,
 ): number {
   if (settings.gateMode === 'manual') return settings.rmsThreshold;
-  const floor = persistedFloor ?? runningFloor;
-  return floor === null ? MIN_AUTO_GATE : autoGate(floor);
+  if (persistedFloor !== null) return autoGate(persistedFloor);
+  return runningFloor === null ? MIN_AUTO_GATE : Math.min(MAX_RUNNING_GATE, autoGate(runningFloor));
 }
 
 /** Fixed-length history of frame RMS values for the running noise floor. */
