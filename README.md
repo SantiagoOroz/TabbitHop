@@ -13,7 +13,7 @@
 **A free guitar coach that listens while you play.**
 Bring your own songs. TabbitHop tells you which chord you missed, which bar trips you up, and what to practice next.
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [Accuracy](#accuracy-and-where-you-can-help) · [Contributing](CONTRIBUTING.md)
+**[▶ Try it in your browser](https://santiagooroz.github.io/TabbitHop/)** · [Quick start](#quick-start) · [How it works](#how-it-works) · [Accuracy](#accuracy-and-where-you-can-help) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -109,7 +109,9 @@ You can measure your own guitar too: *Microphone & calibration* runs single-note
 
 ## Quick start
 
-You need Node.js 20 or newer and Chrome or Edge.
+**No install:** open [santiagooroz.github.io/TabbitHop](https://santiagooroz.github.io/TabbitHop/) in Chrome or Edge, allow the microphone, and play. No account needed.
+
+To run it locally you need Node.js 20 or newer and Chrome or Edge.
 
 ```bash
 git clone https://github.com/SantiagoOroz/TabbitHop.git
@@ -118,7 +120,7 @@ npm install
 npm run dev        # open http://localhost:5173
 ```
 
-First run, once: open **Micrófono y calibración**, run the diagnostic and then the latency calibration. Use headphones when playing along with a backing track, otherwise the microphone hears the track and "plays for you".
+First run, once: open **Microphone & calibration**, run the diagnostic and then the latency calibration. Use headphones when playing along with a backing track, otherwise the microphone hears the track and "plays for you".
 
 ```bash
 npm test           # unit tests (Vitest)
@@ -126,6 +128,19 @@ npm run build      # type-check and production build
 ```
 
 Full usage guide, every section of the app, and the Cifra Club import flow: [app/README.md](app/README.md).
+
+### Android
+
+The same app also builds as an Android APK with Capacitor (`app/android/`). Everything still runs on the phone, with no server:
+
+```bash
+cd app
+npm run android                      # build the web app and copy it into android/
+cd android && ./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Needs JDK 21 and the Android SDK (platform 36).
 
 ## Project layout
 
@@ -160,7 +175,7 @@ Your songs, attempts and recordings live in your browser's IndexedDB. Audio from
 
 - Chord recognition is the weakest part, especially for fingerpicked chords (see the numbers above).
 - Accuracy has only been measured on clean recordings, not yet on a microphone in a real room.
-- The layout is designed for desktop.
+- The layout is designed for desktop first; the Android build works but is less polished.
 - Included demo songs are covers and tabs bundled for demonstration; bring your own for anything else.
 
 ## License
