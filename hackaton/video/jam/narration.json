@@ -1,0 +1,10 @@
+[
+ {"id":"n1","text":"This is Jam Mode, in TabbitHop. You play anything on your guitar, and four small agents running in your browser work out which song you're playing."},
+ {"id":"n2","text":"A Listener reads every strum and throws away the unclear ones. An Analyst confirms the chord changes, and finds the key and the loop. A Matcher searches eighty-two songs, in all twelve keys. And a Coach decides what Hop says, with guardrails for silence, noise, and changing its mind too often. There's no language model and no server. It all runs on the device, so it's free, it works offline, and every step can be explained."},
+ {"id":"n3","text":"Here it's listening to a phone recording of me playing Fuego, by Intoxicados. It goes through exactly the same path as the microphone."},
+ {"id":"n4","text":"After a few chord changes, Fuego is its first guess, in the same key as the record. Another song shares those chords, so Hop says so, instead of pretending to be sure."},
+ {"id":"n5","text":"Every decision is in the trace. What the Listener heard, which changes the Analyst trusted, each search of the songbook, and why the Coach decided. You can export all of it as JSON."},
+ {"id":"n6","text":"When I stop playing, the silence guard kicks in. Hop pauses, but keeps its memory."},
+ {"id":"n7","text":"We test the whole pipeline on six real recordings. It names 505, Wonderwall and Fuego. And when two songs share the same chords, it says so, instead of faking certainty. Fingerpicking is still the hard case."},
+ {"id":"n8","text":"TabbitHop is free and open source. Try it in your browser."}
+]

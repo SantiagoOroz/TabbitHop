@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@600&display=swap');
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#FFF7EC;color:#1B2440;font-family:Inter,sans-serif}
+  .card{position:absolute;inset:0;display:none;padding:90px 120px;box-sizing:border-box}
+  h1{font:800 104px/1.02 'Bricolage Grotesque';margin:0 0 28px;letter-spacing:-2px}
+  h2{font:800 64px/1.1 'Bricolage Grotesque';margin:0 0 40px}
+  .tag{display:inline-block;background:#FF7A1A;color:#fff;font:700 28px Inter;padding:8px 22px;border-radius:999px;margin-bottom:36px}
+  .sub{font-size:40px;line-height:1.35;color:#3a4566;max-width:1500px}
+  .accent{color:#E8620A}
+  .pipe{display:flex;gap:26px;align-items:stretch}
+  .ag{flex:1;background:#fff;border:3px solid #F2DCC4;border-radius:28px;padding:30px 28px;box-shadow:0 8px 0 #F2DCC4}
+  .ag b{display:inline-block;color:#fff;font:800 30px 'Bricolage Grotesque';padding:6px 18px;border-radius:12px;margin-bottom:12px}
+  .ag .ph{font:600 22px 'JetBrains Mono';color:#7a8199;text-transform:uppercase;letter-spacing:2px;margin-bottom:14px}
+  .ag p{font-size:27px;line-height:1.38;margin:0}
+  .arrow{align-self:center;font:800 54px Inter;color:#E8620A}
+  .guards{margin-top:44px;display:flex;gap:18px;flex-wrap:wrap}
+  .guards span{background:#1B2440;color:#fff;font:600 26px Inter;padding:12px 22px;border-radius:14px}
+  .foot{position:absolute;left:120px;bottom:70px;font:600 30px Inter;color:#7a8199}
+  table{border-collapse:collapse;font-size:32px;width:100%}
+  td,th{padding:16px 20px;border-bottom:2px solid #F2DCC4;text-align:left}
+  th{font:700 24px Inter;color:#7a8199;text-transform:uppercase;letter-spacing:2px}
+  td.ok{color:#1F8F60;font-weight:700} td.mid{color:#B26B00;font-weight:700}
+  .big{font:800 86px 'Bricolage Grotesque';margin:30px 0}
+  .url{font:600 52px 'JetBrains Mono';color:#E8620A}
+</style></head><body>
+
+<div class="card" id="title">
+  <div class="tag">Technical walkthrough</div>
+  <h1>Play anything.<br><span class="accent">Hop names the song.</span></h1>
+  <p class="sub">Jam Mode in TabbitHop: four on-device agents listen to your guitar, find the key and the loop, search a songbook in every key, and decide what to tell you. With a live, exportable trace of every decision.</p>
+  <div class="foot">No LLM · no server · no API key · runs in the browser and on Android</div>
+</div>
+
+<div class="card" id="arch">
+  <h2>Perceive → reason → search → decide</h2>
+  <div class="pipe">
+    <div class="ag"><b style="background:#1F8F60">Listener</b><div class="ph">perceive</div><p>Chroma 120–420 ms after each strum, ranked against 24 triads. Held chords read once a second.</p></div>
+    <div class="arrow">→</div>
+    <div class="ag"><b style="background:#2F6FD6">Analyst</b><div class="ph">reason</div><p>Debounced chord changes, key (Krumhansl–Kessler), roman numerals, the loop you repeat.</p></div>
+    <div class="arrow">→</div>
+    <div class="ag"><b style="background:#8A4FD6">Matcher</b><div class="ph">tool</div><p><code>searchSongbook</code>: 82 songs × every section × 12 keys. Scores chord changes, runs and coverage.</p></div>
+    <div class="arrow">→</div>
+    <div class="ag"><b style="background:#D9560A">Coach</b><div class="ph">plan · act</div><p>Five states, hysteresis so it doesn't flip-flop, Hop's message, song cards, next-chord tips.</p></div>
+  </div>
+  <div class="guards">
+    <span>Guard: unclear strum → dropped</span><span>Guard: ≥ 60 % unclear → "play closer"</span><span>Guard: 5 s silence → pause, keep memory</span><span>Guard: one chord 9 s → ask for a change</span><span>Shared memory · trace → JSON</span>
+  </div>
+</div>
+
+<div class="card" id="results">
+  <h2>Measured on six real recordings</h2>
+  <table>
+    <tr><th>Recording</th><th>What Hop says</th><th>Names it at</th></tr>
+    <tr><td>505 · studio guitar track</td><td class="ok">"That's 505 by Arctic Monkeys!"</td><td>15.6 s</td></tr>
+    <tr><td>Wonderwall · studio guitar track</td><td class="ok">"That's Wonderwall! Capo 1, Em G D A shapes"</td><td>9.9 s</td></tr>
+    <tr><td>Fuego · my phone, 70 bpm</td><td class="ok">"That's Fuego by Intoxicados!"</td><td>12.4 s</td></tr>
+    <tr><td>Fuego · my phone, free tempo</td><td class="mid">Fuego among the candidates</td><td>17.6 s</td></tr>
+    <tr><td>Riptide · studio guitar track</td><td class="mid">"Riptide or Para No Verme Más" (same chords, same key)</td><td>12.3 s</td></tr>
+    <tr><td>Stairway to Heaven · fingerpicked</td><td class="mid">A candidate for a few seconds; 27 % of strums unclear</td><td>11.2 s</td></tr>
+  </table>
+  <div class="foot">Same code path as the microphone · run with <code>npm test</code> · 327 tests in the repo</div>
+</div>
+
+<div class="card" id="outro">
+  <div class="tag">Free · open source · MIT</div>
+  <div class="big">TabbitHop</div>
+  <div class="url">santiagooroz.github.io/TabbitHop</div>
+  <p class="sub" style="margin-top:40px">github.com/SantiagoOroz/TabbitHop · docs/JAM-ARCHITECTURE.md</p>
+</div>
+
+<script>window.show=id=>{document.querySelectorAll('.card').forEach(c=>c.style.display=c.id===id?'block':'none')}</script>
+</body></html>

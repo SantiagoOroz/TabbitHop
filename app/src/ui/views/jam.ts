@@ -433,7 +433,8 @@ export function mountJam(root: HTMLElement, app: AppContext): ViewHandle {
 async function playDemo(url: string, session: JamSession): Promise<() => void> {
   const ctx = new AudioContext();
   const buf = await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());
-  const mono = new Float32Array(buf.length);
+  // 30 s of silence after the recording, so the session keeps getting frames like a live microphone.
+  const mono = new Float32Array(buf.length + buf.sampleRate * 30);
   for (let c = 0; c < buf.numberOfChannels; c++) {
     const d = buf.getChannelData(c);
     for (let i = 0; i < d.length; i++) mono[i] += d[i] / buf.numberOfChannels;
@@ -445,6 +446,8 @@ async function playDemo(url: string, session: JamSession): Promise<() => void> {
   src.connect(ctx.destination);
   const t0 = ctx.currentTime + 0.1;
   src.start(t0);
+  // Wall-clock start of the audio, for tools that record the screen and add the sound later.
+  (window as unknown as { jamDemoStart?: number }).jamDemoStart = Date.now() + (t0 - ctx.currentTime) * 1000;
   const HOP = 1024;
   const FRAME = 4096;
   let pos = 0;
